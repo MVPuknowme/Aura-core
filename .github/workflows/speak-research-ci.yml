@@ -54,6 +54,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
+        with:
+          sparse-checkout: '/ios/SpeakResearch/'
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Select Xcode 16.4
         run: |
           sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
