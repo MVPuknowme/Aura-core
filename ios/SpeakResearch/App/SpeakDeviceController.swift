@@ -98,9 +98,11 @@ final class SpeakDeviceController: NSObject, ObservableObject, @preconcurrency C
     }
 
     private func cancelRadioOperation() {
-        if manager?.isScanning == true { manager?.stopScan() }
-        if let peripheral = requestedPeripheral, peripheral.identifier == radioToken?.peripheralID {
-            manager?.cancelPeripheralConnection(peripheral)
+        if let manager, manager.state == .poweredOn {
+            if manager.isScanning { manager.stopScan() }
+            if let peripheral = requestedPeripheral, peripheral.identifier == radioToken?.peripheralID {
+                manager.cancelPeripheralConnection(peripheral)
+            }
         }
         requestedPeripheral = nil
         radioToken = nil
