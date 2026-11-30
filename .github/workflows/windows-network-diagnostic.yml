@@ -26,8 +26,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Run diagnostic fixture cases
-        shell: ${{ matrix.shell }}
+      - name: Run diagnostic fixture cases in Windows PowerShell
+        if: matrix.shell == 'powershell'
+        shell: powershell
+        run: ./tests/windows-network-diagnostic/Test-Diagnostic.ps1
+      - name: Run diagnostic fixture cases in PowerShell 7
+        if: matrix.shell == 'pwsh'
+        shell: pwsh
         run: ./tests/windows-network-diagnostic/Test-Diagnostic.ps1
       - name: Exercise native Windows collectors on the hosted VM
         if: matrix.shell == 'powershell'
