@@ -150,6 +150,7 @@ public struct SpeakSession: Sendable {
     public private(set) var lastStopReason: StopReason?
 
     private var sessionStartedAt: Date?
+    private var lastTickAt: Date?
     private var operationStartedAt: Date?
     private var replayDeadline: Date?
 
@@ -172,6 +173,7 @@ public struct SpeakSession: Sendable {
             return false
         }
         sessionStartedAt = now
+        lastTickAt = now
         hasConsent = true
         phase = .ready
         lastStopReason = nil
@@ -302,12 +304,26 @@ public struct SpeakSession: Sendable {
         return true
     }
 
-    /// Test-first stub for a token-bound monotonic expiry callback; implemented after regression RED.
+    /// Invoked by the native monotonic deadline. An old timer cannot clear replacement work.
     @discardableResult
-    public mutating func expireCandidate(id: UUID, token: OperationToken) -> Bool { false }
+    public mutating func expireCandidate(id: UUID, token: OperationToken) -> Bool {
+        guard hasConsent, source == .demo,
+              phase == .awaitingConfirmation || phase == .confirmed,
+              activeToken == token, token.sessionID == sessionID, token.epoch == epoch,
+              token.source == .demo, token.peripheralID == nil,
+              let value = candidate, value.id == id, value.sessionID == sessionID,
+              value.epoch == epoch, value.origin == .syntheticReplay else { return false }
+        invalidateWork()
+        phase = .ready
+        return true
+    }
 
     public mutating func tick(now: Date) {
         guard Self.valid(now), !isOn || validSessionTime(now) else {
+            stop(reason: .invalidTime)
+            return
+        }
+        if let previous = lastTickAt, now < previous {
             stop(reason: .invalidTime)
             return
         }
@@ -315,6 +331,7 @@ public struct SpeakSession: Sendable {
             stop(reason: .invalidTime)
             return
         }
+        if isOn { lastTickAt = now }
         if phase == .scanning, let deadline = scanDeadline, now >= deadline, let token = activeToken {
             finishScan(token: token)
         } else if phase == .connecting, let deadline = connectionDeadline, now >= deadline {
@@ -322,9 +339,8 @@ public struct SpeakSession: Sendable {
         } else if phase == .replaying, let deadline = replayDeadline, now >= deadline {
             invalidateWork()
             phase = .ready
-        } else if let value = candidate, now >= value.expiresAt {
-            invalidateWork()
-            phase = .ready
+        } else if let value = candidate, now >= value.expiresAt, let token = activeToken {
+            expireCandidate(id: value.id, token: token)
         }
     }
 
@@ -334,6 +350,7 @@ public struct SpeakSession: Sendable {
         hasConsent = false
         phase = .off
         sessionStartedAt = nil
+        lastTickAt = nil
         selectedPeripheralID = nil
         connectedPeripheralID = nil
         discoveries.removeAll()

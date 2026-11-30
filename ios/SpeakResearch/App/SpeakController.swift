@@ -23,6 +23,7 @@ final class SpeakController: ObservableObject {
     private let bluetooth = BluetoothTransport()
     private let speech = GuardedSpeechOutput()
     private var replayWork: DispatchWorkItem?
+    private var candidateExpiryWork: DispatchWorkItem?
 
     init() { bindBluetoothCallbacks() }
 
@@ -152,6 +153,8 @@ final class SpeakController: ObservableObject {
             return
         }
         replayWork?.cancel()
+        candidateExpiryWork?.cancel()
+        candidateExpiryWork = nil
         confirmationDraft = ""
         let sample = selectedSample
         status = "Preparing a fixed synthetic sample. No live signal is being decoded."
@@ -162,6 +165,15 @@ final class SpeakController: ObservableObject {
             self.confirmationDraft = candidate.assistedText ?? candidate.signalText
             self.status = "Synthetic candidate ready. Review or edit the wording and confirm it explicitly within 30 seconds."
             self.replayWork = nil
+            let expiry = DispatchWorkItem { [weak self] in
+                guard let self, self.session.expireCandidate(id: candidate.id, token: token) else { return }
+                self.candidateExpiryWork = nil
+                self.confirmationDraft = ""
+                self.status = "The synthetic candidate expired. Replay a fresh sample to continue."
+            }
+            self.candidateExpiryWork = expiry
+            // DispatchTime is monotonic; wall-clock adjustments cannot extend this interval.
+            DispatchQueue.main.asyncAfter(deadline: .now() + SpeakSession.candidateLifetime, execute: expiry)
         }
         replayWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: work)
@@ -219,6 +231,8 @@ final class SpeakController: ObservableObject {
             clearSessionInputs()
             status = "OFF. The current operation expired or its time context became invalid."
         } else if hadCandidate, session.candidate == nil {
+            candidateExpiryWork?.cancel()
+            candidateExpiryWork = nil
             confirmationDraft = ""
             status = "The synthetic candidate expired. Replay a fresh sample to continue."
         }
@@ -277,6 +291,8 @@ final class SpeakController: ObservableObject {
     private func cancelEffects() {
         replayWork?.cancel()
         replayWork = nil
+        candidateExpiryWork?.cancel()
+        candidateExpiryWork = nil
         bluetooth.stop()
         speech.stop()
         connectionDetail = "No active connection."

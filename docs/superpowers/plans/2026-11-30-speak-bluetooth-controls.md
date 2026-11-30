@@ -1,6 +1,6 @@
 # Speak Bluetooth Controls Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Build and verify controlled Speak research interfaces and two independent communication variations.
 
@@ -32,10 +32,10 @@
 
 **Interfaces:** Self-contained `SpeakResearchCore` state model and native adapters; no browser or other-app credentials. UI consumes state from the core; Core Bluetooth events carry connection/session identity. No live grant provider configured in release.
 
-- [ ] Write state and stale-callback/expiry tests before implementation.
-- [ ] Establish RED on macOS CI if local Swift is unavailable.
-- [ ] Implement core, native UI, and bounded read-only BLE discovery/selection.
-- [ ] Run `swift test --package-path ios/SpeakResearch`; generate/build iOS project on CI.
+- [x] Write state and stale-callback/expiry tests before implementation.
+- [x] Establish RED on macOS CI if local Swift is unavailable.
+- [x] Implement core, native UI, and bounded read-only BLE discovery/selection.
+- [x] Run `swift test --package-path ios/SpeakResearch`; generate/build iOS project on CI.
 
 ### Task 2: Jaxon's Aura
 
@@ -43,9 +43,9 @@
 
 **Interfaces:** Pure interpretation function accepts explicit text and optional user-reported cues; returns preserved original, tentative possibilities, limits, and clarification prompts. No audio/cloud input in this release.
 
-- [ ] Write ambiguity, missing-input, bounded-input, preservation, and cue-handling tests and run RED.
-- [ ] Implement local explanation workspace and model.
-- [ ] Run `node --test apps/jaxons-aura/*.test.mjs` and browser interaction checks.
+- [x] Write ambiguity, missing-input, bounded-input, preservation, and cue-handling tests and run RED.
+- [x] Implement local explanation workspace and model.
+- [x] Run `node --test apps/jaxons-aura/*.test.mjs` and browser interaction checks.
 
 ### Task 3: Whisper Breaker emergency workspace
 
@@ -53,9 +53,9 @@
 
 **Interfaces:** Incident model takes an injected clock, records a time-limited local incident and draft authority request; production grants are unavailable. Protected-action checks reject self-asserted role/basis and stale/expired/revoked state. No sensor or audio integration.
 
-- [ ] Write emergency-checkbox/role-bypass, expiry, Stop, revocation, and metadata-export tests and run RED.
-- [ ] Implement deliberate incident intake, reason/scope review, timer and audit.
-- [ ] Run `node --test apps/whisper-breaker/*.test.mjs` and browser interaction checks.
+- [x] Write emergency-checkbox/role-bypass, expiry, Stop, revocation, and metadata-export tests and run RED.
+- [x] Implement deliberate incident intake, reason/scope review, timer and audit.
+- [x] Run `node --test apps/whisper-breaker/*.test.mjs` and browser interaction checks.
 
 ### Task 4: Speak browser preview and integration
 
@@ -63,11 +63,30 @@
 
 **Interfaces:** Browser preview models OFF/preview/awaiting-confirmation/confirmed/stopped state. Live operations stay unavailable without a trusted adapter; replay uses a fixed synthetic phrase set. Server maps only explicit workspace paths and binds loopback by default.
 
-- [ ] Write behavioral session/revocation/candidate tests and server boundary tests, observe RED.
-- [ ] Implement preview, allowlisted server and app links.
-- [ ] Run existing Speak and new suites, then browser checks at desktop/mobile widths.
-- [ ] Perform a fresh independent review, fix material issues with regression tests, push the isolated branch and open a draft PR.
+- [x] Write behavioral session/revocation/candidate tests and server boundary tests, observe RED.
+- [x] Implement preview, allowlisted server and app links.
+- [x] Run existing Speak and new suites, then browser checks at desktop/mobile widths.
+- [x] Perform a fresh independent review, fix material issues with regression tests, push the isolated branch and open a draft PR.
 
 ## Decisions
 
 The user has explicitly authorized building; no further planning approval is needed. Isolation and task-level delegation are routine implementation choices. Live measurement accuracy cannot be manufactured from UI tests; unresolved device/decoder and authorization dependencies will be identified in the deliverable.
+
+## Execution record
+
+- Published the implementation in draft PR #265 on `codex/speak-three-workspaces`.
+  Another task advanced the earlier `codex/speak-bluetooth-controls` branch; that
+  work is preserved and this draft does not overwrite it.
+- The original 25 native tests and iOS Simulator build passed in run 46539493482.
+- All 88 Node tests and seven real Chrome flows passed in run 46539964970.
+  Desktop and mobile screenshots were inspected; the mobile emergency workspace
+  typography was enlarged and screenshot capture was corrected for sticky controls.
+- Independent browser and native reviews were completed. The synthetic candidate
+  label was corrected. Three added native expiry regressions exercise clock
+  rollback and stale monotonic expiry; their implementation and final simulator
+  UI verification are tracked in the PR's latest checks.
+
+The completed task checkboxes describe the implementation and baseline verification.
+The PR's latest workflow remains the source for final regression results. Physical
+BLE discovery, sensor/decoder validity, installation and live authority remain
+explicitly outside the verified capability of this build.

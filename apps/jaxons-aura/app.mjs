@@ -69,7 +69,7 @@ function hideResult(message = 'Your exact words and a few possible readings will
   byId('reported-cues').hidden = true;
   byId('result-badge').textContent = 'Yours to explore';
   byId('guide-status').textContent = 'Guide off · ready when you are';
-  byId('copy-button').textContent = 'Copy question ⧉';
+  byId('copy-button').textContent = 'Copy question';
   byId('guide-result').querySelector('details').open = false;
   resultPanel.setAttribute('aria-labelledby', 'result-heading');
 }

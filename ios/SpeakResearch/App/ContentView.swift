@@ -189,9 +189,12 @@ struct ContentView: View {
     private var bluetoothControls: some View {
         VStack(alignment: .leading, spacing: 14) {
             sectionTitle("2", "Discover and select")
-            Label("Bluetooth: \(bluetoothDescription)", systemImage: "antenna.radiowaves.left.and.right")
+            Label("Last observed Bluetooth: \(bluetoothDescription)", systemImage: "antenna.radiowaves.left.and.right")
                 .font(.subheadline.weight(.semibold))
                 .accessibilityIdentifier("bluetooth-state")
+            Text("Prepare and Scan refresh this observation. After Stop, the app no longer monitors radio changes.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             Text("Prepare Bluetooth while OFF. After iOS grants access, consent to a local session and tap Scan. Preparation alone does not scan.")
                 .font(.callout)
                 .foregroundStyle(.secondary)

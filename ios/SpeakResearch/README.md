@@ -17,12 +17,14 @@ An independent native research controller for **explicit Bluetooth Low Energy in
 | Profile | User supplies the vendor-documented service and notify-characteristic UUIDs. Accepts only 16-bit, 32-bit, or canonical 128-bit UUID syntax. No defaults or invented vendor protocol. Saving/clearing turns controls OFF. |
 | Connected metadata | If a profile was supplied, discovers only its service and characteristic metadata and reports whether Notify/Indicate is advertised. Does not read characteristic values, subscribe, or write. |
 | Synthetic replay | Replays one of three fixed fixtures with explicit synthetic provenance. Preserves original sample, illustrative assistance, and user-confirmed wording separately. |
-| Confirmation | Requires an active unexpired synthetic candidate, its exact ID/session/epoch, and 1–500 nonblank characters. Candidate and confirmation expire after 30 seconds from candidate creation. Nothing is spoken automatically or manually. |
+| Confirmation | Requires an active unexpired synthetic candidate, its exact ID/session/epoch, and 1–500 nonblank characters. Candidate and confirmation expire after 30 seconds from candidate creation, with a monotonic native deadline bound to the exact candidate/token. Nothing is spoken automatically or manually. |
 | Volume | Local 0–100% setting; nonfinite inputs become silent. No audio output exists, and system volume is not changed. |
 | Stop / revoke / delete | Always available and independent of authority or device connectivity. State is invalidated before transport cancellation. Delete also clears the profile, draft, inventory, and local volume setting. |
 | Export | Explicit file export of unsigned session metadata and counts. No wording, peripheral identifiers, names, service UUIDs, or raw sensor values. It is not a verified authorization receipt. |
 
 Advertising names and local peripheral UUIDs are inventory observations, not authenticated device/person identity. RSSI is displayed only as radio metadata. An unfiltered BLE scan cannot enumerate every paired, Classic Bluetooth, nonadvertising, hidden, or inaccessible connection. iOS decides which advertising peripherals it delivers.
+
+The radio badge says **Last observed Bluetooth**. Stop retires its observer, so the badge does not claim to track radio changes while OFF. Prepare and each explicit scan refresh availability.
 
 ## Running the app
 
@@ -77,7 +79,7 @@ The Foundation model issues an `OperationToken` binding session UUID, epoch, sou
 
 The native adapter adds an independent transport identity check because Core Bluetooth callbacks do not carry application epochs. Every explicit scan creates a new central-manager/delegate context. That context retains the scan token and accepts **at most one** explicit connection attempt with an immutable connection token. Old callbacks cannot be relabeled with a later connection token for the same device. Retiring a context clears its delegates and invalidates it before asking Core Bluetooth to cancel.
 
-A monotonic dispatch deadline bounds the scan/connection requests, while the model independently checks session times and callback deadlines. There is no state restoration, background mode, automatic peripheral retrieval, or automatic reconnection. App inactivity during an active session stops it. Backgrounding also retires an idle Bluetooth preparation context.
+A monotonic dispatch deadline bounds scan/connection requests and each displayed candidate. Candidate expiry checks both the exact candidate ID and its operation token, so a stale timer cannot clear a newer replay or session. The model independently checks session times, callback deadlines, and backward clock movement between periodic ticks. There is no state restoration, background mode, automatic peripheral retrieval, or automatic reconnection. App inactivity during an active session stops it. Backgrounding also retires an idle Bluetooth preparation context.
 
 Canceling this app's BLE connection does not assert that iOS or another app has physically disconnected its own link to the same device. The UI reports the state of this app's connection only.
 
@@ -93,7 +95,7 @@ A future integration requires the independent professional review, informed revo
 
 The portable XCTest suite covers default OFF, consent, hard live denial, scan bounds, discovery/selection, connection timeout, stale callbacks, new sessions/source changes, revocation/backgrounding, radio loss, synthetic provenance, confirmation expiry and bounds, invalid UUIDs/timestamps, volume, deletion, and content-free metadata export. The UI tests cover startup/termination controls and explicit synthetic confirmation followed by Stop.
 
-The tests were written before production behavior. The first macOS CI run compiled the inert API shell and executed 25 tests with the expected assertion failures. This development host has no Swift compiler, Apple SDK, or usable Bluetooth controller; check the PR's macOS CI for the actual implementation test/build result. Real BLE hardware behavior, device compatibility, clinical validity, and device installation remain separate validation tasks.
+The tests were written before production behavior. The first macOS CI run compiled the inert API shell and executed 25 tests with the expected assertion failures. The first complete implementation subsequently passed all 25 tests and built for the iOS Simulator. Three expiry regression tests expanded the suite to 28; two of those tests reproduced the clock rollback and missing-expiry behavior on macOS before the fixes. This development host has no Swift compiler, Apple SDK, or usable Bluetooth controller; check the PR's macOS CI for the final expanded test/build/UI-test result. Real BLE hardware behavior, device compatibility, clinical validity, and device installation remain separate validation tasks.
 
 ## Source map
 
