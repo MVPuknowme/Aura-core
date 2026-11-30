@@ -66,8 +66,9 @@ jobs:
         run: swift test --package-path ios/SpeakResearch
       - name: Install pinned XcodeGen
         run: |
-          curl --fail --location --silent --show-error \
-            https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip \
+          # Fetch a fresh release redirect for each run and retry transient download errors.
+          curl --fail --location --silent --show-error --retry 2 --retry-all-errors \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip?run=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             --output /tmp/speak-xcodegen.zip
           echo '4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  /tmp/speak-xcodegen.zip' \
             | shasum -a 256 --check
