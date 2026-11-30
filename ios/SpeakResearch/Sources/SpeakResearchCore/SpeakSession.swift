@@ -302,6 +302,10 @@ public struct SpeakSession: Sendable {
         return true
     }
 
+    /// Test-first stub for a token-bound monotonic expiry callback; implemented after regression RED.
+    @discardableResult
+    public mutating func expireCandidate(id: UUID, token: OperationToken) -> Bool { false }
+
     public mutating func tick(now: Date) {
         guard Self.valid(now), !isOn || validSessionTime(now) else {
             stop(reason: .invalidTime)

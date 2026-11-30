@@ -1,0 +1,114 @@
+# Speak Research for iPhone and iPad
+
+An independent native research controller for **explicit Bluetooth Low Energy inventory** and **visual synthetic communication replay**. It reuses Speak's control principles—OFF by default, independent Stop/OFF, clear source labels, separate original/assisted/confirmed wording—without changing the original contained browser Speak app.
+
+**This build does not decode thoughts, infer language from RSSI, subscribe to sensor data, or speak.** No trusted professional-review/grant verifier, revocation service, or validated sensor decoder is installed. The live decision type has only a denied result. Local consent, a selected device, a syntactically valid UUID, and a confirmed demo phrase cannot grant live authority.
+
+## What works
+
+| Control | Implemented behavior |
+| --- | --- |
+| Startup | OFF, no acquisition, no automatic permission prompt, no restored session. |
+| Source | Synthetic demo or Bluetooth inventory. Changing source stops the session and requires fresh local consent. |
+| Local controls ON | Requires an explicit session consent toggle. Enables visual replay or explicit inventory controls; it is not approval for live inference or audio. |
+| Prepare Bluetooth | Explicitly initializes Core Bluetooth and checks availability/OS permission. Does not scan. |
+| Scan | A separate tap scans without a service filter, listing every advertising BLE peripheral delivered by iOS. Default 10 seconds; selectable 1–60 seconds; maximum 60 seconds. |
+| Selection and connection | Selecting an observed connectable device stops scanning. Connection requires a separate tap and has a 30-second timeout. No automatic reconnection. |
+| Profile | User supplies the vendor-documented service and notify-characteristic UUIDs. Accepts only 16-bit, 32-bit, or canonical 128-bit UUID syntax. No defaults or invented vendor protocol. Saving/clearing turns controls OFF. |
+| Connected metadata | If a profile was supplied, discovers only its service and characteristic metadata and reports whether Notify/Indicate is advertised. Does not read characteristic values, subscribe, or write. |
+| Synthetic replay | Replays one of three fixed fixtures with explicit synthetic provenance. Preserves original sample, illustrative assistance, and user-confirmed wording separately. |
+| Confirmation | Requires an active unexpired synthetic candidate, its exact ID/session/epoch, and 1–500 nonblank characters. Candidate and confirmation expire after 30 seconds from candidate creation. Nothing is spoken automatically or manually. |
+| Volume | Local 0–100% setting; nonfinite inputs become silent. No audio output exists, and system volume is not changed. |
+| Stop / revoke / delete | Always available and independent of authority or device connectivity. State is invalidated before transport cancellation. Delete also clears the profile, draft, inventory, and local volume setting. |
+| Export | Explicit file export of unsigned session metadata and counts. No wording, peripheral identifiers, names, service UUIDs, or raw sensor values. It is not a verified authorization receipt. |
+
+Advertising names and local peripheral UUIDs are inventory observations, not authenticated device/person identity. RSSI is displayed only as radio metadata. An unfiltered BLE scan cannot enumerate every paired, Classic Bluetooth, nonadvertising, hidden, or inaccessible connection. iOS decides which advertising peripherals it delivers.
+
+## Running the app
+
+Requires macOS with Xcode 16.4 or a compatible newer toolchain and XcodeGen. The app deployment target is iOS 17 for iPhone and iPad. SwiftPM uses tools version 5.10; the Xcode project selects Swift 5 language mode. There are no third-party runtime or package dependencies.
+
+From the repository root:
+
+```sh
+swift test --package-path ios/SpeakResearch
+xcodegen generate --spec ios/SpeakResearch/project.yml
+xcodebuild -project ios/SpeakResearch/SpeakResearch.xcodeproj \
+  -scheme SpeakResearch \
+  -sdk iphonesimulator \
+  -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build
+```
+
+Open the generated project, choose the `SpeakResearch` scheme, select an iPhone or iPad simulator/device, and run. A physical-device installation needs your normal Apple signing configuration; none is included here. Generated project files are not committed.
+
+The two UI smoke tests can run on an available simulator. Check the names returned by `xcrun simctl list devices available`, then use a matching destination, for example:
+
+```sh
+xcodebuild -project ios/SpeakResearch/SpeakResearch.xcodeproj \
+  -scheme SpeakResearch \
+  -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+  CODE_SIGNING_ALLOWED=NO test
+```
+
+The simulator can review the visual controls. It is not evidence of successful real-device BLE discovery or a compatible sensor protocol.
+
+## Review flows
+
+### Synthetic preview
+
+1. Leave the source on **Synthetic demo**. Review the local consent statement and turn local controls ON.
+2. Choose Hello, Water, or Pause and tap **Replay synthetic sample**.
+3. Inspect the original sample and the separate illustrative assistance. Edit the proposed wording if desired, then tap **Confirm wording for display** within 30 seconds.
+4. Confirm that the result stays labeled synthetic and that live speech is unavailable. Stop, revoke, or delete; the candidate and confirmed text disappear.
+
+### BLE inventory on a supported physical device
+
+1. Select **Bluetooth inventory** while OFF, then tap **Prepare Bluetooth** and respond to the iOS permission prompt. If preparation was interrupted by a background transition, tap Prepare again. There is no automatic resume.
+2. After the radio reports powered on, review local consent and turn local controls ON.
+3. Choose a duration and tap **Scan advertising BLE devices**. Inspect the metadata-only list. A blank list means no eligible advertisements were delivered during that window; it does not prove that no Bluetooth device exists nearby.
+4. Tap a connectable peripheral you are authorized to use, then tap **Connect selected**. Confirm the distinction between Selected, Connecting, and Connected. A successful connection is metadata-only.
+5. To inspect a documented profile, enter both UUIDs and save. This turns controls OFF. Begin a fresh session, rescan, select, and connect. Profile syntax and a matching characteristic do not establish sensor compatibility, scientific validity, professional approval, or permission to subscribe.
+6. Test Stop during scan and connect, permission/radio loss, disconnect, backgrounding, and source changes. No late callback may restore acquisition, no notification stream should start, and returning to the app must leave the session OFF.
+
+## Cancellation and callback ownership
+
+The Foundation model issues an `OperationToken` binding session UUID, epoch, source, and optional peripheral UUID. Stop, revocation, deletion, disconnect, source/profile changes, expiry, and radio/permission loss invalidate pending work. Tokens are correlation identifiers, not authorization grants.
+
+The native adapter adds an independent transport identity check because Core Bluetooth callbacks do not carry application epochs. Every explicit scan creates a new central-manager/delegate context. That context retains the scan token and accepts **at most one** explicit connection attempt with an immutable connection token. Old callbacks cannot be relabeled with a later connection token for the same device. Retiring a context clears its delegates and invalidates it before asking Core Bluetooth to cancel.
+
+A monotonic dispatch deadline bounds the scan/connection requests, while the model independently checks session times and callback deadlines. There is no state restoration, background mode, automatic peripheral retrieval, or automatic reconnection. App inactivity during an active session stops it. Backgrounding also retires an idle Bluetooth preparation context.
+
+Canceling this app's BLE connection does not assert that iOS or another app has physically disconnected its own link to the same device. The UI reports the state of this app's connection only.
+
+## Data and integration boundaries
+
+Everything is held in memory unless the user explicitly exports the metadata document. There is no network client, cloud processing, microphone, speech recognition, HealthKit entitlement, payment/wallet access, or access to sibling application credentials. The Info.plist permission text requests Bluetooth access only. Deleting local data cannot remove files previously exported to a user-chosen location.
+
+`GuardedSpeechOutput` contains native cancellation wiring and consults the hard-denied live gate. There is no speech enqueue path, audio-session activation, sensor payload decoding, notification subscription, or peripheral write API in the app.
+
+A future integration requires the independent professional review, informed revocable consent, scoped grant verification, revocation, trustworthy device/session binding, validated read-only sensor protocol, scientifically supported decoder, and output enforcement described in [the original Speak professional-review boundary](../../docs/speak-professional-review-boundary.md). Those are unresolved dependencies, not capabilities this controller has implemented. Do not replace them with local checkboxes, imported unsigned JSON, or a client-side `approved` flag.
+
+## Verification scope
+
+The portable XCTest suite covers default OFF, consent, hard live denial, scan bounds, discovery/selection, connection timeout, stale callbacks, new sessions/source changes, revocation/backgrounding, radio loss, synthetic provenance, confirmation expiry and bounds, invalid UUIDs/timestamps, volume, deletion, and content-free metadata export. The UI tests cover startup/termination controls and explicit synthetic confirmation followed by Stop.
+
+The tests were written before production behavior. The first macOS CI run compiled the inert API shell and executed 25 tests with the expected assertion failures. This development host has no Swift compiler, Apple SDK, or usable Bluetooth controller; check the PR's macOS CI for the actual implementation test/build result. Real BLE hardware behavior, device compatibility, clinical validity, and device installation remain separate validation tasks.
+
+## Source map
+
+- `Sources/SpeakResearchCore/SpeakSession.swift`: pure Foundation state machine, validation, provenance, and metadata encoding.
+- `Tests/SpeakResearchCoreTests/SpeakSessionTests.swift`: portable behavior and race tests.
+- `App/BluetoothTransport.swift`: explicit Core Bluetooth inventory, one-shot selected connection, metadata discovery, and context cancellation.
+- `App/SpeakController.swift`: serialized UI actions, delegate events, replay scheduling, export, and termination.
+- `App/GuardedSpeechOutput.swift`: denied speech activation and independent cancellation.
+- `App/ContentView.swift`, `App/SpeakResearchApp.swift`: accessible SwiftUI controls and scene-lifecycle termination.
+- `UITests/SpeakResearchUITests.swift`: simulator UI smoke tests.
+- `project.yml`: XcodeGen application and UI-test targets.
+
+## Apple API references
+
+- [Scanning for advertising peripherals](https://developer.apple.com/documentation/corebluetooth/cbcentralmanager/scanforperipherals(withservices:options:)): a nil service filter includes all discovered advertising peripherals regardless of services.
+- [Connecting to a peripheral](https://developer.apple.com/documentation/corebluetooth/cbcentralmanager/connect(_:options:)): Core Bluetooth connection attempts have no built-in timeout; this adapter imposes one.
+- [Canceling an app connection](https://developer.apple.com/documentation/corebluetooth/cbcentralmanager/cancelperipheralconnection(_:)): cancellation is asynchronous and does not guarantee another app's underlying link ends.
+- [Bluetooth usage-description key](https://developer.apple.com/documentation/bundleresources/information-property-list/nsbluetoothalwaysusagedescription).

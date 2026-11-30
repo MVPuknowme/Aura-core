@@ -69,7 +69,7 @@ jobs:
         run: swift test --package-path ios/SpeakResearch
       - name: Install pinned XcodeGen
         run: |
-          curl --fail --location --silent --show-error \
+          curl --fail --location --silent --show-error --retry 2 --retry-all-errors \
             https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip \
             --output /tmp/speak-xcodegen.zip
           echo '4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  /tmp/speak-xcodegen.zip' \
@@ -89,3 +89,38 @@ jobs:
           -derivedDataPath /tmp/speak-derived
           CODE_SIGNING_ALLOWED=NO
           build
+      - name: Select an available iPhone simulator
+        run: |
+          xcrun simctl list devices available --json > /tmp/speak-simulators.json
+          python3 - <<'PY'
+          import json, os
+          with open('/tmp/speak-simulators.json') as source:
+              devices = json.load(source)['devices']
+          choices = [device for runtime, group in devices.items()
+                     if 'iOS' in runtime for device in group
+                     if device.get('isAvailable') and device['name'].startswith('iPhone')]
+          if not choices:
+              raise SystemExit('No available iPhone simulator')
+          with open(os.environ['GITHUB_ENV'], 'a') as target:
+              target.write('SPEAK_SIMULATOR_ID=' + choices[0]['udid'] + '\n')
+          print('Selected ' + choices[0]['name'])
+          PY
+      - name: Exercise native control wiring in Simulator
+        run: >-
+          xcodebuild
+          -project ios/SpeakResearch/SpeakResearch.xcodeproj
+          -scheme SpeakResearch
+          -destination "platform=iOS Simulator,id=$SPEAK_SIMULATOR_ID"
+          -derivedDataPath /tmp/speak-derived
+          -resultBundlePath /tmp/speak-native-ui.xcresult
+          -parallel-testing-enabled NO
+          CODE_SIGNING_ALLOWED=NO
+          test
+      - name: Retain native UI test result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: speak-native-ui-results
+          path: /tmp/speak-native-ui.xcresult
+          if-no-files-found: ignore
+          retention-days: 14

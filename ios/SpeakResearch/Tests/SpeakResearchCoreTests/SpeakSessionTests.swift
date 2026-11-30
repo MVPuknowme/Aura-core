@@ -394,4 +394,51 @@ final class SpeakSessionTests: XCTestCase {
         XCTAssertEqual(value.advertisedServiceUUIDs, ["180D"])
         XCTAssertEqual(value.id, peripheralID)
     }
+
+    func testBackwardClockJumpAfterAValidTickInvalidatesCandidate() throws {
+        var session = try candidateSession()
+        let id = try XCTUnwrap(session.candidate?.id)
+        session.tick(now: start.addingTimeInterval(20))
+        XCTAssertNotNil(session.candidate)
+        session.tick(now: start.addingTimeInterval(5))
+        XCTAssertFalse(session.isOn, "A clock rollback must not extend the confirmation window.")
+        XCTAssertEqual(session.lastStopReason, .invalidTime)
+        XCTAssertNil(session.candidate)
+        XCTAssertFalse(session.confirmCandidate(id: id, userText: "late", now: start.addingTimeInterval(6)))
+    }
+
+    func testMonotonicExpiryRequiresExactCandidateAndTokenThenClearsConfirmation() throws {
+        var session = try candidateSession()
+        let candidate = try XCTUnwrap(session.candidate)
+        let token = try XCTUnwrap(session.activeToken)
+        XCTAssertTrue(session.confirmCandidate(id: candidate.id, userText: "Water please", now: start.addingTimeInterval(2)))
+        XCTAssertFalse(session.expireCandidate(id: UUID(), token: token))
+        let wrongSource = OperationToken(sessionID: token.sessionID, epoch: token.epoch, source: .bluetooth, peripheralID: nil)
+        XCTAssertFalse(session.expireCandidate(id: candidate.id, token: wrongSource))
+        XCTAssertNotNil(session.confirmedText)
+        XCTAssertTrue(session.expireCandidate(id: candidate.id, token: token))
+        XCTAssertEqual(session.phase, .ready)
+        XCTAssertNil(session.candidate)
+        XCTAssertNil(session.confirmedText)
+        XCTAssertNil(session.activeToken)
+    }
+
+    func testStaleMonotonicExpiryCannotClearNewReplayOrNewSession() throws {
+        var session = try candidateSession()
+        let oldCandidate = try XCTUnwrap(session.candidate)
+        let oldToken = try XCTUnwrap(session.activeToken)
+        let nextToken = try XCTUnwrap(session.beginDemoReplay(now: start.addingTimeInterval(2)))
+        XCTAssertTrue(session.receiveDemoSample(.hello, token: nextToken, now: start.addingTimeInterval(3)))
+        let nextCandidate = try XCTUnwrap(session.candidate)
+        XCTAssertFalse(session.expireCandidate(id: oldCandidate.id, token: oldToken))
+        XCTAssertEqual(session.candidate, nextCandidate)
+        session.stop()
+        XCTAssertTrue(session.beginSession(consent: true, now: start.addingTimeInterval(4)))
+        let freshToken = try XCTUnwrap(session.beginDemoReplay(now: start.addingTimeInterval(4)))
+        XCTAssertTrue(session.receiveDemoSample(.pause, token: freshToken, now: start.addingTimeInterval(5)))
+        let freshCandidate = try XCTUnwrap(session.candidate)
+        XCTAssertFalse(session.expireCandidate(id: nextCandidate.id, token: nextToken))
+        XCTAssertEqual(session.candidate, freshCandidate)
+        XCTAssertTrue(session.isOn)
+    }
 }

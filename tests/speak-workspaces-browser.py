@@ -45,6 +45,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
             cls.runtime.stop()
             cls.server.terminate()
             cls.server.wait(timeout=5)
+            cls.server.stdout.close()
             raise
         print(f"Browser: {cls.browser.version}", flush=True)
         SCREENSHOTS.mkdir(parents=True, exist_ok=True)
@@ -55,6 +56,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         cls.runtime.stop()
         cls.server.terminate()
         cls.server.wait(timeout=5)
+        cls.server.stdout.close()
 
     def setUp(self):
         self.context = self.browser.new_context(
@@ -102,12 +104,20 @@ class WorkspaceBrowserTests(unittest.TestCase):
     def capture_layouts(self, name):
         for width, height, suffix in [(1440, 1000, "desktop"), (390, 844, "mobile")]:
             self.page.set_viewport_size({"width": width, "height": height})
+            self.page.evaluate("""async () => {
+                document.activeElement?.blur();
+                window.scrollTo({top: 0, behavior: 'instant'});
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }""")
             dimensions = self.page.evaluate("""({
                 content: document.documentElement.scrollWidth,
                 viewport: document.documentElement.clientWidth
             })""")
             self.assertLessEqual(dimensions["content"], dimensions["viewport"] + 1,
                                  f"Horizontal overflow: {name} {suffix}")
+            if name == "whisper-review":
+                expect(self.page.locator("#stop-window")).to_be_in_viewport()
+                expect(self.page.locator("#revoke-window")).to_be_in_viewport()
             self.page.screenshot(path=str(SCREENSHOTS / f"{name}-{suffix}.png"), full_page=True)
 
     def start_speak(self):
@@ -262,7 +272,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
     def test_launcher_links_all_independent_workspaces(self):
         self.goto("/")
         for route in ("/speak/", "/jaxons-aura/", "/whisper-breaker/"):
-            expect(self.page.locator(f'a[href="{route}"]')).to_be_visible()
+            expect(self.page.locator(f'a.suite-card[href="{route}"]')).to_be_visible()
         self.capture_layouts("workspaces")
 
 
