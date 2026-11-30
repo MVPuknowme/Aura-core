@@ -1,24 +1,16 @@
 name: Speak research controls
 
 on:
-  push:
-    branches: [codex/speak-bluetooth-controls]
-    paths:
-      - 'ios/SpeakResearch/**'
-      - 'apps/speak/research/**'
-      - 'apps/jaxons-aura/**'
-      - 'apps/whisper-breaker/**'
-      - 'scripts/speak-research-server.mjs'
-      - 'tests/speak-research-server.test.mjs'
-      - '.github/workflows/speak-research-ci.yml'
   pull_request:
     paths:
       - 'ios/SpeakResearch/**'
       - 'apps/speak/**'
+      - 'apps/speak-suite/**'
       - 'apps/jaxons-aura/**'
       - 'apps/whisper-breaker/**'
       - 'scripts/speak-research-server.mjs'
       - 'tests/speak-research-server.test.mjs'
+      - 'tests/speak-workspaces-browser.py'
       - '.github/workflows/speak-research-ci.yml'
   workflow_dispatch:
 
@@ -44,10 +36,25 @@ jobs:
           apps/speak/default-off.test.mjs
           apps/speak/calibration.test.mjs
           tests/speak-review-lock.test.mjs
-          apps/speak/research/*.test.mjs
-          apps/jaxons-aura/*.test.mjs
-          apps/whisper-breaker/*.test.mjs
+          apps/speak/research/session.test.mjs
+          apps/jaxons-aura/interpretation.test.mjs
+          apps/whisper-breaker/emergency-case.test.mjs
           tests/speak-research-server.test.mjs
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install browser test driver
+        run: python -m pip install 'playwright==1.65.2'
+      - name: Check real browser flows and responsive layouts
+        run: python tests/speak-workspaces-browser.py
+      - name: Retain browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: speak-workspace-screenshots
+          path: /tmp/speak-browser-screenshots
+          if-no-files-found: ignore
+          retention-days: 14
 
   native-controls:
     runs-on: macos-15

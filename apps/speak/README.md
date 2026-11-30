@@ -2,6 +2,21 @@
 
 Speak is a browser speech interface inside Aura-core. **This build denies all activation: speech output, microphone recognition, command-driven speech, and calibration remain disabled.**
 
+## New controlled research workspace
+
+The separate [`research/`](research/README.md) preview adds explicit consent,
+synthetic replay, candidate confirmation, ON/OFF, Stop, a volume setting, and
+metadata-only export. It does not change this original application's lock.
+The shared local launcher also opens the independent Jaxon's Aura wording guide
+and Whisper Breaker emergency intake. Run `node scripts/speak-research-server.mjs`
+from the repository root and open <http://127.0.0.1:8091>.
+
+The native [`ios/SpeakResearch`](../../ios/SpeakResearch) companion adds an explicit
+BLE discovery and connection interface for iPhone/iPad. A nearby advertisement or
+connection is only transport metadata. Live subscription, decoding and speech
+remain unavailable until a compatible sensor/decoder and trusted authorization
+path are implemented and verified.
+
 ## Current containment
 
 Speak stays **OFF** on every load and after every activation attempt. Clicking the power toggle leaves it OFF and displays **Medical and legal review required**. ACTION, Thought Command, Speak, Listen, Pause, Resume, and ATTEMPT READ remain disabled; forcing their handlers does not enable speech or recognition.
