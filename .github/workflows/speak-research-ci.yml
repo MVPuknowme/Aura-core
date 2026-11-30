@@ -1,0 +1,84 @@
+name: Speak research controls
+
+on:
+  push:
+    branches: [codex/speak-bluetooth-controls]
+    paths:
+      - 'ios/SpeakResearch/**'
+      - 'apps/speak/research/**'
+      - 'apps/jaxons-aura/**'
+      - 'apps/whisper-breaker/**'
+      - 'scripts/speak-research-server.mjs'
+      - 'tests/speak-research-server.test.mjs'
+      - '.github/workflows/speak-research-ci.yml'
+  pull_request:
+    paths:
+      - 'ios/SpeakResearch/**'
+      - 'apps/speak/**'
+      - 'apps/jaxons-aura/**'
+      - 'apps/whisper-breaker/**'
+      - 'scripts/speak-research-server.mjs'
+      - 'tests/speak-research-server.test.mjs'
+      - '.github/workflows/speak-research-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speak-research-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+      - name: Test existing containment and new control workspaces
+        run: >-
+          node --test
+          apps/speak/default-off.test.mjs
+          apps/speak/calibration.test.mjs
+          tests/speak-review-lock.test.mjs
+          apps/speak/research/*.test.mjs
+          apps/jaxons-aura/*.test.mjs
+          apps/whisper-breaker/*.test.mjs
+          tests/speak-research-server.test.mjs
+
+  native-controls:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select Xcode 16.4
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+          xcodebuild -version
+      - name: Test native session policy
+        run: swift test --package-path ios/SpeakResearch
+      - name: Install pinned XcodeGen
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip \
+            --output /tmp/speak-xcodegen.zip
+          echo '4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  /tmp/speak-xcodegen.zip' \
+            | shasum -a 256 --check
+          unzip -q /tmp/speak-xcodegen.zip -d /tmp/speak-xcodegen
+          echo '/tmp/speak-xcodegen/xcodegen/bin' >> "$GITHUB_PATH"
+      - name: Generate iPhone and iPad project
+        run: xcodegen generate --spec ios/SpeakResearch/project.yml
+      - name: Build iOS Simulator app
+        run: >-
+          xcodebuild
+          -project ios/SpeakResearch/SpeakResearch.xcodeproj
+          -scheme SpeakResearch
+          -configuration Debug
+          -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath /tmp/speak-derived
+          CODE_SIGNING_ALLOWED=NO
+          build
