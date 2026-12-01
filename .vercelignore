@@ -1,0 +1,8 @@
+# Keep Jaxon’s Aura, its intent definitions and the desktop client out of SKYGRID.
+/apps/jaxons-aura/
+/.devcontainer/jaxons-aura/
+/.github/workflows/jaxons-aura-isolation.yml
+/desktop-gpt/
+/tests/jaxons-aura-*.test.mjs
+/docs/architecture/SPEAK-WHISPER-JAXONS-AURA-SEPARATION.md
+/docs/research/AI-HUMAN-TRANSLATION-PIPELINE.md

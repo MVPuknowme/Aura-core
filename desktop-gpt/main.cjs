@@ -2,6 +2,15 @@ const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
+const jaxonsAura = require("./aura-command-dictionary.json").rules.find(rule => rule.intent === "jaxons_aura");
+
+function intentWords(text) {
+  return " " + text.normalize("NFKC").toLowerCase().replace(/[‘’']/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim() + " ";
+}
+
+const jaxonsAuraTriggers = [jaxonsAura.intent, ...jaxonsAura.triggers].map(intentWords);
+
 const OFFLINE_FOOTER = "Mode: local offline response. No API call used.";
 
 const auraUserDataPath = path.join(__dirname, ".runtime", "userData");
@@ -610,6 +619,12 @@ app.on("window-all-closed", () => {
 });
 
 ipcMain.handle("ask-gpt", async (_event, userText) => {
+  if (typeof userText !== "string") return withOfflineFooter("Enter a text command.");
+  const words = intentWords(userText);
+  if (jaxonsAuraTriggers.some(trigger => words.includes(trigger))) {
+    return withOfflineFooter(jaxonsAura.response);
+  }
+
   const canonicalPrompt = translateAuraPrompt(userText);
 
   if (String(canonicalPrompt).toLowerCase().includes("wonder bread")) {

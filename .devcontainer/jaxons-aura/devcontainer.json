@@ -1,30 +1,44 @@
 {
   "name": "Jaxon’s aura",
-  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
   "features": {
     "ghcr.io/devcontainers/features/node:2": {
       "version": "22",
       "pnpmVersion": "10.23.0"
     }
   },
+  "containerUser": "vscode",
   "remoteUser": "vscode",
-  "remoteEnv": {
-    "SKYGRID_PRIVACY_DEFAULT": "private",
-    "SKYGRID_SENSITIVE_STDOUT": "disabled",
-    "SKYGRID_EXTERNAL_EXPORT": "explicit-only",
-    "SKYGRID_EVIDENCE_DIR": "/home/vscode/.skygrid-private"
+  "workspaceMount": "type=bind,source=${localWorkspaceFolder}/apps/jaxons-aura,target=/workspace/jaxons-aura,readonly",
+  "workspaceFolder": "/workspace/jaxons-aura",
+  "containerEnv": {
+    "JAXONS_AURA_EVIDENCE_DIR": "/home/vscode/.jaxons-aura"
   },
   "mounts": [
-    "source=jaxons-aura-private-evidence,target=/home/vscode/.skygrid-private,type=volume"
+    "type=volume,source=jaxons-aura-private-evidence,target=/home/vscode/.jaxons-aura"
   ],
-  "postCreateCommand": "sudo mkdir -p /home/vscode/.skygrid-private && sudo chown $(id -u):$(id -g) /home/vscode/.skygrid-private && chmod 700 /home/vscode/.skygrid-private && node --test tests/speak-review-lock.test.mjs",
-  "forwardPorts": [
-    8080
+  "runArgs": [
+    "--network=none",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges",
+    "--log-driver=none"
   ],
-  "portsAttributes": {
-    "8080": {
-      "label": "Jaxon’s aura",
-      "onAutoForward": "notify"
+  "forwardPorts": [],
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "remote.autoForwardPorts": false
+      }
     }
-  }
+  },
+  "postStartCommand": [
+    "node",
+    "/usr/local/lib/jaxons-aura/check-runtime.cjs"
+  ]
 }

@@ -1,0 +1,72 @@
+name: Jaxon's Aura isolation
+
+on:
+  pull_request:
+    paths:
+      - '.devcontainer/jaxons-aura/**'
+      - 'apps/jaxons-aura/**'
+      - 'desktop-gpt/main.cjs'
+      - 'desktop-gpt/aura-command-dictionary.json'
+      - 'desktop-gpt/aura-system-prompt.md'
+      - 'tests/jaxons-aura-desktop-routing.test.mjs'
+      - '.dockerignore'
+      - '.vercelignore'
+      - '.github/workflows/jaxons-aura-isolation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jaxons-aura-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check desktop intent routing
+        run: node --test tests/jaxons-aura-desktop-routing.test.mjs
+      - name: Install the Dev Container CLI on the runner
+        run: npm install --global @devcontainers/cli@0.91.0
+      - name: Verify the running container and its private volume
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--workspace-folder . --config .devcontainer/jaxons-aura/devcontainer.json)
+          start() {
+            devcontainer up "${args[@]}" | jq -er 'select(.outcome == "success") | .containerId'
+          }
+          verify() {
+            docker inspect --type container "$1" | jq -e --arg app "$(realpath apps/jaxons-aura)" '
+              .[0] |
+              .Config.User == "vscode" and
+              .HostConfig.NetworkMode == "none" and
+              (.NetworkSettings.Networks | keys) == ["none"] and
+              .HostConfig.Privileged == false and
+              (.HostConfig.CapAdd | length) == 0 and
+              (.HostConfig.CapDrop | index("ALL")) != null and
+              (.HostConfig.SecurityOpt | any(startswith("no-new-privileges"))) and
+              .HostConfig.LogConfig.Type == "none" and
+              .HostConfig.PublishAllPorts == false and
+              (.HostConfig.PortBindings | length) == 0 and
+              (.HostConfig.Devices | length) == 0 and
+              (.Mounts | length) == 2 and
+              (.Mounts | any(.Type == "bind" and .Source == $app and .Destination == "/workspace/jaxons-aura" and .RW == false)) and
+              (.Mounts | any(.Type == "volume" and .Name == "jaxons-aura-private-evidence" and .Destination == "/home/vscode/.jaxons-aura" and .RW == true))
+            '
+            devcontainer exec "${args[@]}" node /usr/local/lib/jaxons-aura/check-runtime.cjs
+          }
+          first=$(start)
+          verify "$first"
+          devcontainer exec "${args[@]}" node --test
+          # This runner owns the disposable test volume. Recreate only the container.
+          devcontainer exec "${args[@]}" sh -c 'umask 077; echo test > "$JAXONS_AURA_EVIDENCE_DIR/ci-marker"'
+          docker rm -f "$first" >/dev/null
+          second=$(start)
+          verify "$second"
+          devcontainer exec "${args[@]}" sh -c 'test "$(cat "$JAXONS_AURA_EVIDENCE_DIR/ci-marker")" = test'

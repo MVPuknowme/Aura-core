@@ -20,3 +20,11 @@ dist
 *.log
 coverage
 .DS_Store
+
+# Jaxon’s Aura and GPT Desktop have separate build contexts.
+apps/jaxons-aura
+.devcontainer/jaxons-aura
+desktop-gpt
+tests/jaxons-aura-*.test.mjs
+docs/architecture/SPEAK-WHISPER-JAXONS-AURA-SEPARATION.md
+docs/research/AI-HUMAN-TRANSLATION-PIPELINE.md

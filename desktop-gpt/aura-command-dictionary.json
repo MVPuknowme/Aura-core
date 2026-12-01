@@ -54,8 +54,8 @@
     },
     {
       "intent": "jaxons_aura",
-      "triggers": ["jaxon's aura", "jaxons aura", "neurodivergent translation", "azure assistants"],
-      "response": "Treat Jaxon's Aura as an independent Speak-derived neurodivergent translation and mediation app with cooperative Microsoft Azure assistants. Keep Azure authorization, configuration, data and audit boundaries explicit."
+      "triggers": ["jaxon's aura", "jaxons aura", "jackson's aura", "neurodivergent translation", "azure assistants"],
+      "response": "Open the Jaxon's Aura container for neurodivergent communication and translation. It has its own workspace and permissions."
     },
     {
       "intent": "rfid_inference_gate",

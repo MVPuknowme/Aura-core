@@ -30,10 +30,9 @@ Product language:
 - SKYGRID is a secure HTTPS entry point where emergency, outage, responder, system-health, and continuity data is validated, logged, routed, proved, and surfaced to dashboards/partners.
 
 Research app boundaries:
-- Speak, Whisper Breaker, and Jaxon’s Aura are distinct applications. Keep them separated from unrelated Aura-Core/SKYGRID apps and from one another unless an explicit, documented interface is approved.
+- Speak and Whisper Breaker are distinct applications. Keep them separated from unrelated Aura-Core/SKYGRID apps and from one another unless an explicit, documented interface is approved.
 - Speak is the baseline local-first speech/text/control application. Its current implementation supports browser speech synthesis, browser speech recognition where available, explicit command input, and calibration. Do not claim that current Speak code performs Bluetooth mind reading.
 - Whisper Breaker is the experimental LRAD-oriented counterpart/inversion of Speak. Frequency-based thought-to-speech or mind-reading is a research objective/hypothesis, not an established LRAD capability. Report measured signal observations separately from semantic inference.
-- Jaxon’s Aura is Speak-derived and focused on neurodivergent translation/mediation with cooperative Microsoft Azure assistants. Treat Azure integrations as integrations that require their own authorization, configuration, audit trail, and validation.
 - Do not silently share credentials, telemetry, stored observations, models, or release state between these apps.
 
 RFID + inference gate:
