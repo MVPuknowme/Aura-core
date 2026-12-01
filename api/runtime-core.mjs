@@ -567,23 +567,7 @@ export default async function handler(req, res) {
   if (req.method === "POST" && ["/api/skygrid/intake", "/intake", "/api/aura-core/decide", "/api/agent/signals"].includes(path)) {
     const body = await readBody(req);
     const financialReason = findFinancialRequest(body);
-    if (financialReason) {
-      return json(res, 403, {
-        accepted: false,
-        advisoryOnly: true,
-        event: {
-          eventId: `skygrid_${Date.now()}`,
-          receivedAt: now(),
-          route: path,
-          decision: {
-            ok: false, http_status: 403, reason: financialReason,
-            mode: "controlled_pilot", sentinel: "fail_closed"
-          }
-        }
-      });
-    }
-
-    const blockedUrl = findBlockedExternalUrl(body);
+    const blockedUrl = financialReason ? null : findBlockedExternalUrl(body);
     if (blockedUrl) {
       return json(res, 403, {
         accepted: false,
@@ -600,7 +584,9 @@ export default async function handler(req, res) {
       });
     }
 
-    const routeDecision = decision(body);
+    const routeDecision = financialReason
+      ? { ok: false, http_status: 403, reason: financialReason, mode: "controlled_pilot", sentinel: "fail_closed" }
+      : decision(body);
     const status = routeDecision.http_status || (routeDecision.ok ? 202 : 403);
 
     const event = {
@@ -614,17 +600,14 @@ export default async function handler(req, res) {
         training: body.training === true
       },
       route: path,
-      source: body.source || "postman-autodrill",
-      type:
-        body.type ||
-        body.need ||
-        body.route_type ||
-        body.event?.route_type ||
-        body.payload?.route_type ||
-        "system-health",
-      decision: routeDecision,
-      payload: body
+      decision: routeDecision
     };
+    if (!financialReason) {
+      event.source = body.source || "postman-autodrill";
+      event.type = body.type || body.need || body.route_type ||
+        body.event?.route_type || body.payload?.route_type || "system-health";
+      event.payload = body;
+    }
 
     return json(res, status, {
       accepted: routeDecision.ok === true,

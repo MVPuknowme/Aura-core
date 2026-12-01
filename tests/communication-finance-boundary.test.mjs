@@ -89,9 +89,15 @@ for (const [path, handler, success] of [
     const secret = randomBytes(32).toString("hex");
     t.mock.property(process, "env", { ...process.env, SKYGRID_INGEST_SECRET: secret });
     const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("unexpected outbound request"));
-    const mixed = { ...message, event: { transaction } };
+    const mixed = { ...message, event: { transaction }, training: true };
     assert.equal((await post(handler, path, message, signedHeaders(message, secret))).status, success);
-    assertBlocked(await post(handler, path, mixed, signedHeaders(mixed, secret)));
+    const rejection = await post(handler, path, mixed, signedHeaders(mixed, secret));
+    assertBlocked(rejection);
+    if (handler === core || handler === runtime) {
+      assert.equal(rejection.body.event.skygrid.training, true);
+      assert.equal(rejection.body.event.skygrid.sentinel, "fail_closed");
+      assert.ok(rejection.body.event.eventId);
+    }
     assert.equal(fetch.mock.callCount(), 0);
   });
 }
