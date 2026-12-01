@@ -441,4 +441,46 @@ final class SpeakSessionTests: XCTestCase {
         XCTAssertEqual(session.candidate, freshCandidate)
         XCTAssertTrue(session.isOn)
     }
+
+    func testConfirmationLeaseRejectsOverdueActionBeforeCleanupRuns() throws {
+        let session = try candidateSession()
+        let candidate = try XCTUnwrap(session.candidate)
+        let token = try XCTUnwrap(session.activeToken)
+        let lease = try XCTUnwrap(CandidateConfirmationLease(candidateID: candidate.id, token: token, startedAtUptime: 1_000))
+        XCTAssertTrue(lease.allowsConfirmation(of: candidate, activeToken: token, nowUptime: 1_029.999))
+        XCTAssertFalse(lease.allowsConfirmation(of: candidate, activeToken: token, nowUptime: 1_030))
+        XCTAssertFalse(lease.allowsConfirmation(of: candidate, activeToken: token, nowUptime: 1_040))
+        XCTAssertEqual(session.phase, .awaitingConfirmation, "The action must be denied even before queued cleanup changes model state.")
+        XCTAssertNotNil(session.candidate)
+    }
+
+    func testConfirmationLeaseRejectsReplacementCandidateAndStaleToken() throws {
+        var session = try candidateSession()
+        let original = try XCTUnwrap(session.candidate)
+        let originalToken = try XCTUnwrap(session.activeToken)
+        let lease = try XCTUnwrap(CandidateConfirmationLease(candidateID: original.id, token: originalToken, startedAtUptime: 100))
+        let replacementToken = try XCTUnwrap(session.beginDemoReplay(now: start.addingTimeInterval(2)))
+        XCTAssertTrue(session.receiveDemoSample(.hello, token: replacementToken, now: start.addingTimeInterval(3)))
+        let replacement = try XCTUnwrap(session.candidate)
+        XCTAssertFalse(lease.allowsConfirmation(of: replacement, activeToken: replacementToken, nowUptime: 101))
+        XCTAssertFalse(lease.allowsConfirmation(of: original, activeToken: replacementToken, nowUptime: 101))
+        XCTAssertFalse(lease.allowsConfirmation(of: replacement, activeToken: originalToken, nowUptime: 101))
+        XCTAssertFalse(session.expireCandidate(id: lease.candidateID, token: lease.token))
+        XCTAssertEqual(session.candidate, replacement)
+    }
+
+    func testConfirmationLeaseRejectsInvalidMonotonicInputsAndNonDemoTokens() throws {
+        let session = try candidateSession()
+        let candidate = try XCTUnwrap(session.candidate)
+        let token = try XCTUnwrap(session.activeToken)
+        for value in [Double.nan, .infinity, -.infinity, -1, .greatestFiniteMagnitude] {
+            XCTAssertNil(CandidateConfirmationLease(candidateID: candidate.id, token: token, startedAtUptime: value))
+        }
+        let lease = try XCTUnwrap(CandidateConfirmationLease(candidateID: candidate.id, token: token, startedAtUptime: 100))
+        for value in [Double.nan, .infinity, -.infinity, 99] {
+            XCTAssertFalse(lease.allowsConfirmation(of: candidate, activeToken: token, nowUptime: value))
+        }
+        let bluetoothToken = OperationToken(sessionID: token.sessionID, epoch: token.epoch, source: .bluetooth, peripheralID: UUID())
+        XCTAssertNil(CandidateConfirmationLease(candidateID: candidate.id, token: bluetoothToken, startedAtUptime: 100))
+    }
 }

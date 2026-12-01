@@ -83,8 +83,10 @@ The user has explicitly authorized building; no further planning approval is nee
   typography was enlarged and screenshot capture was corrected for sticky controls.
 - Independent browser and native reviews were completed. The synthetic candidate
   label was corrected. Three added native expiry regressions exercise clock
-  rollback and stale monotonic expiry; their implementation and final simulator
-  UI verification are tracked in the PR's latest checks.
+  rollback and stale monotonic expiry. The expanded 28-test suite and app build
+  passed in run 46540854288. Three additional tests cover the production
+  confirmation-time deadline guard, bringing the native suite to 31; final
+  simulator UI verification is tracked in the PR's latest checks.
 
 The completed task checkboxes describe the implementation and baseline verification.
 The PR's latest workflow remains the source for final regression results. Physical

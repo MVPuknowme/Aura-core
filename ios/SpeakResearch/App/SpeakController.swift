@@ -24,6 +24,7 @@ final class SpeakController: ObservableObject {
     private let speech = GuardedSpeechOutput()
     private var replayWork: DispatchWorkItem?
     private var candidateExpiryWork: DispatchWorkItem?
+    private var confirmationLease: CandidateConfirmationLease?
 
     init() { bindBluetoothCallbacks() }
 
@@ -155,6 +156,7 @@ final class SpeakController: ObservableObject {
         replayWork?.cancel()
         candidateExpiryWork?.cancel()
         candidateExpiryWork = nil
+        confirmationLease = nil
         confirmationDraft = ""
         let sample = selectedSample
         status = "Preparing a fixed synthetic sample. No live signal is being decoded."
@@ -162,26 +164,50 @@ final class SpeakController: ObservableObject {
             guard let self,
                   self.session.receiveDemoSample(sample, token: token, now: Date()),
                   let candidate = self.session.candidate else { return }
+            guard let lease = CandidateConfirmationLease(candidateID: candidate.id, token: token,
+                                                          startedAtUptime: ProcessInfo.processInfo.systemUptime) else {
+                self.session.expireCandidate(id: candidate.id, token: token)
+                self.status = "A bounded confirmation window could not be created. Replay a fresh sample."
+                return
+            }
+            self.confirmationLease = lease
             self.confirmationDraft = candidate.assistedText ?? candidate.signalText
             self.status = "Synthetic candidate ready. Review or edit the wording and confirm it explicitly within 30 seconds."
             self.replayWork = nil
             let expiry = DispatchWorkItem { [weak self] in
-                guard let self, self.session.expireCandidate(id: candidate.id, token: token) else { return }
+                guard let self, self.session.expireCandidate(id: lease.candidateID, token: lease.token) else { return }
                 self.candidateExpiryWork = nil
+                self.confirmationLease = nil
                 self.confirmationDraft = ""
                 self.status = "The synthetic candidate expired. Replay a fresh sample to continue."
             }
             self.candidateExpiryWork = expiry
             // DispatchTime is monotonic; wall-clock adjustments cannot extend this interval.
-            DispatchQueue.main.asyncAfter(deadline: .now() + SpeakSession.candidateLifetime, execute: expiry)
+            let remaining = max(0, lease.deadlineUptime - ProcessInfo.processInfo.systemUptime)
+            DispatchQueue.main.asyncAfter(deadline: .now() + remaining, execute: expiry)
         }
         replayWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: work)
     }
 
     func confirmCandidate() {
-        guard let candidate = session.candidate,
-              session.confirmCandidate(id: candidate.id, userText: confirmationDraft, now: Date()) else {
+        guard let candidate = session.candidate, let token = session.activeToken else {
+            status = "Confirmation was rejected. Use a current synthetic candidate and 1–500 nonblank characters."
+            return
+        }
+        // Recheck at the user action itself; a queued expiry timer may not have run yet.
+        guard let lease = confirmationLease,
+              lease.allowsConfirmation(of: candidate, activeToken: token,
+                                       nowUptime: ProcessInfo.processInfo.systemUptime) else {
+            session.expireCandidate(id: candidate.id, token: token)
+            candidateExpiryWork?.cancel()
+            candidateExpiryWork = nil
+            confirmationLease = nil
+            confirmationDraft = ""
+            status = "Confirmation was rejected because its exact session window is missing, stale, or expired. Replay a fresh sample."
+            return
+        }
+        guard session.confirmCandidate(id: candidate.id, userText: confirmationDraft, now: Date()) else {
             status = "Confirmation was rejected. Use a current synthetic candidate and 1–500 nonblank characters."
             return
         }
@@ -233,6 +259,7 @@ final class SpeakController: ObservableObject {
         } else if hadCandidate, session.candidate == nil {
             candidateExpiryWork?.cancel()
             candidateExpiryWork = nil
+            confirmationLease = nil
             confirmationDraft = ""
             status = "The synthetic candidate expired. Replay a fresh sample to continue."
         }
@@ -293,6 +320,7 @@ final class SpeakController: ObservableObject {
         replayWork = nil
         candidateExpiryWork?.cancel()
         candidateExpiryWork = nil
+        confirmationLease = nil
         bluetooth.stop()
         speech.stop()
         connectionDetail = "No active connection."

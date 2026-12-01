@@ -122,6 +122,33 @@ public struct ConfirmedText: Equatable, Sendable {
     public let confirmedAt: Date
 }
 
+/// A local display deadline, not an authorization grant. Native confirmation checks this
+/// guard synchronously, even if the main queue has not yet processed its expiry timer.
+public struct CandidateConfirmationLease: Equatable, Sendable {
+    public let candidateID: UUID
+    public let token: OperationToken
+    public let deadlineUptime: TimeInterval
+    private let startedAtUptime: TimeInterval
+
+    public init?(candidateID: UUID, token: OperationToken, startedAtUptime: TimeInterval) {
+        let deadline = startedAtUptime + SpeakSession.candidateLifetime
+        guard token.source == .demo, token.peripheralID == nil,
+              startedAtUptime.isFinite, startedAtUptime >= 0,
+              deadline.isFinite, deadline > startedAtUptime else { return nil }
+        self.candidateID = candidateID
+        self.token = token
+        self.startedAtUptime = startedAtUptime
+        self.deadlineUptime = deadline
+    }
+
+    public func allowsConfirmation(of candidate: SpeakCandidate, activeToken: OperationToken, nowUptime: TimeInterval) -> Bool {
+        activeToken == token && candidate.id == candidateID &&
+        candidate.sessionID == token.sessionID && candidate.epoch == token.epoch &&
+        candidate.source == .demo && candidate.origin == .syntheticReplay &&
+        nowUptime.isFinite && nowUptime >= startedAtUptime && nowUptime < deadlineUptime
+    }
+}
+
 /// Portable deterministic controller. Every side effect belongs to an app adapter.
 /// Local consent permits only this session's visual demo and explicit inventory/connection controls.
 public struct SpeakSession: Sendable {
