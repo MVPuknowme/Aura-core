@@ -46,14 +46,28 @@ final class SpeakResearchUITests: XCTestCase {
     }
 
     func testOptionalParticipantCodeSurvivesRelaunchUnlinkedAndCanBeForgottenOrDeleted() {
+        continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
         app.buttons["delete-local-data"].tap()
 
         func openBluetoothControls() {
-            let bluetooth = app.segmentedControls.buttons["Bluetooth inventory"]
-            scrollTo(bluetooth, in: app)
+            let picker = app.segmentedControls["source-picker"]
+            let bluetooth = picker.buttons["Bluetooth inventory"]
+            XCTAssertTrue(picker.waitForExistence(timeout: 10))
+            // Keep both segments above the persistent bottom controls before tapping.
+            let window = app.windows.firstMatch
+            let scroll = app.scrollViews.firstMatch
+            for _ in 0..<6 {
+                let frame = picker.frame
+                if frame.minY >= window.frame.minY + 100 && frame.maxY <= window.frame.maxY - 170 { break }
+                let up = frame.midY > window.frame.midY
+                let from = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.64 : 0.34))
+                let to = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.34 : 0.64))
+                from.press(forDuration: 0.10, thenDragTo: to)
+            }
             bluetooth.tap()
+            XCTAssertTrue(app.buttons["prepare-bluetooth"].waitForExistence(timeout: 8), "Bluetooth workspace must be visible")
             XCTAssertFalse(app.buttons["confirm-participant"].exists)
         }
 
@@ -82,6 +96,7 @@ final class SpeakResearchUITests: XCTestCase {
         let forget = app.buttons["forget-participant"]
         scrollTo(forget, in: app)
         forget.tap()
+        XCTAssertTrue(app.buttons["create-participant"].waitForExistence(timeout: 5))
         app.terminate()
         app.launch()
         openBluetoothControls()
