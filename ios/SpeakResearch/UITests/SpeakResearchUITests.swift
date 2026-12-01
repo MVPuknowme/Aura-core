@@ -45,6 +45,56 @@ final class SpeakResearchUITests: XCTestCase {
         XCTAssertTrue(app.buttons["revoke-consent"].isEnabled)
     }
 
+    func testOptionalParticipantCodeSurvivesRelaunchUnlinkedAndCanBeForgottenOrDeleted() {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["delete-local-data"].tap()
+
+        func openBluetoothControls() {
+            let bluetooth = app.segmentedControls.buttons["Bluetooth inventory"]
+            scrollTo(bluetooth, in: app)
+            bluetooth.tap()
+            XCTAssertFalse(app.buttons["confirm-participant"].exists)
+        }
+
+        func enroll() -> String {
+            let create = app.buttons["create-participant"]
+            XCTAssertTrue(create.waitForExistence(timeout: 3))
+            scrollTo(create, in: app)
+            create.tap()
+            let code = app.staticTexts["participant-code"]
+            XCTAssertTrue(code.waitForExistence(timeout: 3))
+            XCTAssertNotNil(UUID(uuidString: code.label))
+            XCTAssertEqual(app.staticTexts["participant-link-status"].label, "No participant linked")
+            return code.label
+        }
+
+        openBluetoothControls()
+        let first = enroll()
+        app.terminate()
+        app.launch()
+        openBluetoothControls()
+        let saved = app.staticTexts["participant-code"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 3))
+        XCTAssertEqual(saved.label, first)
+        XCTAssertEqual(app.staticTexts["participant-link-status"].label, "No participant linked")
+
+        let forget = app.buttons["forget-participant"]
+        scrollTo(forget, in: app)
+        forget.tap()
+        app.terminate()
+        app.launch()
+        openBluetoothControls()
+        XCTAssertNotEqual(enroll(), first)
+
+        app.buttons["delete-local-data"].tap()
+        app.terminate()
+        app.launch()
+        openBluetoothControls()
+        XCTAssertTrue(app.buttons["create-participant"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["participant-code"].exists)
+    }
+
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<8 where !element.isHittable { app.swipeUp() }
         XCTAssertTrue(element.isHittable)

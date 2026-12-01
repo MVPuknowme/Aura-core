@@ -170,6 +170,8 @@ public struct SpeakSession: Sendable {
     public private(set) var discoveries: [PeripheralObservation] = []
     public private(set) var selectedPeripheralID: UUID?
     public private(set) var connectedPeripheralID: UUID?
+    /// A participant's voluntary local label for the current connection. Never restored or exported.
+    public private(set) var linkedParticipantID: UUID?
     public private(set) var profile: BLEProfile?
     public private(set) var candidate: SpeakCandidate?
     public private(set) var confirmedText: ConfirmedText?
@@ -279,9 +281,26 @@ public struct SpeakSession: Sendable {
               token.peripheralID == selected, let deadline = connectionDeadline,
               now < deadline else { return false }
         connectedPeripheralID = selected
+        operationStartedAt = now
         connectionDeadline = nil
         phase = .connected
         return true
+    }
+
+    /// Use the token shown when the participant confirmed, so a later connection cannot inherit that choice.
+    @discardableResult
+    public mutating func linkParticipant(_ id: UUID, to token: OperationToken, now: Date) -> Bool {
+        guard linkedParticipantID == nil, phase == .connected, source == .bluetooth,
+              bluetoothState == .poweredOn, accepts(token, at: now),
+              let lastTickAt, now >= lastTickAt,
+              let connected = connectedPeripheralID, connected == selectedPeripheralID,
+              connected == token.peripheralID else { return false }
+        linkedParticipantID = id
+        return true
+    }
+
+    public mutating func unlinkParticipant() {
+        linkedParticipantID = nil
     }
 
     @discardableResult
@@ -465,6 +484,7 @@ public struct SpeakSession: Sendable {
             epoch += 1
         }
         activeToken = nil
+        linkedParticipantID = nil
         operationStartedAt = nil
         scanDeadline = nil
         connectionDeadline = nil

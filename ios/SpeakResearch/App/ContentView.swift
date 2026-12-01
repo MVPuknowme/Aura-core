@@ -12,7 +12,12 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                     sourceControls
-                    if controller.session.source == .demo { demoControls } else { bluetoothControls }
+                    if controller.session.source == .demo {
+                        demoControls
+                    } else {
+                        participantControls
+                        bluetoothControls
+                    }
                     outputControls
                     metadataControls
                 }
@@ -186,6 +191,60 @@ struct ContentView: View {
         .card()
     }
 
+    private var participantControls: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Optional participant code").font(.headline)
+            Text("Save one random code on this device. Anyone using the unlocked app can choose it. Each connection starts without a participant link.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            if let issue = controller.participantStorageIssue {
+                Text(issue).accessibilityIdentifier("participant-storage-issue")
+                Button("Retry reading code") { controller.reloadParticipantCode() }
+                    .buttonStyle(.bordered)
+                forgetParticipantButton
+            } else if let code = controller.participantCode {
+                Text(code.uuidString)
+                    .font(.footnote.monospaced())
+                    .privacySensitive()
+                    .accessibilityIdentifier("participant-code")
+                if controller.session.linkedParticipantID == code {
+                    Label("Linked for this connection only", systemImage: "link")
+                        .accessibilityIdentifier("participant-link-status")
+                    Button("Unlink from connection") { controller.unlinkParticipant() }
+                        .buttonStyle(.bordered)
+                } else {
+                    Text("No participant linked").accessibilityIdentifier("participant-link-status")
+                    if controller.session.phase == .connected, let token = controller.session.activeToken,
+                       let peripheral = token.peripheralID {
+                        Text("Connected device: " + peripheral.uuidString)
+                            .font(.footnote.monospaced())
+                            .privacySensitive()
+                        Button("Confirm my code for this connection") {
+                            controller.confirmParticipant(code, connection: token)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("confirm-participant")
+                    } else {
+                        Text("To link your code, select and connect your device below.")
+                            .font(.caption)
+                    }
+                }
+                forgetParticipantButton
+            } else {
+                Button("Create my local code") { controller.createParticipantCode() }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("create-participant")
+            }
+        }
+        .card()
+    }
+
+    private var forgetParticipantButton: some View {
+        Button("Forget saved code", role: .destructive) { controller.forgetParticipantCode() }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("forget-participant")
+    }
+
     private var bluetoothControls: some View {
         VStack(alignment: .leading, spacing: 14) {
             sectionTitle("2", "Discover and select")
@@ -318,7 +377,7 @@ struct ContentView: View {
     private var metadataControls: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Local session record").font(.headline)
-            Text("Export is optional and includes only session state and counts. It omits wording, device identifiers, names, and service UUIDs. An unsigned local record is not a verified authorization receipt.")
+            Text("Export is optional and includes only session state and counts. It omits wording, participant codes, device identifiers, names, and service UUIDs. An unsigned local record is not a verified authorization receipt.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button("Export metadata only", systemImage: "square.and.arrow.up") {
@@ -326,7 +385,7 @@ struct ContentView: View {
                 controller.exportMetadata()
             }
             .buttonStyle(.bordered)
-            Text("Nothing is automatically saved or sent. Stop, revoke, and deletion are always available below. Deletion clears this app's in-memory session; it cannot remove a file you exported elsewhere.")
+            Text("Session data stays in memory. An optional participant code stays on this device until you choose Forget or Delete. Files you exported remain in the location you chose.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -347,7 +406,7 @@ struct ContentView: View {
                 .accessibilityIdentifier("revoke-consent")
             Button("Delete") { editingText = false; controller.deleteLocalData() }
                 .buttonStyle(.bordered)
-                .accessibilityLabel("Delete local session data")
+                .accessibilityLabel("Delete local session data and saved participant code")
                 .accessibilityIdentifier("delete-local-data")
         }
         .controlSize(.large)

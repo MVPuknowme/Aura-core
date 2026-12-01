@@ -152,9 +152,80 @@ final class SpeakSessionTests: XCTestCase {
         let token = try XCTUnwrap(session.beginConnection(now: start))
         session.tick(now: start.addingTimeInterval(30))
         XCTAssertFalse(session.receiveConnected(token: token, now: start.addingTimeInterval(31)))
+        XCTAssertFalse(session.linkParticipant(UUID(), to: token, now: start.addingTimeInterval(31)))
         XCTAssertNil(session.connectedPeripheralID)
         XCTAssertNil(session.activeToken)
         XCTAssertEqual(session.phase, .off)
+    }
+
+    func testParticipantLinkRequiresExplicitChoiceForTheConfirmedConnection() throws {
+        let participant = UUID()
+        var session = try selectedSession()
+        let token = try XCTUnwrap(session.beginConnection(now: start))
+        XCTAssertFalse(session.linkParticipant(participant, to: token, now: start))
+        let connectedAt = start.addingTimeInterval(1)
+        XCTAssertTrue(session.receiveConnected(token: token, now: connectedAt))
+        XCTAssertNil(session.linkedParticipantID)
+        let wrongDevice = OperationToken(sessionID: token.sessionID, epoch: token.epoch,
+                                         source: .bluetooth, peripheralID: UUID())
+        XCTAssertFalse(session.linkParticipant(participant, to: wrongDevice, now: connectedAt))
+        XCTAssertFalse(session.linkParticipant(participant, to: token, now: start))
+        XCTAssertFalse(session.linkParticipant(participant, to: token, now: Date(timeIntervalSince1970: .nan)))
+        XCTAssertTrue(session.linkParticipant(participant, to: token, now: connectedAt))
+        XCTAssertFalse(session.linkParticipant(UUID(), to: token, now: connectedAt))
+        XCTAssertEqual(session.linkedParticipantID, participant)
+        for action in LiveAction.allCases {
+            XCTAssertEqual(session.requestLive(action), .denied(.trustedAuthorityAndDecoderUnavailable))
+        }
+        let metadata = try XCTUnwrap(session.metadataJSON(now: connectedAt))
+        let exported = String(decoding: metadata, as: UTF8.self).lowercased()
+        XCTAssertFalse(exported.contains(participant.uuidString.lowercased()))
+        XCTAssertFalse(exported.contains(peripheralID.uuidString.lowercased()))
+        session.unlinkParticipant()
+        XCTAssertNil(session.linkedParticipantID)
+        XCTAssertEqual(session.phase, .connected)
+        XCTAssertTrue(session.linkParticipant(UUID(), to: token, now: connectedAt))
+    }
+
+    func testSamePeripheralInFreshSessionRequiresFreshParticipantConfirmation() throws {
+        let participant = UUID()
+        var session = try selectedSession()
+        let first = try XCTUnwrap(session.beginConnection(now: start))
+        XCTAssertTrue(session.receiveConnected(token: first, now: start))
+        XCTAssertTrue(session.linkParticipant(participant, to: first, now: start))
+        XCTAssertTrue(session.receiveDisconnected(token: first))
+        XCTAssertNil(session.linkedParticipantID)
+
+        XCTAssertTrue(session.beginSession(consent: true, now: start))
+        let scan = try XCTUnwrap(session.beginScan(now: start))
+        XCTAssertTrue(session.receiveDiscovery(observation(), token: scan, now: start))
+        XCTAssertTrue(session.selectPeripheral(peripheralID))
+        let second = try XCTUnwrap(session.beginConnection(now: start))
+        XCTAssertTrue(session.receiveConnected(token: second, now: start))
+        XCTAssertFalse(session.linkParticipant(participant, to: first, now: start))
+        XCTAssertNil(session.linkedParticipantID)
+        XCTAssertTrue(session.linkParticipant(participant, to: second, now: start))
+        XCTAssertFalse(session.receiveDisconnected(token: first))
+        XCTAssertEqual(session.linkedParticipantID, participant)
+    }
+
+    func testSessionInvalidationClearsAssociationAndRejectsOldConfirmation() throws {
+        let participant = UUID()
+        let terminate: [(inout SpeakSession) -> Void] = [
+            { $0.stop() }, { $0.stop(reason: .backgrounded) }, { $0.revokeConsent() },
+            { $0.updateBluetoothState(.unauthorized) }, { $0.selectSource(.demo) },
+            { $0.deleteLocalData() }, { _ = $0.beginSession(consent: false, now: self.start) },
+            { $0.tick(now: self.start.addingTimeInterval(-1)) }
+        ]
+        for invalidate in terminate {
+            var session = try selectedSession()
+            let token = try XCTUnwrap(session.beginConnection(now: start))
+            XCTAssertTrue(session.receiveConnected(token: token, now: start))
+            XCTAssertTrue(session.linkParticipant(participant, to: token, now: start))
+            invalidate(&session)
+            XCTAssertNil(session.linkedParticipantID)
+            XCTAssertFalse(session.linkParticipant(participant, to: token, now: start))
+        }
     }
 
     func testStopRejectsLateDiscoveryConnectionReplayAndConfirmation() throws {

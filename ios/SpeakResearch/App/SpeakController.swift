@@ -20,13 +20,65 @@ final class SpeakController: ObservableObject {
     @Published var showingExporter = false
     @Published private(set) var exportDocument = MetadataDocument(data: Data())
 
+    @Published private(set) var participantCode: UUID?
+    @Published private(set) var participantStorageIssue: String?
+    private let participantStore = ParticipantCodeStore()
     private let bluetooth = BluetoothTransport()
     private let speech = GuardedSpeechOutput()
     private var replayWork: DispatchWorkItem?
     private var candidateExpiryWork: DispatchWorkItem?
     private var confirmationLease: CandidateConfirmationLease?
 
-    init() { bindBluetoothCallbacks() }
+    init() {
+        reloadParticipantCode()
+        bindBluetoothCallbacks()
+    }
+
+    func reloadParticipantCode() {
+        do {
+            participantCode = try participantStore.read()
+            participantStorageIssue = nil
+        } catch {
+            participantCode = nil
+            participantStorageIssue = "The saved participant code could not be read. Unlock the device and retry, or forget the saved code."
+        }
+        if session.linkedParticipantID != participantCode { session.unlinkParticipant() }
+    }
+
+    func createParticipantCode() {
+        guard participantCode == nil, participantStorageIssue == nil else { return }
+        do {
+            participantCode = try participantStore.enroll()
+        } catch {
+            participantStorageIssue = "The participant code could not be saved. Unlock the device and retry."
+        }
+    }
+
+    func confirmParticipant(_ code: UUID, connection: OperationToken) {
+        // Check both the displayed code and the displayed connection at the tap itself.
+        reloadParticipantCode()
+        guard participantCode == code, session.linkParticipant(code, to: connection, now: Date()) else {
+            status = "The code or connection changed. Review the current connection before linking."
+            return
+        }
+        status = "You linked this participant code to the current connection for this session."
+    }
+
+    func unlinkParticipant() {
+        session.unlinkParticipant()
+        status = "Participant link cleared."
+    }
+
+    func forgetParticipantCode() {
+        session.unlinkParticipant()
+        participantCode = nil
+        do {
+            try participantStore.remove()
+            participantStorageIssue = nil
+        } catch {
+            participantStorageIssue = "The link was cleared, but the saved code could not be deleted. Unlock the device and retry Forget."
+        }
+    }
 
     func selectSource(_ source: SpeakSource) {
         guard source != session.source else { return }
@@ -80,7 +132,8 @@ final class SpeakController: ObservableObject {
         characteristicUUIDInput = ""
         exportDocument = MetadataDocument(data: Data())
         showingExporter = false
-        status = "Local session data cleared. Any metadata file you previously exported remains in the location you chose."
+        forgetParticipantCode()
+        status = participantStorageIssue ?? "Local session data and any saved participant code cleared. Previously exported files remain in the location you chose."
     }
 
     func prepareBluetooth() {
