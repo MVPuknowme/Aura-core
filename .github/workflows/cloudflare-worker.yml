@@ -9,6 +9,7 @@ on:
     paths:
       - "src/worker.js"
       - "lib/social-url-policy.mjs"
+      - "lib/communication-boundary.mjs"
       - "wrangler.toml"
       - ".github/workflows/cloudflare-worker.yml"
 

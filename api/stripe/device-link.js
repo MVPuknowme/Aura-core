@@ -14,7 +14,7 @@ export default function handler(req, res) {
     sentinel: 'fail_closed',
     runtime: 'vercel',
     payment_provider: 'github_sponsors',
-    payment_execution: true,
+    payment_execution: false,
     external_payment_redirect: true,
     sponsor_url: sponsorUrl,
     device_activation: false,

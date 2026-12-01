@@ -1,3 +1,4 @@
+import { findFinancialRequest } from "../lib/communication-boundary.mjs";
 import { findBlockedExternalUrl } from "../lib/social-url-policy.mjs";
 
 const PRODUCT = "SKYGRID Emergency Data On-Ramp";
@@ -19,6 +20,16 @@ function sponsorUrl(env = {}) {
   return env.GITHUB_SPONSORS_URL || `https://github.com/sponsors/${handle}`;
 }
 
+function sponsorLinks(env) {
+  return {
+    payment_provider: "github_sponsors",
+    sponsor_url: sponsorUrl(env),
+    checkout_route: "/api/sponsors/link",
+    messenger_contact_route: "/api/payments/messenger",
+    legacy_route: "/api/stripe/device-link"
+  };
+}
+
 function messengerUrl(env = {}) {
   const explicitUrl = String(env.FACEBOOK_MESSENGER_URL || "").trim();
   if (explicitUrl) return explicitUrl;
@@ -31,7 +42,7 @@ function messengerUrl(env = {}) {
   return `https://m.me/${encodeURIComponent(username)}`;
 }
 
-function base(env = {}) {
+function base() {
   return {
     ok: true,
     status: "online",
@@ -41,12 +52,7 @@ function base(env = {}) {
     mode: "controlled_pilot",
     sentinel: "fail_closed",
     public_runtime: true,
-    payment_execution: true,
-    payment_provider: "github_sponsors",
-    sponsor_url: sponsorUrl(env),
-    checkout_route: "/api/sponsors/link",
-    messenger_contact_route: "/api/payments/messenger",
-    legacy_route: "/api/stripe/device-link",
+    payment_execution: false,
     device_activation: false,
     production_failover: false,
     private_data_movement: false,
@@ -71,11 +77,12 @@ function routes() {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const state = base(env);
+    const state = base();
 
     if (["/", "/health", "/health.json"].includes(url.pathname)) {
       return json({
         ...state,
+        ...(url.pathname === "/" ? sponsorLinks(env) : {}),
         routes: routes()
       });
     }
@@ -107,6 +114,11 @@ export default {
     }
 
     if (url.pathname === "/api/payments/messenger") {
+      if (!["GET", "HEAD"].includes(request.method)) {
+        const response = json({ ok: false, error: "method_not_allowed", payment_execution: false }, 405);
+        response.headers.set("Allow", "GET, HEAD");
+        return response;
+      }
       const resolvedMessengerUrl = messengerUrl(env);
       if (!resolvedMessengerUrl) {
         return json({
@@ -140,6 +152,7 @@ export default {
     if (url.pathname === "/api/stripe/device-link") {
       return json({
         ...state,
+        ...sponsorLinks(env),
         route: "/api/stripe/device-link",
         note: "Legacy compatibility route. Active provider is GitHub Sponsors. Use /api/sponsors/link."
       });
@@ -150,11 +163,19 @@ export default {
         return json({ ok: false, error: "method_not_allowed", allowed: ["POST"] }, 405);
       }
 
-      let payload = {};
+      let payload;
       try {
         payload = await request.json();
       } catch {
-        payload = {};
+        return json({ accepted: false, reason: "invalid_json", payment_execution: false }, 400);
+      }
+      if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+        return json({ accepted: false, reason: "invalid_payload", payment_execution: false }, 400);
+      }
+
+      const financialReason = findFinancialRequest(payload);
+      if (financialReason) {
+        return json({ accepted: false, reason: financialReason, payment_execution: false }, 403);
       }
 
       const blockedUrl = findBlockedExternalUrl(payload);

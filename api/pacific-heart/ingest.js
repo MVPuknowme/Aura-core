@@ -1,4 +1,6 @@
-﻿export default function handler(req, res) {
+﻿import { findFinancialRequest } from "../../lib/communication-boundary.mjs";
+
+export default function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
       ok: false,
@@ -9,6 +11,9 @@
   }
 
   const body = req.body || {};
+  const reason = findFinancialRequest(body);
+  if (reason) return res.status(403).json({ accepted: false, advisoryOnly: true, reason });
+
   const required = ["eventId", "source", "patientRef", "incidentType", "severity"];
   const missing = required.filter((key) => !body[key]);
 

@@ -1,3 +1,4 @@
+import { findFinancialRequest } from "../../../lib/communication-boundary.mjs";
 import {
   authenticatePilot,
   createPilotReceipt,
@@ -52,6 +53,50 @@ function decisionIsStructurallySafe(runtimePayload) {
     decision.mode === "controlled_pilot" &&
     decision.sentinel === "fail_closed"
   );
+}
+
+async function requestRuntimeDecision({ origin, fetchImpl, partnerId, correlationId, body }) {
+  try {
+    const runtimeUrl = new URL(
+      "/api/skygrid/intake",
+      origin
+    );
+
+    const runtimeResponse = await fetchImpl(
+      runtimeUrl.toString(),
+      {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          "content-type": "application/json",
+          "user-agent":
+            "SKYGRID-Cloudflare-Pilot-Intake/1.0",
+          "x-skygrid-partner-id":
+            partnerId,
+          "x-skygrid-correlation-id":
+            correlationId
+        },
+        body: JSON.stringify(body)
+      }
+    );
+
+    let runtimePayload;
+    try {
+      runtimePayload = await runtimeResponse.json();
+    } catch {
+      return { payload: failureDecision("runtime_response_invalid"), status: 502 };
+    }
+
+    if (!decisionIsStructurallySafe(runtimePayload)) {
+      return {
+        payload: failureDecision("runtime_policy_mismatch", runtimePayload?.event?.eventId),
+        status: 502
+      };
+    }
+    return { payload: runtimePayload, status: runtimeResponse.status };
+  } catch {
+    return { payload: failureDecision("runtime_unavailable"), status: 502 };
+  }
 }
 
 export async function handlePilotIntake(
@@ -109,62 +154,17 @@ export async function handlePilotIntake(
   }
 
   const startedAt = Date.now();
-  let runtimePayload;
-  let runtimeStatus;
-
-  try {
-    const runtimeUrl = new URL(
-      "/api/skygrid/intake",
-      origin
-    );
-
-    const runtimeResponse = await fetchImpl(
-      runtimeUrl.toString(),
-      {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          "content-type": "application/json",
-          "user-agent":
-            "SKYGRID-Cloudflare-Pilot-Intake/1.0",
-          "x-skygrid-partner-id":
-            authentication.partnerId,
-          "x-skygrid-correlation-id":
-            correlationId
-        },
-        body: JSON.stringify(parsed.body)
-      }
-    );
-
-    runtimeStatus = runtimeResponse.status;
-
-    try {
-      runtimePayload = await runtimeResponse.json();
-    } catch {
-      runtimePayload = failureDecision(
-        "runtime_response_invalid"
-      );
-      runtimeStatus = 502;
-    }
-
-    if (!decisionIsStructurallySafe(runtimePayload)) {
-      runtimePayload = failureDecision(
-        "runtime_policy_mismatch",
-        runtimePayload?.event?.eventId
-      );
-      runtimeStatus = 502;
-    }
-  } catch {
-    runtimePayload = failureDecision(
-      "runtime_unavailable"
-    );
-    runtimeStatus = 502;
-  }
+  const financialReason = findFinancialRequest(parsed.body);
+  const { payload: runtimePayload, status: runtimeStatus } = financialReason
+    ? { payload: failureDecision(financialReason), status: 403 }
+    : await requestRuntimeDecision({
+        origin, fetchImpl, partnerId: authentication.partnerId, correlationId, body: parsed.body
+      });
 
   const processingMs = Date.now() - startedAt;
 
   const receipt = await createPilotReceipt({
-    body: parsed.body,
+    body: financialReason ? {} : parsed.body,
     rawPayload: parsed.raw,
     payloadBytes: parsed.payloadBytes,
     partnerId: authentication.partnerId,

@@ -43,6 +43,9 @@ jobs:
       - name: Install dependencies (pnpm --frozen-lockfile)
         run: pnpm install --frozen-lockfile
 
+      - name: Test communication and financial transaction separation
+        run: node --test tests/communication-finance-boundary.test.mjs tests/skygrid-worker-communication-boundary.test.mjs
+
       - name: PNPK validation
         continue-on-error: true
         run: pnpm run pnpk:validate
