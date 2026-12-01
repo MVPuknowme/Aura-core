@@ -30,6 +30,8 @@ of original source requires a separate inventory and reconciliation.
 
 ### Speak — voluntary communication controls
 
+Speak’s intended audience is people who have difficulty speaking after a stroke or traumatic brain injury (TBI). The prototype lets the person review and confirm a sample phrase. It has no active speech output.
+
 `apps/speak/` retains the original speech interface with all activation paths
 locked. The presence of retained synthesis, recognition and calibration code does
 not make those capabilities available. No local flag, DOM event or claimed review
@@ -69,6 +71,8 @@ consent, clear cloud status, and app-specific credentials. Nothing in this build
 uses general Aura-Core/SKYGRID credentials.
 
 ### Whisper Breaker — emergency-only request preparation
+
+The intended setting is an emergency in which threats, fear, or coercion prevent a person from speaking safely. Record what the person chooses to communicate and what a witness directly observes. Silence alone establishes neither what happened nor what the person wants.
 
 `apps/whisper-breaker/` implements the user's emergency variation as a local
 incident-and-authority review workspace. Starting requires an explicit emergency
