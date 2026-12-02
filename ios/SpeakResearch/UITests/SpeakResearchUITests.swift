@@ -85,29 +85,23 @@ final class SpeakResearchUITests: XCTestCase {
         launchControls(app)
         app.buttons["delete-local-data"].tap()
 
+        app.buttons["dash-done"].tap()
+
+        // Select the source on the launch dashboard before opening its device controls.
         func openBluetoothControls() {
-            let picker = app.segmentedControls["source-picker"]
-            let bluetooth = picker.buttons["Bluetooth inventory"]
-            XCTAssertTrue(picker.waitForExistence(timeout: 10))
-            // Keep both segments above the persistent bottom controls before tapping.
-            let window = app.windows.firstMatch
-            let scroll = app.scrollViews.firstMatch
-            for _ in 0..<6 {
-                let frame = picker.frame
-                if frame.minY >= window.frame.minY + 100 && frame.maxY <= window.frame.maxY - 170 { break }
-                let up = frame.midY > window.frame.midY
-                let from = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.64 : 0.34))
-                let to = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.34 : 0.64))
-                from.press(forDuration: 0.10, thenDragTo: to)
-            }
+            let bluetooth = app.segmentedControls["dash-source"].buttons["Bluetooth"]
+            XCTAssertTrue(bluetooth.waitForExistence(timeout: 8))
             bluetooth.tap()
-            XCTAssertTrue(app.buttons["prepare-bluetooth"].waitForExistence(timeout: 8), "Bluetooth workspace must be visible")
+            XCTAssertTrue(bluetooth.isSelected)
+            app.buttons["dash-details"].tap()
+            let selectedSource = app.segmentedControls["source-picker"].buttons["Bluetooth inventory"]
+            XCTAssertTrue(selectedSource.waitForExistence(timeout: 8))
+            XCTAssertTrue(selectedSource.isSelected)
             XCTAssertFalse(app.buttons["confirm-participant"].exists)
         }
 
         func enroll() -> String {
             let create = app.buttons["create-participant"]
-            XCTAssertTrue(create.waitForExistence(timeout: 3))
             scrollTo(create, in: app)
             create.tap()
             let code = app.staticTexts["participant-code"]
@@ -120,10 +114,10 @@ final class SpeakResearchUITests: XCTestCase {
         openBluetoothControls()
         let first = enroll()
         app.terminate()
-        launchControls(app)
+        app.launch()
         openBluetoothControls()
         let saved = app.staticTexts["participant-code"]
-        XCTAssertTrue(saved.waitForExistence(timeout: 3))
+        scrollTo(saved, in: app)
         XCTAssertEqual(saved.label, first)
         XCTAssertEqual(app.staticTexts["participant-link-status"].label, "No participant linked")
 
@@ -132,15 +126,15 @@ final class SpeakResearchUITests: XCTestCase {
         forget.tap()
         XCTAssertTrue(app.buttons["create-participant"].waitForExistence(timeout: 5))
         app.terminate()
-        launchControls(app)
+        app.launch()
         openBluetoothControls()
         XCTAssertNotEqual(enroll(), first)
 
         app.buttons["delete-local-data"].tap()
         app.terminate()
-        launchControls(app)
+        app.launch()
         openBluetoothControls()
-        XCTAssertTrue(app.buttons["create-participant"].waitForExistence(timeout: 3))
+        scrollTo(app.buttons["create-participant"], in: app)
         XCTAssertFalse(app.staticTexts["participant-code"].exists)
     }
 
