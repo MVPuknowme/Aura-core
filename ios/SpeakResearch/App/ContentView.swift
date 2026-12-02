@@ -86,7 +86,7 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
             Toggle(isOn: $controller.localConsent) {
                 Text(controller.session.source == .demo
-                     ? "I agree to a local synthetic demo and understand that it produces no live inference or audio."
+                     ? "I agree to review generated phrases on this device."
                      : "I agree to a local inventory of advertising BLE devices and to connect only a device I choose and am authorized to use.")
                     .font(.callout)
             }
@@ -363,7 +363,7 @@ struct ContentView: View {
                 .tint(.mint)
                 .accessibilityLabel("App volume setting")
                 .accessibilityIdentifier("output-volume")
-            Text("Stored for this local session only. There is currently no audio output, and this does not change system volume.")
+            Text("This setting applies to the research session. The dashboard test tone uses system volume.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button("Live speech unavailable") { controller.requestSpeech() }

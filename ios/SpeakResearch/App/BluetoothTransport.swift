@@ -6,6 +6,8 @@ import SpeakResearchCore
 /// A context makes at most one connection attempt, so late system callbacks cannot be
 /// relabeled with a replacement connection token for the same peripheral identifier.
 final class BluetoothTransport {
+    static let dashboardSampleLifetime: TimeInterval = 3
+
     var onState: (BluetoothState) -> Void = { _ in }
     var tokenIsActive: (OperationToken) -> Bool = { _ in false }
     var onDiscovery: (PeripheralObservation, OperationToken) -> Void = { _, _ in }
@@ -14,6 +16,7 @@ final class BluetoothTransport {
     var onDisconnected: (OperationToken, String) -> Void = { _, _ in }
     var onConnectionTimeout: (OperationToken) -> Void = { _ in }
     var onMetadata: (OperationToken, String) -> Void = { _, _ in }
+    var onDashboardRSSI: (OperationToken, Int?, TimeInterval) -> Void = { _, _, _ in }
 
     private var context: BluetoothContext?
 
@@ -45,6 +48,16 @@ final class BluetoothTransport {
     func connect(token: OperationToken, profile: BLEProfile?) -> Bool {
         dispatchPrecondition(condition: .onQueue(.main))
         return context?.connect(token: token, profile: profile) ?? false
+    }
+
+    func requestDashboardRSSI(token: OperationToken) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        context?.requestDashboardRSSI(token: token)
+    }
+
+    func discardPendingDashboardRSSI() {
+        dispatchPrecondition(condition: .onQueue(.main))
+        context?.discardPendingDashboardRSSI()
     }
 
     /// Model invalidation happens first at the caller; then cancellation is requested from iOS.
@@ -83,6 +96,8 @@ private final class BluetoothContext: NSObject, CBCentralManagerDelegate, CBPeri
     private var connectedPeripheral: CBPeripheral?
     private var configuredProfile: BLEProfile?
     private var configuredService: CBService?
+    private var rssiReadInFlight = false
+    private var rssiRequestedAt: TimeInterval?
 
     init(owner: BluetoothTransport, scanToken: OperationToken?, scanDuration: TimeInterval?) {
         self.owner = owner
@@ -110,6 +125,8 @@ private final class BluetoothContext: NSObject, CBCentralManagerDelegate, CBPeri
         connectionTimer?.cancel()
         scanTimer = nil
         connectionTimer = nil
+        rssiReadInFlight = false
+        rssiRequestedAt = nil
         // Delegates and token validity are removed before cancellation, including pending connects.
         manager?.delegate = nil
         connectedPeripheral?.delegate = nil
@@ -156,6 +173,40 @@ private final class BluetoothContext: NSObject, CBCentralManagerDelegate, CBPeri
         connectionTimer = work
         DispatchQueue.main.asyncAfter(deadline: .now() + SpeakSession.connectionTimeout, execute: work)
         return true
+    }
+
+    func requestDashboardRSSI(token: OperationToken) {
+        guard !rssiReadInFlight, manager?.state == .poweredOn,
+              let peripheral = connectedPeripheral, peripheral.state == .connected,
+              validConnection(for: peripheral) == token else { return }
+        rssiReadInFlight = true
+        rssiRequestedAt = ProcessInfo.processInfo.systemUptime
+        peripheral.readRSSI()
+    }
+
+    func discardPendingDashboardRSSI() {
+        // CoreBluetooth returns no read ID. Drain the outstanding callback before
+        // issuing another read, even if its deadline passes or the dashboard stops.
+        rssiRequestedAt = nil
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) {
+        guard rssiReadInFlight, let token = validConnection(for: peripheral) else { return }
+        rssiReadInFlight = false
+        guard let requestedAt = rssiRequestedAt else { return }
+        rssiRequestedAt = nil
+
+        let age = ProcessInfo.processInfo.systemUptime - requestedAt
+        let raw = RSSI.doubleValue
+        let value: Int?
+        if error == nil, manager?.state == .poweredOn, peripheral.state == .connected,
+           age >= 0, age < BluetoothTransport.dashboardSampleLifetime,
+           let dbm = Int(exactly: raw), (-127...20).contains(dbm) {
+            value = dbm
+        } else {
+            value = nil
+        }
+        owner?.onDashboardRSSI(token, value, requestedAt)
     }
 
     func centralManagerDidUpdateState(_ central: CBCentralManager) {

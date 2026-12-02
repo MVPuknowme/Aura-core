@@ -1,8 +1,10 @@
 # Speak Research for iPhone and iPad
 
-An independent native research controller for **explicit Bluetooth Low Energy inventory** and **visual synthetic communication replay**. It reuses Speak's control principles—OFF by default, independent Stop/OFF, clear source labels, separate original/assisted/confirmed wording—without changing the original contained browser Speak app.
+The dashboard opens OFF and silent. Choose **Demo** for a generated signal or **Bluetooth** for the radio strength of a peripheral you explicitly connect. Gain changes the displayed level. Tap the tone button to hear that level as pitch through the current iOS audio output. The system controls set listening volume and select compatible outputs.
 
-**This build does not decode thoughts, infer language from RSSI, subscribe to sensor data, or speak.** No trusted professional-review/grant verifier, revocation service, or validated sensor decoder is installed. The live decision type has only a denied result. Local consent, a selected device, a syntactically valid UUID, and a confirmed demo phrase cannot grant live authority.
+**Open on iPad.** Download the Speak Research iPad playground ZIP, tap it in Files to unzip it, then open **Speak Research.swiftpm** in Swift Playgrounds and tap **Run App**. The ZIP contains the complete app project. You can also build the native Xcode target below.
+
+**Using Bluetooth.** Open the detailed controls, choose Bluetooth inventory, prepare the radio, give local consent, scan, select your peripheral and connect. Return to the dashboard and turn the meter on. The raw reading is in dBm. A missing or stale reading leaves audio unavailable. The dashboard does not record audio, acquire brain signals, infer thoughts, or produce speech.
 
 ## What works
 
@@ -19,7 +21,7 @@ An independent native research controller for **explicit Bluetooth Low Energy in
 | Connected metadata | If a profile was supplied, discovers only its service and characteristic metadata and reports whether Notify/Indicate is advertised. Does not read characteristic values, subscribe, or write. |
 | Synthetic replay | Replays one of three fixed fixtures with explicit synthetic provenance. Preserves original sample, illustrative assistance, and user-confirmed wording separately. |
 | Confirmation | Requires an active unexpired synthetic candidate, its exact ID/session/epoch, and 1–500 nonblank characters. Candidate and confirmation expire after 30 seconds from candidate creation, with a monotonic native deadline bound to the exact candidate/token. Nothing is spoken automatically or manually. |
-| Volume | Local 0–100% setting; nonfinite inputs become silent. No audio output exists, and system volume is not changed. |
+| Gain and output | The dashboard scales the meter by 0.5–4×. An explicit tap plays one short nonverbal tone. The separate advanced volume setting belongs to the visual research session. |
 | Stop / revoke / delete | Always available and independent of authority or device connectivity. State is invalidated before transport cancellation. Delete also removes the saved participant code and clears the service profile, draft, inventory, and local volume setting. |
 | Export | Explicit file export of unsigned session metadata and counts. No wording, peripheral identifiers, names, service UUIDs, or raw sensor values. It is not a verified authorization receipt. |
 
@@ -33,7 +35,9 @@ The radio badge says **Last observed Bluetooth**. Stop retires its observer, so 
 
 Requires macOS with Xcode 16.4 or a compatible newer toolchain and XcodeGen. The app deployment target is iOS 17 for iPhone and iPad. SwiftPM uses tools version 5.10; the Xcode project selects Swift 5 language mode. There are no third-party runtime or package dependencies.
 
-From the repository root:
+To produce the downloadable iPad project, run `python3 ios/SpeakResearch/package-playground.py Speak-Research-iPad.zip` from the repository root.
+
+To build with Xcode:
 
 ```sh
 swift test --package-path ios/SpeakResearch
@@ -60,7 +64,9 @@ The simulator can review the visual controls. It is not evidence of successful r
 
 ## Review flows
 
-### Synthetic preview
+### Synthetic phrase review
+
+Open the detailed controls from the dashboard.
 
 1. Leave the source on **Synthetic demo**. Review the local consent statement and turn local controls ON.
 2. Choose Hello, Water, or Pause and tap **Replay synthetic sample**.
@@ -97,13 +103,13 @@ Canceling this app's BLE connection does not assert that iOS or another app has 
 
 The optional participant code is saved in a file in the app’s private Application Support directory, with complete file protection and backup exclusion. Session state and participant-to-device links stay in memory. The user can export an unsigned metadata document that omits both participant and peripheral identifiers. There is no network client, cloud processing, microphone, speech recognition, HealthKit entitlement, payment/wallet access, or access to sibling application credentials. The Info.plist permission text requests Bluetooth access only. Deleting local data cannot remove files previously exported to a user-chosen location.
 
-`GuardedSpeechOutput` contains native cancellation wiring and consults the hard-denied live gate. There is no speech enqueue path, audio-session activation, sensor payload decoding, notification subscription, or peripheral write API in the app.
+`GuardedSpeechOutput` contains native cancellation wiring and consults the hard-denied live gate. Speech remains disabled. DashboardToneOutput temporarily activates a playback-only audio session for the generated tone. The app acquires no microphone samples or peripheral characteristic values.
 
 A future integration requires the independent professional review, informed revocable consent, scoped grant verification, revocation, trustworthy device/session binding, validated read-only sensor protocol, scientifically supported decoder, and output enforcement described in [the original Speak professional-review boundary](../../docs/speak-professional-review-boundary.md). Those are unresolved dependencies, not capabilities this controller has implemented. Do not replace them with local checkboxes, imported unsigned JSON, or a client-side `approved` flag.
 
 ## Verification scope
 
-The portable XCTest suite covers default OFF, consent, hard live denial, scan bounds, discovery/selection, connection timeout, stale callbacks, new sessions/source changes, revocation/backgrounding, radio loss, synthetic provenance, confirmation expiry and bounds, invalid UUIDs/timestamps, volume, deletion, and content-free metadata export. Participant tests cover connection-specific confirmation, reconnecting the same peripheral and removal on session invalidation. The UI tests cover startup/termination controls, explicit synthetic confirmation followed by Stop, and saving, forgetting and deleting a participant code across launches.
+The portable XCTest suite covers default OFF, consent, hard live denial, scan bounds, discovery/selection, connection timeout, stale callbacks, new sessions/source changes, revocation/backgrounding, radio loss, synthetic provenance, confirmation expiry and bounds, invalid UUIDs/timestamps, volume, deletion, and content-free metadata export. Participant tests cover connection-specific confirmation, reconnecting the same peripheral and removal on session invalidation. The UI tests cover the launch dashboard, gain and tone controls, startup/termination controls, explicit synthetic confirmation followed by Stop, and saving, forgetting and deleting a participant code across launches.
 
 The tests were written before production behavior. The first macOS CI run compiled the inert API shell and executed 25 tests with the expected assertion failures. The first complete implementation subsequently passed all 25 tests and built for the iOS Simulator. Three expiry regression tests expanded the suite to 28; two of those tests reproduced the clock rollback and missing-expiry behavior on macOS before the fixes. Three production-guard tests then expanded the suite to 31, covering an overdue confirmation before timer cleanup, a stale lease, and invalid monotonic inputs. This development host has no Swift compiler, Apple SDK, or usable Bluetooth controller; check the PR's macOS CI for the final expanded test/build/UI-test result. Real BLE hardware behavior, device compatibility, clinical validity, and device installation remain separate validation tasks.
 

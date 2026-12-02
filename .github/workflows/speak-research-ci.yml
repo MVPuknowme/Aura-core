@@ -56,6 +56,30 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  ipad-playground:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select Xcode 16.4
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+      - name: Package the iPad app playground
+        run: |
+          python3 ios/SpeakResearch/package-playground.py "$RUNNER_TEMP/speak-ipad.zip"
+          unzip -q "$RUNNER_TEMP/speak-ipad.zip" -d "$RUNNER_TEMP/speak-ipad"
+      - name: Build the downloadable iPad playground
+        run: |
+          cd "$RUNNER_TEMP/speak-ipad/Speak Research.swiftpm"
+          xcodebuild -scheme 'Speak Research' -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/speak-playground-build" CODE_SIGNING_ALLOWED=NO build
+      - name: Retain the iPad app playground
+        uses: actions/upload-artifact@v4
+        with:
+          name: Speak-Research-iPad
+          path: ${{ runner.temp }}/speak-ipad/
+          if-no-files-found: error
+          retention-days: 30
+
   native-controls:
     runs-on: macos-15
     timeout-minutes: 20

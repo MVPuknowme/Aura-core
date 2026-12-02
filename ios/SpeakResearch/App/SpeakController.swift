@@ -17,6 +17,7 @@ final class SpeakController: ObservableObject {
     @Published var characteristicUUIDInput = ""
     @Published private(set) var status = "OFF. Choose a source and review the local-session consent below."
     @Published private(set) var connectionDetail = "No active connection."
+    @Published private(set) var dashboardRSSI: Int?
     @Published var showingExporter = false
     @Published private(set) var exportDocument = MetadataDocument(data: Data())
 
@@ -28,6 +29,7 @@ final class SpeakController: ObservableObject {
     private var replayWork: DispatchWorkItem?
     private var candidateExpiryWork: DispatchWorkItem?
     private var confirmationLease: CandidateConfirmationLease?
+    private var dashboardRSSIRequestedAt: TimeInterval?
 
     init() {
         reloadParticipantCode()
@@ -281,6 +283,39 @@ final class SpeakController: ObservableObject {
         }
     }
 
+    /// Only an explicitly established connection can supply a dashboard measurement.
+    private var dashboardConnection: OperationToken? {
+        guard session.hasConsent, session.phase == .connected, session.source == .bluetooth,
+              session.bluetoothState == .poweredOn, let token = session.activeToken,
+              let id = session.connectedPeripheralID, id == session.selectedPeripheralID,
+              token.peripheralID == id, token.sessionID == session.sessionID,
+              token.epoch == session.epoch, token.source == .bluetooth else { return nil }
+        return token
+    }
+
+    func requestDashboardRSSI() {
+        guard let token = dashboardConnection else { clearDashboardRSSI(); return }
+        bluetooth.requestDashboardRSSI(token: token)
+    }
+
+    func clearDashboardRSSI() {
+        bluetooth.discardPendingDashboardRSSI()
+        resetDashboardReading()
+    }
+
+    private func resetDashboardReading() {
+        dashboardRSSIRequestedAt = nil
+        if dashboardRSSI != nil { dashboardRSSI = nil }
+    }
+
+    private func expireDashboardRSSI() {
+        guard let start = dashboardRSSIRequestedAt else { return }
+        let age = ProcessInfo.processInfo.systemUptime - start
+        if !(0..<BluetoothTransport.dashboardSampleLifetime).contains(age) {
+            resetDashboardReading()
+        }
+    }
+
     func exportMetadata() {
         guard let data = session.metadataJSON(now: Date()) else {
             status = "A metadata record could not be created."
@@ -298,6 +333,7 @@ final class SpeakController: ObservableObject {
     }
 
     func refreshTime() {
+        expireDashboardRSSI()
         let previousPhase = session.phase
         let hadCandidate = session.candidate != nil
         session.tick(now: Date())
@@ -319,6 +355,11 @@ final class SpeakController: ObservableObject {
     }
 
     private func bindBluetoothCallbacks() {
+        bluetooth.onDashboardRSSI = { [weak self] token, reading, requestedAt in
+            guard let self, self.dashboardConnection == token else { return }
+            self.dashboardRSSIRequestedAt = reading == nil ? nil : requestedAt
+            self.dashboardRSSI = reading
+        }
         bluetooth.tokenIsActive = { [weak self] token in
             guard let self else { return false }
             return self.session.isOn && self.session.hasConsent && self.session.activeToken == token
@@ -369,6 +410,7 @@ final class SpeakController: ObservableObject {
     }
 
     private func cancelEffects() {
+        clearDashboardRSSI()
         replayWork?.cancel()
         replayWork = nil
         candidateExpiryWork?.cancel()

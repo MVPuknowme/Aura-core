@@ -1,9 +1,43 @@
 import XCTest
 
 final class SpeakResearchUITests: XCTestCase {
-    func testStartsOffAndStopRevokeDeleteRemainAvailable() {
+    func testDashboardStartsSilentAndRequiresAnInputForTheTone() {
+        continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
+        let power = app.switches["dash-power"]
+        let tone = app.buttons["dash-tone"]
+        XCTAssertTrue(power.waitForExistence(timeout: 8))
+        XCTAssertEqual(power.value as? String, "0")
+        XCTAssertFalse(tone.isEnabled)
+        power.tap()
+        XCTAssertTrue(tone.isEnabled)
+        let gain = app.sliders["dash-gain"]
+        gain.adjust(toNormalizedSliderPosition: 0.75)
+        XCTAssertTrue(tone.isEnabled)
+        tone.tap()
+        power.tap()
+        XCTAssertFalse(tone.isEnabled)
+        app.segmentedControls["dash-source"].buttons["Bluetooth"].tap()
+        power.tap()
+        XCTAssertFalse(tone.isEnabled)
+        XCTAssertTrue(app.staticTexts["dash-level"].exists)
+        app.terminate()
+        app.launch()
+        XCTAssertEqual(power.value as? String, "0")
+        XCTAssertFalse(tone.isEnabled)
+    }
+
+    private func launchControls(_ app: XCUIApplication) {
+        app.launch()
+        let details = app.buttons["dash-details"]
+        XCTAssertTrue(details.waitForExistence(timeout: 8))
+        details.tap()
+    }
+
+    func testStartsOffAndStopRevokeDeleteRemainAvailable() {
+        let app = XCUIApplication()
+        launchControls(app)
         let power = app.staticTexts["session-power"]
         XCTAssertTrue(power.waitForExistence(timeout: 3))
         XCTAssertEqual(power.label, "Speak status: OFF")
@@ -18,7 +52,7 @@ final class SpeakResearchUITests: XCTestCase {
 
     func testSyntheticReplayRequiresConfirmationAndStopClearsIt() {
         let app = XCUIApplication()
-        app.launch()
+        launchControls(app)
         let consent = app.switches["local-consent"]
         scrollTo(consent, in: app)
         consent.tap()
@@ -48,7 +82,7 @@ final class SpeakResearchUITests: XCTestCase {
     func testOptionalParticipantCodeSurvivesRelaunchUnlinkedAndCanBeForgottenOrDeleted() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launch()
+        launchControls(app)
         app.buttons["delete-local-data"].tap()
 
         func openBluetoothControls() {
@@ -86,7 +120,7 @@ final class SpeakResearchUITests: XCTestCase {
         openBluetoothControls()
         let first = enroll()
         app.terminate()
-        app.launch()
+        launchControls(app)
         openBluetoothControls()
         let saved = app.staticTexts["participant-code"]
         XCTAssertTrue(saved.waitForExistence(timeout: 3))
@@ -98,13 +132,13 @@ final class SpeakResearchUITests: XCTestCase {
         forget.tap()
         XCTAssertTrue(app.buttons["create-participant"].waitForExistence(timeout: 5))
         app.terminate()
-        app.launch()
+        launchControls(app)
         openBluetoothControls()
         XCTAssertNotEqual(enroll(), first)
 
         app.buttons["delete-local-data"].tap()
         app.terminate()
-        app.launch()
+        launchControls(app)
         openBluetoothControls()
         XCTAssertTrue(app.buttons["create-participant"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["participant-code"].exists)
