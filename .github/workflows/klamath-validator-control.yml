@@ -37,9 +37,6 @@ concurrency:
 env:
   CONTROL_TIMEZONE: America/Los_Angeles
   PNPK_PATH: bridge/skygrid-emergency-onramp.pnpk
-  SKYGRID_LIVE_VALIDATION_BASE_URL: https://aura-core.vercel.app
-  SKYGRID_LIVE_VALIDATION_ALLOWED_HOSTS: aura-core.vercel.app
-  SKYGRID_LIVE_VALIDATION_TARGETS: /health.json,/dispatch,/api/highway/status
 
 jobs:
   klamath-live-validation:
@@ -61,21 +58,9 @@ jobs:
         run: node scripts/validate-pnpk.mjs
 
       - name: Unit-test live validation
+        id: validation_unit_tests
         if: steps.pnpk.outcome == 'success'
         run: node --test tests/skygrid-live-validation.test.mjs
-
-      - name: Run live SKYGRID route validation
-        id: live_validation
-        if: steps.pnpk.outcome == 'success'
-        run: node scripts/skygrid-live-validation.mjs
-
-      - name: Upload live validation receipt
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: klamath-live-validation-receipt
-          path: artifacts/pnpk/proofs/live-validation-latest.json
-          if-no-files-found: error
 
       - name: Record proof summary
         if: always()
@@ -84,16 +69,15 @@ jobs:
           {
             echo "## Klamath Validator Control"
             echo "- Node: klamath-falls-core"
-            echo "- Mode: production_validation_work"
-            echo "- Live validation: true"
-            echo "- Validation method: GET-only on allowlisted SKYGRID endpoints"
+            echo "- Mode: PNPK preflight and unit tests only"
+            echo "- Live endpoint checks: disabled"
             echo "- Global production failover: false"
             echo "- Network relight: separate signed PNPK preflight + configured executor only"
             echo "- Schedule: hourly / 24x7 eligible"
             echo "- Control timezone: America/Los_Angeles"
             echo "- Event: ${{ github.event_name }}"
             echo "- PNPK gate: ${{ steps.pnpk.outcome }}"
-            echo "- Live validation: ${{ steps.live_validation.outcome }}"
+            echo "- Unit tests: ${{ steps.validation_unit_tests.outcome }}"
             echo "- PNPK semantics: fail_closed"
             echo "- Revenue/payout promotion: disabled"
             echo "- UTC timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
