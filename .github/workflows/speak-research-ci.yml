@@ -1,0 +1,150 @@
+name: Speak research controls
+
+on:
+  pull_request:
+    paths:
+      - 'ios/SpeakResearch/**'
+      - 'apps/speak/**'
+      - 'apps/speak-suite/**'
+      - 'apps/jaxons-aura/**'
+      - 'apps/whisper-breaker/**'
+      - 'scripts/speak-research-server.mjs'
+      - 'tests/speak-research-server.test.mjs'
+      - 'tests/speak-workspaces-browser.py'
+      - '.github/workflows/speak-research-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speak-research-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+      - name: Test existing containment and new control workspaces
+        run: >-
+          node --test
+          apps/speak/default-off.test.mjs
+          apps/speak/calibration.test.mjs
+          tests/speak-review-lock.test.mjs
+          apps/speak/research/session.test.mjs
+          apps/jaxons-aura/interpretation.test.mjs
+          apps/whisper-breaker/emergency-case.test.mjs
+          tests/speak-research-server.test.mjs
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install browser test driver
+        run: python -m pip install 'playwright==1.65.2'
+      - name: Check real browser flows and responsive layouts
+        run: python tests/speak-workspaces-browser.py
+      - name: Retain browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: speak-workspace-screenshots
+          path: /tmp/speak-browser-screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
+  ipad-playground:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select Xcode 16.4
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+      - name: Package the iPad app playground
+        run: |
+          python3 ios/SpeakResearch/package-playground.py "$RUNNER_TEMP/speak-ipad.zip"
+          unzip -q "$RUNNER_TEMP/speak-ipad.zip" -d "$RUNNER_TEMP/speak-ipad"
+      - name: Build the downloadable iPad playground
+        run: |
+          cd "$RUNNER_TEMP/speak-ipad/Speak Research.swiftpm"
+          xcodebuild -scheme 'Speak Research' -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/speak-playground-build" CODE_SIGNING_ALLOWED=NO build
+      - name: Retain the iPad app playground
+        uses: actions/upload-artifact@v4
+        with:
+          name: Speak-Research-iPad
+          path: ${{ runner.temp }}/speak-ipad/
+          if-no-files-found: error
+          retention-days: 30
+
+  native-controls:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select Xcode 16.4
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+          xcodebuild -version
+      - name: Test native session policy
+        run: swift test --package-path ios/SpeakResearch
+      - name: Install pinned XcodeGen
+        run: |
+          curl --fail --location --silent --show-error --retry 2 --retry-all-errors \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip \
+            --output /tmp/speak-xcodegen.zip
+          echo '4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  /tmp/speak-xcodegen.zip' \
+            | shasum -a 256 --check
+          unzip -q /tmp/speak-xcodegen.zip -d /tmp/speak-xcodegen
+          echo '/tmp/speak-xcodegen/xcodegen/bin' >> "$GITHUB_PATH"
+      - name: Generate iPhone and iPad project
+        run: xcodegen generate --spec ios/SpeakResearch/project.yml
+      - name: Build iOS Simulator app
+        run: >-
+          xcodebuild
+          -project ios/SpeakResearch/SpeakResearch.xcodeproj
+          -scheme SpeakResearch
+          -configuration Debug
+          -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath /tmp/speak-derived
+          CODE_SIGNING_ALLOWED=NO
+          build
+      - name: Select an available iPhone simulator
+        run: |
+          xcrun simctl list devices available --json > /tmp/speak-simulators.json
+          python3 - <<'PY'
+          import json, os
+          with open('/tmp/speak-simulators.json') as source:
+              devices = json.load(source)['devices']
+          choices = [device for runtime, group in devices.items()
+                     if 'iOS' in runtime for device in group
+                     if device.get('isAvailable') and device['name'].startswith('iPhone')]
+          if not choices:
+              raise SystemExit('No available iPhone simulator')
+          with open(os.environ['GITHUB_ENV'], 'a') as target:
+              target.write('SPEAK_SIMULATOR_ID=' + choices[0]['udid'] + '\n')
+          print('Selected ' + choices[0]['name'])
+          PY
+      - name: Exercise native control wiring in Simulator
+        run: >-
+          xcodebuild
+          -project ios/SpeakResearch/SpeakResearch.xcodeproj
+          -scheme SpeakResearch
+          -destination "platform=iOS Simulator,id=$SPEAK_SIMULATOR_ID"
+          -derivedDataPath /tmp/speak-derived
+          -resultBundlePath /tmp/speak-native-ui.xcresult
+          -parallel-testing-enabled NO
+          CODE_SIGNING_ALLOWED=NO
+          test
+      - name: Retain native UI test result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: speak-native-ui-results
+          path: /tmp/speak-native-ui.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
