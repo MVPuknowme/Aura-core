@@ -27,9 +27,12 @@ on:
 permissions:
   contents: read
 
+# Replace an older run in this workflow with the newest run, avoiding stale
+# validations holding the concurrency slot. GitHub keeps concurrency scoped
+# to this group; unrelated workflows are unaffected.
 concurrency:
   group: klamath-validator-control
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   CONTROL_TIMEZONE: America/Los_Angeles
