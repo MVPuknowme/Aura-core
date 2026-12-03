@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - "cloudflare/skygrid-edge-worker/**"
+      - "lib/communication-boundary.mjs"
       - ".github/workflows/cloudflare-edge-worker-ci.yml"
   push:
     branches:
       - MVPuknowme
     paths:
       - "cloudflare/skygrid-edge-worker/**"
+      - "lib/communication-boundary.mjs"
       - ".github/workflows/cloudflare-edge-worker-ci.yml"
   workflow_dispatch:
 

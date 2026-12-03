@@ -218,6 +218,54 @@ test(
   }
 );
 
+test("financial requests receive a rejection receipt without reaching the origin", async () => {
+  const transaction = {
+    chainId: "0x1",
+    from: "0x" + "1".repeat(40),
+    to: "0x" + "2".repeat(40),
+    value: "0x5"
+  };
+  const cases = [
+    [{ transaction }, "financial_transaction_requires_separate_route"],
+    [{ payment_execution_requested: true }, "payment_execution_prohibited"]
+  ];
+  for (const [financialFields, reason] of cases) {
+    const { database, state } = createFakeDatabase();
+    let calls = 0;
+    const response = await handlePilotIntake(
+      createRequest({
+        body: {
+          route_type: "diagnostic",
+          requested_ramp: "postman",
+          requested_node: "home",
+          message: "Synthetic outage notice",
+          ...financialFields
+        }
+      }),
+      { SKYGRID_PILOT_API_KEY: "pilot-secret", MY_DB: database },
+      {
+        fetchImpl: async () => {
+          calls += 1;
+          return approvedRuntimeResponse();
+        }
+      }
+    );
+
+    const result = await response.json();
+    assert.equal(response.status, 403);
+    assert.equal(result.accepted, false);
+    assert.equal(result.receipt.auraValidated, false);
+    assert.equal(result.receipt.decisionReason, reason);
+    assert.equal(calls, 0);
+    assert.equal(state.runs, 1);
+    assert.equal(state.values[7], 0);
+    assert.equal(state.values[8], 403);
+    assert.match(result.receipt.payloadHash, /^sha256:[a-f0-9]{64}$/);
+    assert.ok(!JSON.stringify(state.values).includes(transaction.to));
+    assert.ok(!JSON.stringify(result).includes(transaction.to));
+  }
+});
+
 test(
   "missing pilot key fails before runtime or database access",
   async () => {

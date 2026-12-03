@@ -1,3 +1,4 @@
+import { findFinancialRequest } from "../../lib/communication-boundary.mjs";
 import { findBlockedExternalUrl } from "../../lib/social-url-policy.mjs";
 
 // Dedicated SKYGRID intake route
@@ -20,15 +21,13 @@ function json(res, status, payload) {
 }
 
 async function readBody(req) {
-  const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const raw = Buffer.concat(chunks).toString("utf8");
-  if (!raw) return {};
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return { raw };
+  if (req.body !== undefined) {
+    if (Buffer.isBuffer(req.body)) return JSON.parse(req.body.toString("utf8"));
+    return typeof req.body === "string" ? JSON.parse(req.body) : req.body;
   }
+  const chunks = [];
+  for await (const chunk of req) chunks.push(Buffer.from(chunk));
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
 function auraCoreDecision(payload = {}) {
@@ -101,7 +100,20 @@ export default async function handler(req, res) {
     });
   }
 
-  const body = await readBody(req);
+  let body;
+  try {
+    body = await readBody(req);
+  } catch {
+    return json(res, 400, { accepted: false, reason: "invalid_json" });
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json(res, 400, { accepted: false, reason: "json_object_required" });
+  }
+  const reason = findFinancialRequest(body);
+  if (reason) {
+    return json(res, 403, { accepted: false, advisoryOnly: true, reason });
+  }
+
   const blockedUrl = findBlockedExternalUrl(body);
   if (blockedUrl) {
     return json(res, 403, {

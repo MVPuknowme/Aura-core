@@ -1,3 +1,4 @@
+import { findFinancialRequest } from "../lib/communication-boundary.mjs";
 const PRODUCT = "SKYGRID Emergency Data On-Ramp";
 
 function applyHeaders(res) {
@@ -6,12 +7,13 @@ function applyHeaders(res) {
 }
 
 function normalizeBody(body) {
-  if (!body) return {};
+  if (!body) return null;
+  if (Buffer.isBuffer(body)) body = body.toString("utf8");
   if (typeof body === "string") {
     try {
       return JSON.parse(body);
     } catch {
-      return { raw: body };
+      return null;
     }
   }
   return body;
@@ -34,6 +36,14 @@ export default function handler(req, res) {
   }
 
   const body = normalizeBody(req.body);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return res.status(400).json({ accepted: false, reason: "json_object_required" });
+  }
+  const reason = findFinancialRequest(body);
+  if (reason) {
+    return res.status(403).json({ accepted: false, advisoryOnly: true, reason });
+  }
+
   const requestId = `skygrid_${Date.now()}`;
   const type = body.type || body.need || "system-health";
   const severity = body.severity || "test";

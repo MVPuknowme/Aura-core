@@ -1,3 +1,4 @@
+import { findFinancialRequest } from "../lib/communication-boundary.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { findBlockedExternalUrl } from "../lib/social-url-policy.mjs";
@@ -194,12 +195,6 @@ function normalizeRoutingInput(body = {}) {
     owner_approval: value("owner_approval") === true,
     emergency_operator_approval:
       value("emergency_operator_approval") === true,
-    wallet_signing_requested:
-      value("wallet_signing_requested") === true,
-    transaction_broadcast_requested:
-      value("transaction_broadcast_requested") === true,
-    payment_execution_requested:
-      value("payment_execution_requested") === true,
     production_failover_requested:
       value("production_failover_requested") === true,
     private_data_movement_requested:
@@ -210,7 +205,6 @@ function normalizeRoutingInput(body = {}) {
     system_or_boot_disk_requested:
       value("system_or_boot_disk_requested") === true,
     gpu_enrollment_requested: value("gpu_enrollment_requested") === true,
-    bridge_execution_requested: value("bridge_execution_requested") === true,
     program_deployment_requested: value("program_deployment_requested") === true,
     os_network_switching_requested:
       value("os_network_switching_requested") === true,
@@ -264,9 +258,6 @@ function decision(body = {}) {
   });
 
   const prohibitedActions = [
-    ["wallet_signing_requested", "wallet_signing_prohibited"],
-    ["transaction_broadcast_requested", "transaction_broadcast_prohibited"],
-    ["payment_execution_requested", "payment_execution_prohibited"],
     ["production_failover_requested", "production_failover_prohibited"],
     ["private_data_movement_requested", "private_data_movement_prohibited"],
     ["disk_partition_requested", "disk_partition_execution_prohibited"],
@@ -274,7 +265,6 @@ function decision(body = {}) {
     ["partition_delete_requested", "partition_delete_prohibited"],
     ["system_or_boot_disk_requested", "system_or_boot_disk_prohibited"],
     ["gpu_enrollment_requested", "gpu_enrollment_without_activation_prohibited"],
-    ["bridge_execution_requested", "bridge_execution_prohibited"],
     ["program_deployment_requested", "program_deployment_prohibited"],
     ["os_network_switching_requested", "os_network_switching_prohibited"],
     ["interface_reconfiguration_requested", "interface_reconfiguration_prohibited"]
@@ -538,6 +528,8 @@ export default async function handler(req, res) {
 
   if (req.method === "POST" && path === "/api/pacific-heart/ingest") {
     const body = await readBody(req);
+    const reason = findFinancialRequest(body);
+    if (reason) return json(res, 403, { accepted: false, advisoryOnly: true, reason });
     const required = ["eventId", "source", "patientRef", "incidentType", "severity"];
     const missing = required.filter((key) => !body[key]);
 
@@ -574,7 +566,8 @@ export default async function handler(req, res) {
 
   if (req.method === "POST" && ["/api/skygrid/intake", "/intake", "/api/aura-core/decide", "/api/agent/signals"].includes(path)) {
     const body = await readBody(req);
-    const blockedUrl = findBlockedExternalUrl(body);
+    const financialReason = findFinancialRequest(body);
+    const blockedUrl = financialReason ? null : findBlockedExternalUrl(body);
     if (blockedUrl) {
       return json(res, 403, {
         accepted: false,
@@ -591,7 +584,9 @@ export default async function handler(req, res) {
       });
     }
 
-    const routeDecision = decision(body);
+    const routeDecision = financialReason
+      ? { ok: false, http_status: 403, reason: financialReason, mode: "controlled_pilot", sentinel: "fail_closed" }
+      : decision(body);
     const status = routeDecision.http_status || (routeDecision.ok ? 202 : 403);
 
     const event = {
@@ -605,17 +600,14 @@ export default async function handler(req, res) {
         training: body.training === true
       },
       route: path,
-      source: body.source || "postman-autodrill",
-      type:
-        body.type ||
-        body.need ||
-        body.route_type ||
-        body.event?.route_type ||
-        body.payload?.route_type ||
-        "system-health",
-      decision: routeDecision,
-      payload: body
+      decision: routeDecision
     };
+    if (!financialReason) {
+      event.source = body.source || "postman-autodrill";
+      event.type = body.type || body.need || body.route_type ||
+        body.event?.route_type || body.payload?.route_type || "system-health";
+      event.payload = body;
+    }
 
     return json(res, status, {
       accepted: routeDecision.ok === true,

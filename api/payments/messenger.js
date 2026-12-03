@@ -18,6 +18,11 @@ export default function handler(req, res) {
   res.setHeader('X-SkyGrid-Network', 'Aura-Core');
   res.setHeader('X-SkyGrid-Mode', 'controlled-pilot');
 
+  if (!['GET', 'HEAD'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, HEAD');
+    return res.status(405).json({ ok: false, error: 'method_not_allowed', payment_execution: false });
+  }
+
   if (!messengerUrl) {
     return res.status(503).json({
       ok: false,

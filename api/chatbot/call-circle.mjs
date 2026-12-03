@@ -1,3 +1,4 @@
+import { findFinancialRequest } from "../../lib/communication-boundary.mjs";
 import { buildDecisionEnvelope, healthEnvelope } from "../../lib/aura-switch-director.mjs";
 
 async function readJsonBody(req) {
@@ -49,6 +50,11 @@ export default async function handler(req, res) {
 
   try {
     const input = await readJsonBody(req);
+    const reason = findFinancialRequest(input);
+    if (reason) {
+      return res.status(403).json({ accepted: false, advisoryOnly: true, reason });
+    }
+
     const decision = buildDecisionEnvelope({
       ...input,
       source: input.source || "chatbot",
