@@ -4,7 +4,7 @@
   "remoteUser": "node",
   "waitFor": "postStartCommand",
   "runArgs": [
-    "--network=att.airnet.com"
+    "--network=skygrid-protocol"
   ],
   "containerEnv": {
     "SKYGRID_PRIVACY_MODE": "strict",
@@ -23,5 +23,5 @@
       "extensions": ["-dbaeumer.vscode-eslint"]
     }
   },
-  "postStartCommand": "sudo chown node:node /workspaces/github.com && sudo chmod 700 /workspaces/private-evidence && test -w /workspaces/priv-evidence"
+  "postStartCommand": "sudo chown node:node /workspaces/private-evidence && sudo chmod 700 /workspaces/private-evidence && test -w /workspaces/private-evidence"
 }
