@@ -4,7 +4,7 @@
   "remoteUser": "node",
   "waitFor": "postStartCommand",
   "runArgs": [
-    "--network=none"
+    "--network=att.airnet.com"
   ],
   "containerEnv": {
     "SKYGRID_PRIVACY_MODE": "strict",
