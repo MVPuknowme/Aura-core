@@ -59,6 +59,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
+      - name: Create isolated SKYGRID protocol network
+        run: |
+          docker network create --driver bridge --internal skygrid-protocol
+          test "$(docker network inspect --format '{{.Internal}}' skygrid-protocol)" = true
       - uses: devcontainers/ci@v0.3
         with:
           configFile: .devcontainer/privacy/devcontainer.json
