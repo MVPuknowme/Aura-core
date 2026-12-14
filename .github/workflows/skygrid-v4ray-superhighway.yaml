@@ -23,7 +23,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: skygrid-v2ray-read/wright
+  # PR tests cannot displace scheduled upstream checks in the concurrency queue.
+  group: skygrid-v2ray-${{ github.event_name == 'pull_request' && github.ref || 'upstream' }}
+  cancel-in-progress: false
 
 jobs:
   validate-and-receipt:
@@ -45,9 +47,12 @@ jobs:
         run: node --test tests/skygrid-v2ray-ingest.test.mjs
 
       - name: Fetch, validate, and receipt upstream feed
+        if: github.event_name != 'pull_request'
+        timeout-minutes: 3
         run: node scripts/skygrid-v2ray-ingest.mjs --min-configs=1
 
       - name: Upload PNPK receipt
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v6
         with:
           name: skygrid-v2ray-ingest-receipt
