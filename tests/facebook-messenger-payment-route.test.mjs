@@ -4,6 +4,21 @@ import worker from "../src/worker.js";
 
 const ROUTE = "https://example.test/api/payments/messenger";
 
+test("Public Worker status never advertises payment execution", async () => {
+  const response = await worker.fetch(
+    new Request("https://example.test/health.json"),
+    {}
+  );
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.ok, true);
+  assert.equal(body.sentinel, "fail_closed");
+  assert.equal(body.payment_execution, false);
+  assert.equal(body.device_activation, false);
+  assert.equal(body.production_failover, false);
+});
+
 test("Messenger payment-contact route fails closed when unconfigured", async () => {
   const response = await worker.fetch(new Request(ROUTE), {});
   const body = await response.json();
