@@ -28,7 +28,7 @@ await writeFile(
       service: 'SKYGRID Emergency Data On-Ramp',
       mode: 'controlled_pilot',
       sentinel: 'fail_closed',
-      runtime: 'vercel-static',
+      runtime: 'skygrid-static',
       adapter: 'ng-compatibility-shim'
     },
     null,
@@ -36,4 +36,4 @@ await writeFile(
   )
 );
 
-console.log('ng compatibility shim: SKYGRID Vercel fallback build complete');
+console.log('ng compatibility shim: SKYGRID static build complete');

@@ -34,19 +34,11 @@ test('canonical SKYGRID policy does not allow Vercel as a runtime or ramp', () =
   assert.equal(String(policy.aura_core_ai_switch?.purpose || '').toLowerCase().includes('vercel'), false);
 });
 
-test('top-level Vercel config is deployment-only and preserves fail-closed policy', () => {
-  const vercelPath = path.join(root, 'vercel.json');
-  assert.equal(fs.existsSync(vercelPath), true, 'vercel.json must exist for the deployment adapter');
-
-  const vercel = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
-  assert.equal(vercel.framework, null);
-  assert.equal(vercel.installCommand, 'pnpm install --frozen-lockfile');
-  assert.equal(vercel.buildCommand, 'pnpm run build');
-  assert.ok(Array.isArray(vercel.rewrites) && vercel.rewrites.length > 0, 'runtime rewrites are required');
-  for (const rewrite of vercel.rewrites) {
-    assert.equal(rewrite.destination, '/api/runtime', `${rewrite.source} must stay behind the hardened runtime`);
+test('Vercel deployment is disabled and runtime policy remains fail-closed', () => {
+  for (const dir of ['', 'apps/aura-work-agent']) {
+    const config = JSON.parse(fs.readFileSync(path.join(root, dir, 'vercel.json'), 'utf8'));
+    assert.deepEqual(config, { git: { deploymentEnabled: false } });
   }
-
   assert.equal(fs.existsSync(path.join(root, 'scripts', 'vercel-build.mjs')), false);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(Object.hasOwn(pkg.scripts || {}, 'operator:vercel-build'), false);
@@ -63,6 +55,9 @@ test('top-level Vercel config is deployment-only and preserves fail-closed polic
 test('active API runtime identities are provider-neutral', () => {
   const activeFiles = [
     'api/health.js',
+    'api/runtime-core.mjs',
+    'api/stripe/device-link.js',
+    'api/skygrid/intake.mjs',
     'api/skygrid/helm.js',
     'api/skygrid/status.js',
     'api/highway/status.js',
@@ -71,8 +66,7 @@ test('active API runtime identities are provider-neutral', () => {
 
   for (const rel of activeFiles) {
     const source = fs.readFileSync(path.join(root, rel), 'utf8').toLowerCase();
-    assert.equal(source.includes('runtime: "vercel-api"'), false, `${rel} still reports vercel-api`);
-    assert.equal(source.includes("runtime: 'vercel-api'"), false, `${rel} still reports vercel-api`);
+    assert.doesNotMatch(source, /runtime:\s*['"]vercel/, rel);
   }
 });
 

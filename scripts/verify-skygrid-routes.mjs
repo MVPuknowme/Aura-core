@@ -1,9 +1,8 @@
-const DEFAULT_BASE_URL = "https://aura-core-home-e539c0b1.vercel.app";
-const FALLBACK_BASE_URL = "https://aura-core-mvpuknowme-home-e539c0b1.vercel.app";
+const DEFAULT_BASE_URL = "http://127.0.0.1:3000";
+const FALLBACK_BASE_URL = "";
 
 const base = (
   process.env.SKYGRID_BASE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
   DEFAULT_BASE_URL
 ).replace(/\/+$/, "");
 
@@ -84,7 +83,7 @@ for (const [method, path] of checks) {
 }
 
 if (pending) {
-  console.warn("SKYGRID route verifier completed with pending public-domain routes. Runner dependencies are healthy; check Vercel domain binding/protection separately.");
+  console.warn("SKYGRID route verifier completed with pending public-domain routes. Runner dependencies are healthy; check domain binding/protection separately.");
 }
 
 if (pending && allowPendingDomain) {

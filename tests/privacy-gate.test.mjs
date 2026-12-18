@@ -165,11 +165,20 @@ test("common private-key and certificate formats are ignored at any depth", () =
   assert.deepEqual(ignored, paths);
 });
 
-test("privacy devcontainer config protects tmpfs and uses supported editor telemetry setting", () => {
+test("privacy devcontainer config protects tmpfs, isolated network, and editor telemetry", () => {
   const config = JSON.parse(readFileSync(new URL("../.devcontainer/privacy/devcontainer.json", import.meta.url)));
   assert.equal(config.remoteUser, "node");
   assert.ok(config.image.includes(":24-"));
-  assert.ok(config.runArgs.includes("--network=none"));
+  assert.deepEqual(
+    config.runArgs.filter(argument => argument.startsWith("--network=")),
+    ["--network=skygrid-protocol"],
+  );
+  const workflow = readFileSync(
+    new URL("../.github/workflows/privacy-evidence.yml", import.meta.url),
+    "utf8",
+  );
+  assert.ok(workflow.includes("docker network create --driver bridge --internal skygrid-protocol"));
+  assert.ok(workflow.includes("docker network inspect --format '{{.Internal}}' skygrid-protocol"));
   assert.ok(config.mounts.includes("type=tmpfs,target=/workspaces/private-evidence,tmpfs-mode=0700"));
   assert.match(config.postStartCommand, /sudo chown node:node/);
   assert.match(config.postStartCommand, /sudo chmod 700/);

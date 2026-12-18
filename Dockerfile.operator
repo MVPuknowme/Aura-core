@@ -9,6 +9,7 @@ RUN pnpm install --frozen-lockfile --prod
 
 COPY config/aerodrome-base-rpc.mjs config/skygrid-operator.mjs config/skygrid-wallet-lanes.mjs ./config/
 COPY api/runtime.mjs api/runtime-core.mjs ./api/
+COPY api/compat/ios.js ./api/compat/
 COPY lib/social-url-policy.mjs \
      lib/pnpk-production-relight-preflight.mjs \
      lib/pnpk-production-relight-executor.mjs \

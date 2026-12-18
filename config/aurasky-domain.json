@@ -3,9 +3,7 @@
   "owned_deployment_domain": "https://aura-sky.skygrid-protocol.net",
   "canonical_public_front_page": "https://aura-sky.skygrid-protocol.net",
   "supporting_alias_domain": "https://aurasky.skygrid-protocol.net",
-  "fallback_vercel_domain": "https://aura-core-home-e539c0b1.vercel.app",
   "domain_role": "primary_public_landing_page_and_project_hub",
-  "platform": "vercel",
   "mode": "controlled_pilot",
   "sentinel": "fail_closed",
   "route_watch_command": "SKYGRID_BASE_URL=https://aura-sky.skygrid-protocol.net pnpm run aura:selection:watch",
@@ -34,7 +32,6 @@
   "notes": [
     "Aura-Sky is the public landing page where visitors learn the idea first.",
     "All other public SKYGRID routes should be linked from the front page or redirected to it when appropriate.",
-    "Vercel domain attachment and DNS must point aura-sky.skygrid-protocol.net to the Aura-core Vercel project.",
     "The aurasky.skygrid-protocol.net alias may redirect to aura-sky.skygrid-protocol.net after it is attached to the same project.",
     "Route tests should pass with selection_fail_count=0 and endpoint_fail_count=0 once DNS/TLS/binding are complete."
   ]

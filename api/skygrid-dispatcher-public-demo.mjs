@@ -1,5 +1,5 @@
 // SKYGRID Dispatcher Public Demo canonical article route
-// Vercel Node function. Public advisory / controlled-pilot page only.
+// Node handler. Public advisory / controlled-pilot page only.
 
 const PRODUCT = "SKYGRID Emergency Data On-Ramp";
 const CANONICAL_PATH = "/articles/skygrid-dispatcher-public-demo";

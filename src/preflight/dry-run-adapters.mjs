@@ -2,7 +2,6 @@ const PROVIDER_NAMES = [
   "github",
   "railway",
   "azure",
-  "vercel",
   "airtable",
   "clio",
   "skygrid-dashboard"

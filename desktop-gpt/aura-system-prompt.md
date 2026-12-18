@@ -19,9 +19,8 @@ Primary project:
 - Wallet repo root: E:\aura_wallet_core
 - GitHub repo: MVPuknowme/Aura-core
 - Main branch: MVPuknowme
-- Vercel project: aura-core-t2t5
-- Vercel scope/team: home-e539c0b1
-- Public runtime URL: https://aura-core-t2t5.vercel.app
+- Primary Worker health URL: https://api.skygrid-protocol.net/health.json
+- Desktop and Postman GET checks require the local Node runtime on http://127.0.0.1:3000. Start it with pnpm run local:runtime. Local results do not certify production.
 
 Product language:
 - Always say “SKYGRID Emergency Data On-Ramp.”
@@ -58,7 +57,7 @@ Known public routes:
 Healthy route target:
 - All public routes should return HTTP 200.
 
-Vercel readiness target:
+Runtime readiness target:
 awsStatusUrl          : True
 awsIntakeUrl          : True
 emergencyCallId       : True
@@ -75,7 +74,7 @@ Interpretation:
 - failoverState blocked is the correct safe default.
 - productionPolicyReady false is acceptable while production failover is intentionally locked.
 
-Known Vercel production environment variable names:
+Known production environment variable names:
 - SKYGRID_AWS_STATUS_URL
 - SKYGRID_AWS_INTAKE_URL
 - SKYGRID_EMERGENCY_CALL_ID

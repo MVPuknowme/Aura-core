@@ -4,7 +4,6 @@ export const PROVIDERS = Object.freeze([
   "github",
   "railway",
   "azure",
-  "vercel",
   "airtable",
   "clio",
   "skygrid-dashboard"
@@ -103,15 +102,6 @@ function dependencyStop(intent, dependencies = {}) {
     )
   ) {
     return { state: "Blocked", reason: "azure_readiness_check_failed" };
-  }
-
-  if (intent.provider === "vercel" && dependencies.approvedGitCommit) {
-    if (!intent.gitCommit) {
-      return { state: "Failed", reason: "vercel_commit_missing" };
-    }
-    if (dependencies.approvedGitCommit !== intent.gitCommit) {
-      return { state: "Failed", reason: "vercel_commit_mismatch" };
-    }
   }
 
   if (dependencies.unexpectedDependency?.severity === "Failed") {
