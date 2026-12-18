@@ -85,6 +85,30 @@
     }
   },
   "provisioning_router": {
+    "emergency_mock_failover": {
+      "enabled": true,
+      "mode": "mock_only",
+      "sentinel": "fail_closed",
+      "execution_authority": "none",
+      "transport_preference": [
+        "cellular",
+        "wifi_mesh",
+        "isp",
+        "lorawan",
+        "satellite",
+        "bluetooth_mesh"
+      ],
+      "providers": [
+        "aws",
+        "azure"
+      ],
+      "exact_route_offer_receipt_binding_required": true,
+      "activation_grant_required_for_production": true,
+      "mock_receipt_production_use_allowed": false,
+      "production_failover_allowed": false,
+      "payment_execution_allowed": false,
+      "billable": false
+    },
     "enabled": true,
     "controller": "aura_core_ai_switch",
     "selection_mode": "route_need_shared_capacity_revenue_share_fail_closed",
