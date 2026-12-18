@@ -121,12 +121,12 @@ function translateAuraPrompt(userText) {
 
 function getApprovedRoutes() {
   const fallbackRoutes = [
-    "https://api.skygrid-protocol.net/api/health",
-    "https://api.skygrid-protocol.net/api/panels/summary",
-    "https://api.skygrid-protocol.net/api/failover/status",
-    "https://api.skygrid-protocol.net/api/highway/status",
-    "https://api.skygrid-protocol.net/api/highway/postman",
-    "https://api.skygrid-protocol.net/api/compat/ios"
+    "http://127.0.0.1:3000/api/health",
+    "http://127.0.0.1:3000/api/panels/summary",
+    "http://127.0.0.1:3000/api/failover/status",
+    "http://127.0.0.1:3000/api/highway/status",
+    "http://127.0.0.1:3000/api/highway/postman",
+    "http://127.0.0.1:3000/api/compat/ios"
   ];
 
   const policyPath = path.join(__dirname, "aura-route-policy.json");
@@ -152,7 +152,7 @@ async function probeApprovedRoutes() {
   const results = [];
 
   for (const url of routes) {
-    if (!String(url).startsWith("https://api.skygrid-protocol.net/")) {
+    if (!String(url).startsWith("http://127.0.0.1:3000/")) {
       results.push(`${url} -> BLOCKED_BY_ALLOWLIST`);
       continue;
     }
@@ -201,6 +201,7 @@ function buildPostmanItem(url) {
         raw: url,
         protocol: parsed.protocol.replace(":", ""),
         host: parsed.hostname.split("."),
+        ...(parsed.port ? { port: parsed.port } : {}),
         path: pathParts,
         ...(query.length ? { query } : {})
       },
@@ -234,7 +235,7 @@ function wantsPostmanApiGen(prompt) {
 
 function generatePostmanCollection() {
   const safeRoutes = getApprovedRoutes().filter((url) =>
-    String(url).startsWith("https://api.skygrid-protocol.net/")
+    String(url).startsWith("http://127.0.0.1:3000/")
   );
 
   const collection = {
@@ -248,7 +249,7 @@ function generatePostmanCollection() {
       schema: "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     item: safeRoutes.map(buildPostmanItem),
-    variable: [{ key: "base_url", value: "https://api.skygrid-protocol.net" }]
+    variable: [{ key: "base_url", value: "http://127.0.0.1:3000" }]
   };
 
   const postmanDir = path.join(__dirname, "..", "postman");
@@ -326,7 +327,7 @@ function offlineReply(prompt) {
       "Operator: Michael Vincent Patrick / MVPuknowme.",
       "Project: SKYGRID Emergency Data On-Ramp.",
       "Repo paths: E:\\Aura-core, E:\\Aura-core\\desktop-gpt, E:\\aura_wallet_core.",
-      "Public URL: https://api.skygrid-protocol.net.",
+      "Desktop probes use the local Node runtime at http://127.0.0.1:3000.",
       "Safe failover rule: failover remains blocked unless MVP explicitly approves and health quorum is verified.",
       "Command mode: local offline command recognition enabled."
     ].join("\n");
@@ -339,7 +340,7 @@ function offlineReply(prompt) {
       "Run from E:\\Aura-core:",
       "",
       "cd E:\\Aura-core",
-      "$BASE=\"https://api.skygrid-protocol.net\"",
+      "$BASE=\"http://127.0.0.1:3000\"",
       "$routes=@(\"/api/health\",\"/api/panels/summary\",\"/api/failover/status\",\"/api/highway/status\",\"/api/highway/postman\",\"/api/compat/ios\")",
       "foreach ($route in $routes) {",
       "  curl.exe -sS -o NUL -w \"$route -> %{http_code} %{time_total} %{content_type}`n\" \"$BASE$route\"",
@@ -356,23 +357,15 @@ function offlineReply(prompt) {
       "Run from E:\\Aura-core:",
       "",
       "cd E:\\Aura-core",
-      "$DEPLOYMENT=\"https://api.skygrid-protocol.net\"",
-      "$response = Invoke-WebRequest -MaximumRedirection 0 -Uri ($DEPLOYMENT + \"/api/panels/summary\")",
-      "$panel = $response.Content | ConvertFrom-Json",
+      "$DEPLOYMENT=\"http://127.0.0.1:3000\"",
+      "$panel = Invoke-RestMethod -MaximumRedirection 0 -Uri ($DEPLOYMENT + \"/api/panels/summary\")",
       "[pscustomobject]@{",
-      "  awsStatusUrl          = $panel.configured.awsStatusUrl",
-      "  awsIntakeUrl          = $panel.configured.awsIntakeUrl",
-      "  emergencyCallId       = $panel.configured.emergencyCallId",
-      "  partnershipCode       = $panel.configured.partnershipCode",
-      "  lambdaRouterUrl       = $panel.configured.lambdaRouterUrl",
-      "  s3Bucket              = $panel.configured.s3Bucket",
-      "  awsPersistenceReady   = $panel.status.aws_persistence.ready",
-      "  failoverAwsReady      = $panel.failover.readiness.aws_persistence_ready",
-      "  failoverState         = $panel.failover.failover_state",
-      "  productionPolicyReady = $panel.failover.readiness.production_policy_ready",
+      "  mode          = $panel.mode",
+      "  sentinel      = $panel.sentinel",
+      "  failoverState = $panel.status.failover.state",
       "}",
       "",
-      "Expected: failoverState blocked. Production policy remains false until certified."
+      "Expected local state is controlled_pilot, fail_closed and blocked. Verify production independently."
     ].join("\n");
   }
 
@@ -489,12 +482,12 @@ function offlineReply(prompt) {
 
   if (text.includes("deploy verification")) {
     return [
-      "Status: production verification recognized.",
+      "Status: local compatibility verification only. This does not certify production.",
       "",
       "Run from E:\\Aura-core:",
       "",
       "cd E:\\Aura-core",
-      "$BASE=\"https://api.skygrid-protocol.net\"",
+      "$BASE=\"http://127.0.0.1:3000\"",
       "curl.exe -i \"$BASE/api/health\"",
       "curl.exe -i \"$BASE/api/compat/ios\"",
       "curl.exe -i \"$BASE/api/panels/summary\"",
@@ -561,7 +554,7 @@ function offlineReply(prompt) {
       "",
       "Run from E:\\Aura-core:",
       "",
-      "$BASE=\"https://api.skygrid-protocol.net\"",
+      "$BASE=\"http://127.0.0.1:3000\"",
       "curl.exe -i \"$BASE/api/compat/ios\""
     ].join("\n");
   }

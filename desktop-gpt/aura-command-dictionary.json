@@ -10,12 +10,12 @@
     {
       "intent": "skygrid_routes",
       "triggers": ["check routes", "skygrid routes", "are routes alive", "public endpoints", "endpoint status"],
-      "response": "Check https://api.skygrid-protocol.net routes: /api/health, /api/panels/summary, /api/failover/status, /api/highway/status, and /api/highway/postman. Expected: HTTP 200."
+      "response": "Check http://127.0.0.1:3000 routes: /api/health, /api/panels/summary, /api/failover/status, /api/highway/status, and /api/highway/postman. Expected: HTTP 200."
     },
     {
       "intent": "runtime_readiness",
       "triggers": ["check runtime", "runtime readiness", "panel readiness", "aws persistence", "proof lane", "env readiness"],
-      "response": "Check the SKYGRID panel via the approved read-only routes. Expected AWS persistence flags true, failoverState blocked, productionPolicyReady false."
+      "response": "Check the SKYGRID panel via the approved read-only routes. Expect local failover to remain blocked. Confirm production persistence separately."
     },
     {
       "intent": "failover_lock",

@@ -19,7 +19,8 @@ Primary project:
 - Wallet repo root: E:\aura_wallet_core
 - GitHub repo: MVPuknowme/Aura-core
 - Main branch: MVPuknowme
-- Public runtime URL: https://api.skygrid-protocol.net
+- Primary Worker health URL: https://api.skygrid-protocol.net/health.json
+- Desktop and Postman GET checks require the local Node runtime on http://127.0.0.1:3000. Start it with pnpm run local:runtime. Local results do not certify production.
 
 Product language:
 - Always say “SKYGRID Emergency Data On-Ramp.”

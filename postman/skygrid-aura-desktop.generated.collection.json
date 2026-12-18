@@ -16,12 +16,14 @@
           }
         ],
         "url": {
-          "raw": "https://api.skygrid-protocol.net/api/health",
-          "protocol": "https",
+          "raw": "http://127.0.0.1:3000/api/health",
+          "protocol": "http",
+          "port": "3000",
           "host": [
-            "api",
-            "skygrid-protocol",
-            "net"
+            "127",
+            "0",
+            "0",
+            "1"
           ],
           "path": [
             "api",
@@ -43,12 +45,14 @@
           }
         ],
         "url": {
-          "raw": "https://api.skygrid-protocol.net/api/panels/summary",
-          "protocol": "https",
+          "raw": "http://127.0.0.1:3000/api/panels/summary",
+          "protocol": "http",
+          "port": "3000",
           "host": [
-            "api",
-            "skygrid-protocol",
-            "net"
+            "127",
+            "0",
+            "0",
+            "1"
           ],
           "path": [
             "api",
@@ -71,12 +75,14 @@
           }
         ],
         "url": {
-          "raw": "https://api.skygrid-protocol.net/api/failover/status",
-          "protocol": "https",
+          "raw": "http://127.0.0.1:3000/api/failover/status",
+          "protocol": "http",
+          "port": "3000",
           "host": [
-            "api",
-            "skygrid-protocol",
-            "net"
+            "127",
+            "0",
+            "0",
+            "1"
           ],
           "path": [
             "api",
@@ -99,12 +105,14 @@
           }
         ],
         "url": {
-          "raw": "https://api.skygrid-protocol.net/api/highway/status",
-          "protocol": "https",
+          "raw": "http://127.0.0.1:3000/api/highway/status",
+          "protocol": "http",
+          "port": "3000",
           "host": [
-            "api",
-            "skygrid-protocol",
-            "net"
+            "127",
+            "0",
+            "0",
+            "1"
           ],
           "path": [
             "api",
@@ -127,12 +135,14 @@
           }
         ],
         "url": {
-          "raw": "https://api.skygrid-protocol.net/api/highway/postman",
-          "protocol": "https",
+          "raw": "http://127.0.0.1:3000/api/highway/postman",
+          "protocol": "http",
+          "port": "3000",
           "host": [
-            "api",
-            "skygrid-protocol",
-            "net"
+            "127",
+            "0",
+            "0",
+            "1"
           ],
           "path": [
             "api",
@@ -155,12 +165,14 @@
           }
         ],
         "url": {
-          "raw": "https://api.skygrid-protocol.net/api/compat/ios",
-          "protocol": "https",
+          "raw": "http://127.0.0.1:3000/api/compat/ios",
+          "protocol": "http",
+          "port": "3000",
           "host": [
-            "api",
-            "skygrid-protocol",
-            "net"
+            "127",
+            "0",
+            "0",
+            "1"
           ],
           "path": [
             "api",
@@ -176,7 +188,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "https://api.skygrid-protocol.net"
+      "value": "http://127.0.0.1:3000"
     }
   ]
 }

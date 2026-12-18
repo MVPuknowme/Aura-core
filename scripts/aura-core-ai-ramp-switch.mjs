@@ -37,7 +37,7 @@ function allowedRampHealthPayload(payload) {
 }
 
 async function checkRamp(name, ramp) {
-  const url = new URL('/api/health', ramp.domain).toString();
+  const url = new URL('/health.json', ramp.domain).toString();
 
   try {
     const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(10000), headers: { accept: 'application/json' } });

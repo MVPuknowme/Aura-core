@@ -30,21 +30,57 @@ test("route defaults do not send traffic to retired Vercel aliases", () => {
   ]) assert.doesNotMatch(read(path), /\.vercel\.app\b/i, path);
 });
 
-test("desktop probes and Postman use the primary PNPK origin for read-only checks", () => {
-  const policy = JSON.parse(read("bridge/skygrid-emergency-onramp.pnpk"));
-  const origin = policy.platforms.cloudflare_worker.domain;
-  assert.equal(origin, "https://api.skygrid-protocol.net");
+test("desktop and Postman use the local read-only Node API", async () => {
+  const { default: handler } = await import("../api/runtime.mjs");
+  const origin = "http://127.0.0.1:3000";
   const { allowed_routes } = JSON.parse(read("desktop-gpt/aura-route-policy.json"));
   const collection = JSON.parse(read("postman/skygrid-aura-desktop.generated.collection.json"));
-  assert.ok(allowed_routes.length > 0);
+  assert.equal(allowed_routes.length, 6);
   assert.deepEqual(collection.item.map(item => item.request.url.raw), allowed_routes);
   for (const item of collection.item) {
     assert.equal(item.request.method, "GET");
     assert.equal(new URL(item.request.url.raw).origin, origin);
-    assert.equal(item.request.url.host.join("."), new URL(origin).hostname);
+    const url = new URL(item.request.url.raw);
+    assert.equal(item.request.url.host.join("."), url.hostname);
+    assert.equal(item.request.url.port, url.port);
+    assert.equal(item.request.url.protocol + ":", url.protocol);
+    const headers = new Map();
+    const res = {
+      setHeader(key, value) { headers.set(key.toLowerCase(), value); },
+      getHeader(key) { return headers.get(key.toLowerCase()); },
+      end(body) { this.payload = JSON.parse(body); }
+    };
+    await handler({ url: url.pathname, method: "GET", headers: { host: url.host },
+      socket: { remoteAddress: "127.0.0.1" } }, res);
+    assert.equal(res.statusCode, 200, url.pathname);
+    assert.equal(res.payload.ok, true, url.pathname);
+    if (url.pathname === "/api/compat/ios") assert.equal(res.payload.policy.failoverUnlockAllowed, false);
+    if (url.pathname === "/api/panels/summary") assert.equal(res.payload.status.failover.state, "blocked");
   }
   for (const file of ["desktop-gpt/main.cjs", "apps/speak/index.html", "desktop-gpt/index.html",
     "config/aura-core-ramp-decisions.manifest.json", "scripts/aura-core-ai-ramp-switch.mjs"]) {
     assert.doesNotMatch(read(file), /\.vercel\.app\b|_vercel\/|platforms\?\.vercel/i, file);
   }
+});
+
+test("the advisory ramp check can read the configured Worker's health response", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const script = `
+    import worker from "./src/worker.js";
+    globalThis.fetch = async (url, options) => {
+      if (url !== "https://api.skygrid-protocol.net/health.json" || options.redirect !== "error") {
+        throw new Error("unexpected destination");
+      }
+      return worker.fetch(new Request(url, options), {});
+    };
+    await import("./scripts/aura-core-ai-ramp-switch.mjs");
+  `;
+  const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+    cwd: root, encoding: "utf8", timeout: 15000,
+    env: { ...process.env, PNPK_PATH: "bridge/skygrid-emergency-onramp.pnpk", ALLBRIDGE_STATUS_URL: "" }
+  });
+  assert.equal(run.status, 0, run.stderr);
+  const result = JSON.parse(run.stdout);
+  assert.equal(result.active_ramp, "cloudflare_worker");
+  assert.equal(result.health_url, "https://api.skygrid-protocol.net/health.json");
 });

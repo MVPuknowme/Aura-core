@@ -1,3 +1,4 @@
+import { iosCompatibility } from "./compat/ios.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { findBlockedExternalUrl } from "../lib/social-url-policy.mjs";
@@ -403,6 +404,7 @@ export default async function handler(req, res) {
   if (req.method === "GET" && ["/health.json", "/api/health", "/api/status", "/api/skygrid/status", "/api/highway/status"].includes(path)) {
     return json(res, 200, healthPayload(path));
   }
+  if (req.method === "GET" && path === "/api/compat/ios") return json(res, 200, iosCompatibility(req));
   if (req.method === "GET" && path === "/api/failover/status") return json(res, 200, failoverStatus());
   if (req.method === "GET" && path === "/api/panels/summary") return json(res, 200, panelSummary(path));
   if (req.method === "GET" && path === "/api/autodrill/latest") return json(res, 200, { ok: true, product: PRODUCT, route: path, proof_owner: "postman", result: "pass_with_warnings", checks: ["front_page", "health", "status", "dashboard", "failover"], timestamp: now() });
