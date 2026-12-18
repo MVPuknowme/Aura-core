@@ -48,34 +48,19 @@ test("rejects valid-format but unregistered SKYGRID extension client IDs", () =>
   );
 });
 
-test("allows Vercel hosting fallback only in local-container mode", () => {
-  const config = resolveOperatorConfig({
-    SKYGRID_OPERATOR: "MVPuknowme",
-    SKYGRID_RUNTIME_MODE: "local-container",
-    SKYGRID_VERCEL_BYPASS: "local-container"
-  });
-  assert.equal(config.vercelBypass, true);
+test("removed hosting modes fail closed, including explicit local overrides on Vercel", () => {
+  for (const mode of ["vercel", "vercel-build"]) {
+    assert.throws(() => resolveOperatorConfig({ SKYGRID_RUNTIME_MODE: mode }), /invalid_skygrid_runtime_mode/);
+  }
+  assert.throws(() => resolveOperatorConfig({ VERCEL: "1", SKYGRID_RUNTIME_MODE: "local-container" }), /vercel_runtime_removed/);
 });
 
-test("rejects Vercel bypass inside Vercel", () => {
-  assert.throws(
-    () => resolveOperatorConfig({
-      VERCEL: "1",
-      SKYGRID_RUNTIME_MODE: "local-container",
-      SKYGRID_VERCEL_BYPASS: "local-container"
-    }),
-    /vercel_bypass_must_run_outside_vercel/
-  );
-});
-
-test("rejects bypass mode when runtime is not a local container", () => {
-  assert.throws(
-    () => resolveOperatorConfig({
-      SKYGRID_RUNTIME_MODE: "vercel",
-      SKYGRID_VERCEL_BYPASS: "local-container"
-    }),
-    /vercel_bypass_requires_local_container_mode/
-  );
+test("local containers work independently and reject retired bypass options", () => {
+  assert.equal(resolveOperatorConfig({ SKYGRID_RUNTIME_MODE: "local-container" }).runtimeMode, "local-container");
+  assert.throws(() => resolveOperatorConfig({
+    SKYGRID_RUNTIME_MODE: "local-container", SKYGRID_VERCEL_BYPASS: "local-container"
+  }), /invalid_vercel_bypass_mode/);
+  assert.throws(() => applyOperatorMode({ vercelBypass: true }), /invalid_vercel_bypass_mode/);
 });
 
 test("rejects malformed operator values", () => {

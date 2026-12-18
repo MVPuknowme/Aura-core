@@ -34,6 +34,9 @@ jobs:
           corepack prepare pnpm@10.23.0 --activate
           pnpm --version
 
+      - name: Verify fail-closed Worker policy
+        run: node --test tests/facebook-messenger-payment-route.test.mjs
+
       - name: Validate Cloudflare authentication
         shell: bash
         env:

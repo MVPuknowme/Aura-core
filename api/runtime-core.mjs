@@ -120,7 +120,7 @@ function healthPayload(path) {
     product: PRODUCT,
     skygrid: PRODUCT,
     canonical_front_page: CANONICAL_URL,
-    runtime: "vercel-aura-core",
+    runtime: "skygrid-api",
     version: VERSION,
     mode: "controlled-pilot",
     sentinel: "fail_closed",
@@ -151,7 +151,7 @@ async function callEdgeLeaseApi(pathname, body) {
       headers: {
         accept: "application/json",
         "content-type": "application/json",
-        "user-agent": "SKYGRID-Vercel-Lease-Proxy/1.0"
+        "user-agent": "SKYGRID-Lease-Proxy/1.0"
       },
       body: JSON.stringify(body)
     });
@@ -381,7 +381,7 @@ function dashboard(res, path) {
   const titles = {
     "/dashboard/command-center": ["SKYGRID Command Center", "Public front-door, proof lane, dashboard, and operator review."],
     "/dashboard/validation-panel": ["SKYGRID Validation Panel", "Manifest, Postman, runtime, and domain checks."],
-    "/dashboard/deployment-review": ["SKYGRID Deployment Review", "Vercel, route, and domain readiness review."],
+    "/dashboard/deployment-review": ["SKYGRID Deployment Review", "Runtime, route, and domain readiness review."],
     "/dashboard/receipts": ["SKYGRID Receipts", "Proof receipts for route checks and deployment review."]
   };
   const [title, intro] = titles[path];
@@ -407,7 +407,7 @@ export default async function handler(req, res) {
   if (req.method === "GET" && path === "/api/panels/summary") return json(res, 200, panelSummary(path));
   if (req.method === "GET" && path === "/api/autodrill/latest") return json(res, 200, { ok: true, product: PRODUCT, route: path, proof_owner: "postman", result: "pass_with_warnings", checks: ["front_page", "health", "status", "dashboard", "failover"], timestamp: now() });
   if (req.method === "GET" && path === "/api/highway/postman") return json(res, 200, { ok: true, product: PRODUCT, collection: "skygrid-autodrill.collection.json", checks: ["front-page", "status", "health", "intake", "dashboard", "failover-status"], timestamp: now() });
-  if (req.method === "GET" && path === "/api/highway/flasks") return json(res, 200, { ok: true, product: PRODUCT, flasks: [{ id: "aws", status: "protected" }, { id: "vercel", status: "public-bridge" }, { id: "postman", status: "proof-runner" }], timestamp: now() });
+  if (req.method === "GET" && path === "/api/highway/flasks") return json(res, 200, { ok: true, product: PRODUCT, flasks: [{ id: "aws", status: "protected" }, { id: "postman", status: "proof-runner" }], timestamp: now() });
 
   if (req.method === "POST" && path === "/api/skygrid/network-relight/preflight") {
     const body = await readBody(req);
@@ -504,7 +504,7 @@ export default async function handler(req, res) {
       product: PRODUCT,
       route: path,
       mode: "controlled_pilot",
-      persistence: "stateless_vercel_fallback",
+      persistence: "stateless_fallback",
       offer: result.offer,
       agreement_token: result.agreementToken,
       warning: "Set SKYGRID_EDGE_LEASE_URL to persist offers and agreements in Cloudflare D1.",
@@ -522,7 +522,7 @@ export default async function handler(req, res) {
     return json(res, 202, {
       ok: true,
       product: PRODUCT,
-      persistence: "stateless_vercel_receipt",
+      persistence: "stateless_receipt",
       agreement: packet.agreement,
       receipt: {
         offer_id: packet.agreement.offer_id,

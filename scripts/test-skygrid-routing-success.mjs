@@ -1,4 +1,4 @@
-const base = (process.env.SKYGRID_BASE_URL || "https://aura-core-home-e539c0b1.vercel.app").replace(/\/$/, "");
+const base = (process.env.SKYGRID_BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
 
 const requestId = crypto.randomUUID();
 
@@ -83,7 +83,6 @@ for (const check of checks) {
     const elapsedMs = Math.round(performance.now() - started);
     const status = response.status;
     const server = response.headers.get("server") || "unknown";
-    const vercelId = response.headers.get("x-vercel-id") || "none";
     const location = response.headers.get("location") || "none";
 
     let verdict = "FAIL";
@@ -104,7 +103,6 @@ for (const check of checks) {
       verdict,
       elapsed_ms: elapsedMs,
       server,
-      x_vercel_id: vercelId,
       location
     });
   } catch (error) {
@@ -118,7 +116,6 @@ for (const check of checks) {
       verdict: "PENDING_ROUTE",
       elapsed_ms: elapsedMs,
       server: "unknown",
-      x_vercel_id: "none",
       location: "none",
       error: error.message,
       diagnostic: "fetch_error_public_domain_pending_dns_tls_or_proxy"
@@ -135,8 +132,7 @@ const summary = {
   success_count: results.filter((r) => r.verdict === "SUCCESS").length,
   pending_count: results.filter((r) => r.verdict === "PENDING_ROUTE").length,
   fail_count: results.filter((r) => r.verdict === "FAIL").length,
-  vercel_routed_count: results.filter((r) => r.x_vercel_id && r.x_vercel_id !== "none").length,
-  non_vercel_servers: [...new Set(results.map((r) => r.server).filter((server) => server && server !== "unknown" && server.toLowerCase() !== "vercel"))],
+  servers: [...new Set(results.map((r) => r.server).filter((server) => server && server !== "unknown"))],
   results
 };
 
@@ -149,10 +145,6 @@ if (hardFailure) {
 
 if (summary.pending_count > 0) {
   console.warn("SKYGRID routing success test completed with pending route/domain-binding responses.");
-}
-
-if (summary.vercel_routed_count === 0) {
-  console.warn("No Vercel routing headers detected. Check domain DNS/binding if production should terminate at Vercel.");
 }
 
 console.log("SKYGRID routing success test completed without hard failures.");

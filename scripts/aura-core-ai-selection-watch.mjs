@@ -1,4 +1,4 @@
-const base = (process.env.SKYGRID_BASE_URL || "https://aura-core-home-e539c0b1.vercel.app").replace(/\/$/, "");
+const base = (process.env.SKYGRID_BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
 const requestId = crypto.randomUUID();
 
 const workloadPreference = [
@@ -230,7 +230,6 @@ async function watchEndpoint(check) {
       verdict: success ? "SUCCESS" : pending ? "PENDING_ROUTE" : "FAIL",
       elapsed_ms: elapsedMs,
       server: response.headers.get("server") || "unknown",
-      x_vercel_id: response.headers.get("x-vercel-id") || "none",
       location: response.headers.get("location") || "none"
     };
   } catch (error) {
@@ -301,7 +300,6 @@ const summary = {
   endpoint_success_count: endpointResults.filter((result) => result.verdict === "SUCCESS").length,
   endpoint_pending_count: endpointResults.filter((result) => result.verdict === "PENDING_ROUTE").length,
   endpoint_fail_count: endpointResults.filter((result) => result.verdict === "FAIL").length,
-  vercel_routed_count: endpointResults.filter((result) => result.x_vercel_id && result.x_vercel_id !== "none").length,
   selectionResults,
   endpointResults
 };

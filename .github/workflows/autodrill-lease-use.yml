@@ -5,10 +5,19 @@ on:
       - 'lib/autodrill-*.mjs'
       - 'api/skygrid/autodrill-lease-use.mjs'
       - 'tests/autodrill-*.test.mjs'
+      - 'scripts/*autodrill-emergency-mock*'
+      - 'bridge/skygrid-emergency-onramp.pnpk'
+      - 'scripts/validate-pnpk.mjs'
+      - 'postman/skygrid-emergency-lease-failover.mock.postman_collection.json'
       - 'lib/skygrid-revenue-ledger.mjs'
       - 'tests/skygrid-revenue-ledger.test.mjs'
       - '.github/workflows/autodrill-lease-use.yml'
   workflow_dispatch:
+    inputs:
+      remote_postman:
+        description: Also query configured private Postman mock servers (GET-only synthetic scenarios)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -17,7 +26,47 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: MVPuknowme-aura-core/Skygrid
+          ref: f24a6a31dec4f58e9b1214dc0888a1c9698352c4
+          path: skygrid-link-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - run: node --test tests/autodrill-lease-use.test.mjs tests/autodrill-paid-use-plan.test.mjs tests/autodrill-lease-api.test.mjs tests/autodrill-regional-lease-fabric.test.mjs tests/skygrid-revenue-ledger.test.mjs
+      - name: Run lease regressions and exact Skygrid mock integration
+        env:
+          SKYGRID_EDGE_EVALUATOR: skygrid-link-source/scripts/edge-link-drill.py
+        run: |
+          node scripts/validate-pnpk.mjs
+          node --test tests/autodrill-lease-use.test.mjs tests/autodrill-paid-use-plan.test.mjs tests/autodrill-lease-api.test.mjs tests/autodrill-regional-lease-fabric.test.mjs tests/skygrid-revenue-ledger.test.mjs tests/autodrill-emergency-mock-failover.test.mjs
+          node scripts/run-autodrill-emergency-mock.mjs
+      - name: Upload synthetic PNPK receipt set
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skygrid-synthetic-emergency-lease-failover
+          path: artifacts/pnpk/proofs/emergency-lease-mock-report.json
+          if-no-files-found: warn
+      - name: Optional remote private Postman mocks
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/MVPuknowme' && github.repository == 'MVPuknowme/Aura-core' && inputs.remote_postman
+        env:
+          SKYGRID_EDGE_EVALUATOR: skygrid-link-source/scripts/edge-link-drill.py
+          SKYGRID_AWS_MOCK_ORIGIN: ${{ secrets.SKYGRID_AWS_MOCK_ORIGIN }}
+          SKYGRID_AZURE_MOCK_ORIGIN: ${{ secrets.SKYGRID_AZURE_MOCK_ORIGIN }}
+          SKYGRID_POSTMAN_MOCK_API_KEY: ${{ secrets.SKYGRID_POSTMAN_MOCK_API_KEY }}
+          SKYGRID_MOCK_REPORT_DIR: artifacts/pnpk/proofs/remote-mock
+        run: node scripts/run-autodrill-emergency-mock.mjs --remote-postman
+      - name: Upload remote mock report
+        if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/MVPuknowme' && github.repository == 'MVPuknowme/Aura-core' && inputs.remote_postman
+        uses: actions/upload-artifact@v4
+        with:
+          name: skygrid-remote-mock-failover
+          path: artifacts/pnpk/proofs/remote-mock/emergency-lease-mock-report.json
+          if-no-files-found: warn

@@ -1,0 +1,47 @@
+{
+  "format": "aura.pnpk",
+  "version": "0.1.0",
+  "name": "Emergency lease failover — synthetic mock integration",
+  "purpose": "Record local cross-repository synthetic communications and cloud capacity failover planning using PNPK controls. No live field or cloud verification.",
+  "created_at": "2026-12-18T20:25:47.318Z",
+  "created_by": "Aura-Core mock integration test",
+  "mode": "local",
+  "openai_required": false,
+  "raw_shell_execution": false,
+  "wallet_mode": "read-only",
+  "permitted_actions": [
+    "read_config",
+    "verify_mock_route_evidence",
+    "evaluate_mock_capacity_offer",
+    "export_mock_proof",
+    "recommend_checkpoint"
+  ],
+  "blocked_actions": [
+    "raw_shell",
+    "push",
+    "deploy",
+    "wallet_sign",
+    "wallet_send",
+    "secret_print",
+    "production_failover",
+    "device_activation",
+    "payment_execution",
+    "real_lease_activation",
+    "invoice_creation"
+  ],
+  "inputs": [
+    "Skygrid evaluator commit f24a6a31dec4f58e9b1214dc0888a1c9698352c4",
+    "Aura-Core baseline 39809bde31500ed2f2bf3462646548fda53f9419",
+    "synthetic mock observations only"
+  ],
+  "expected_outputs": [
+    "synthetic route selection and hold outcomes",
+    "hash-bound mock planning receipts",
+    "zero billable amounts"
+  ],
+  "proof_files": [
+    "artifacts/pnpk/proofs/emergency-lease-mock-report.json"
+  ],
+  "proof_sha256": "ca03239a83b835297d0ad917b508433c59043c81488ef78d9e033ae6cc6de266",
+  "checkpoint_recommendation": "Review both PRs and configure authorized private Postman mocks for the optional remote drill. Real activation and field telemetry remain separately gated."
+}

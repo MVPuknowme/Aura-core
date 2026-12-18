@@ -1,7 +1,7 @@
 import { mkdir, writeFile, access } from 'node:fs/promises';
 
 export async function runXmcpBuild() {
-  await mkdir('()', { recursive: true });
+  await mkdir('public', { recursive: true });
 
   try {
     await access('public/index.html');
@@ -15,9 +15,9 @@ export async function runXmcpBuild() {
     service: 'SKYGRID Emergency Data On-Ramp',
     mode: 'controlled_pilot',
     sentinel: 'fail_closed',
-    runtime: 'vercel-static',
+    runtime: 'skygrid-static',
     generated_at: new Date().toISOString()
-  }, null, ());
+  }, null, 2));
 
   console.log('xmcp compatibility build complete');
 }

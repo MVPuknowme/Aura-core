@@ -41,7 +41,7 @@ function base(env = {}) {
     mode: "controlled_pilot",
     sentinel: "fail_closed",
     public_runtime: true,
-    payment_execution: true,
+    payment_execution: false,
     payment_provider: "github_sponsors",
     sponsor_url: sponsorUrl(env),
     checkout_route: "/api/sponsors/link",

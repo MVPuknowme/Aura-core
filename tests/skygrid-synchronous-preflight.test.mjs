@@ -47,7 +47,7 @@ test("non-dry-run requests fail closed before execution", async () => {
   assert.equal(result.receipt.executionAllowed, false);
 });
 
-test("all seven provider fixtures normalize without mutation", async () => {
+test("all supported provider fixtures normalize without mutation", async () => {
   for (const provider of PROVIDERS) {
     const result = await evaluate({ provider });
     assert.equal(result.adapterResult.provider, provider);
@@ -127,7 +127,7 @@ test("approval requires a trusted approver and exact fingerprint", async () => {
 });
 
 test("GitHub failure stops downstream providers", async () => {
-  for (const provider of ["railway", "azure", "vercel"]) {
+  for (const provider of ["railway", "azure"]) {
     const result = await evaluate({ provider }, { dependencies: { github: "Failed" } });
     assert.equal(result.state, "Blocked");
     assert.equal(result.reason, "github_failed");
@@ -152,20 +152,16 @@ test("Azure identity or secret failures block client-facing readiness", async ()
   assert.equal(result.reason, "azure_readiness_check_failed");
 });
 
-test("Vercel fails closed on missing or wrong commit", async () => {
-  const missing = await evaluate(
-    { provider: "vercel" },
-    { dependencies: { approvedGitCommit: "approved-commit" } }
-  );
-  assert.equal(missing.state, "Failed");
-  assert.equal(missing.reason, "vercel_commit_missing");
-
-  const wrong = await evaluate(
-    { provider: "vercel", gitCommit: "bad-commit" },
-    { dependencies: { approvedGitCommit: "approved-commit" } }
-  );
-  assert.equal(wrong.state, "Failed");
-  assert.equal(wrong.reason, "vercel_commit_mismatch");
+test("Vercel cannot be selected even with an approved commit", async () => {
+  assert.throws(() => getDryRunAdapter("vercel"), /Unsupported preflight provider/);
+  for (const gitCommit of [undefined, "bad-commit", "approved-commit"]) {
+    const result = await evaluateSynchronousPreflight({
+      intent: intent({ provider: "vercel", gitCommit }),
+      dependencies: { approvedGitCommit: "approved-commit" }
+    });
+    assert.equal(result.reason, "provider_not_allowlisted");
+    assert.equal(result.executionAllowed, false);
+  }
 });
 
 test("unexpected dependency warnings preserve the governance reason", async () => {

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { validatePostBuildPolicy } from "./run-pnpk-postbuild.mjs";
 import { validateAccessTransparencyPolicy } from "./pnpk-access-transparency-policy.mjs";
+import { validateEmergencyMockPolicy } from "../lib/autodrill-emergency-mock-failover.mjs";
 
 const file = process.env.PNPK_PATH || "bridge/skygrid-emergency-onramp.pnpk";
 const raw = await readFile(file, "utf8");
@@ -48,6 +49,7 @@ const policy = pnpk.runtime_policy;
 
 try {
   validateAccessTransparencyPolicy(pnpk);
+  validateEmergencyMockPolicy(pnpk);
 } catch (error) {
   console.error(`PNPK validation failed: ${error.message}`);
   process.exit(1);

@@ -2,6 +2,8 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 // Recovery snapshot: tracking main contains malformed binary-like input.
@@ -11,6 +13,10 @@ export const PINNED_SOURCE_SHA256 = 'abea0ee15ae8e6c7f94ecf6cbc98a02ec7f143a1b0b
 export const DEFAULT_SOURCE = `https://raw.githubusercontent.com/barry-far/V2ray-Config/${PINNED_SOURCE_REVISION}/All_Configs_Sub.txt`;
 export const DEFAULT_RECEIPT = 'artifacts/pnpk/v2ray/skygrid-v2ray-ingest-receipt.json';
 export const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
+export const MAX_FETCH_ATTEMPTS = 4;
+export const FETCH_TIMEOUT_MS = 15_000;
+export const FETCH_BUDGET_MS = 120_000;
+const RETRYABLE_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
 export const ALLOWED_SCHEMES = Object.freeze([
   'vmess',
   'vless',
@@ -121,44 +127,113 @@ export function validateFeedText(text, { minConfigs = 1 } = {}) {
   };
 }
 
-async function readRemote(source, fetchImpl = fetch) {
+export function parseRetryAfter(value, nowMs = Date.now()) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const header = value.trim();
+  if (/^\d+$/.test(header)) return Number(header) * 1000;
+
+  // Only HTTP-date forms are accepted: Date.parse also accepts invalid delay
+  // strings such as "1.5" and "-1" as unrelated calendar dates.
+  const httpDate = /^(?:[A-Za-z]{3}, \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT|[A-Za-z]+, \d{2}-[A-Za-z]{3}-\d{2} \d{2}:\d{2}:\d{2} GMT|[A-Za-z]{3} [A-Za-z]{3} [ \d]\d \d{2}:\d{2}:\d{2} \d{4})$/;
+  if (!httpDate.test(header)) return null;
+  const obsoleteDate = /^[A-Za-z]+, (\d{2})-([A-Za-z]{3})-(\d{2}) (\d{2}:\d{2}:\d{2}) GMT$/.exec(header);
+  let dateText = header;
+  if (obsoleteDate) {
+    // HTTP's two-digit-year rule depends on the current year; Date.parse's
+    // fixed century pivot can turn a valid future retry time into a past one.
+    const [, day, month, shortYear, clock] = obsoleteDate;
+    let year = Math.floor(new Date(nowMs).getUTCFullYear() / 100) * 100 + Number(shortYear);
+    const futureLimit = new Date(nowMs);
+    futureLimit.setUTCFullYear(futureLimit.getUTCFullYear() + 50);
+    if (Date.parse(`${day} ${month} ${year} ${clock} GMT`) > futureLimit.getTime()) year -= 100;
+    dateText = `${day} ${month} ${year} ${clock} GMT`;
+  } else if (!header.endsWith('GMT')) {
+    // asctime HTTP dates are GMT even though they omit the zone marker.
+    dateText = `${header} GMT`;
+  }
+  const deadline = Date.parse(dateText);
+  return Number.isFinite(deadline) ? Math.max(0, deadline - nowMs) : null;
+}
+
+async function readRemote(source, {
+  fetchImpl, logger, sleepImpl, nowImpl, wallTimeImpl, randomImpl
+}) {
   const allowlistedSource = assertAllowedSource(source);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15_000);
+  const deadline = nowImpl() + FETCH_BUDGET_MS;
 
-  try {
-    const response = await fetchImpl(allowlistedSource, {
-      method: 'GET',
-      redirect: 'error',
-      signal: controller.signal,
-      headers: {
-        'accept': 'text/plain',
-        'user-agent': 'SKYGRID-PNPK-V2Ray-Ingest/1.0'
+  for (let attempt = 1; attempt <= MAX_FETCH_ATTEMPTS; attempt += 1) {
+    const remaining = deadline - nowImpl();
+    if (remaining <= 0) throw new Error(`Upstream fetch exceeded its ${FETCH_BUDGET_MS} ms time budget`);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.min(FETCH_TIMEOUT_MS, remaining));
+    let response;
+    let retryAfter = null;
+
+    try {
+      try {
+        response = await fetchImpl(allowlistedSource, {
+          method: 'GET',
+          redirect: 'error',
+          signal: controller.signal,
+          headers: {
+            'accept': 'text/plain',
+            'user-agent': 'SKYGRID-PNPK-V2Ray-Ingest/1.0'
+          }
+        });
+      } catch {
+        // Fetch/redirect errors can contain network details. They are terminal;
+        // retry only the explicitly eligible HTTP status responses below.
+        throw new Error(`Upstream request ${controller.signal.aborted ? 'timed out' : 'failed'} (attempt ${attempt}/${MAX_FETCH_ATTEMPTS})`);
       }
-    });
 
-    if (!response.ok) throw new Error(`Upstream returned HTTP ${response.status}`);
-    const declaredLength = Number(response.headers.get('content-length') || 0);
-    if (declaredLength > MAX_SOURCE_BYTES) throw new Error(`Upstream declares ${declaredLength} bytes; limit is ${MAX_SOURCE_BYTES}`);
+      if (response.ok) {
+        const declaredLength = Number(response.headers.get('content-length') || 0);
+        if (declaredLength > MAX_SOURCE_BYTES) throw new Error(`Upstream declares ${declaredLength} bytes; limit is ${MAX_SOURCE_BYTES}`);
+        let text;
+        try {
+          text = await response.text();
+        } catch {
+          throw new Error(`Upstream response ${controller.signal.aborted ? 'timed out' : 'could not be read'} (attempt ${attempt}/${MAX_FETCH_ATTEMPTS})`);
+        }
+        if (nowImpl() >= deadline) throw new Error(`Upstream fetch exceeded its ${FETCH_BUDGET_MS} ms time budget`);
+        return {
+          text,
+          source: allowlistedSource,
+          etag: response.headers.get('etag'),
+          last_modified: response.headers.get('last-modified')
+        };
+      }
 
-    const text = await response.text();
-    return {
-      text,
-      source: allowlistedSource,
-      etag: response.headers.get('etag'),
-      last_modified: response.headers.get('last-modified')
-    };
-  } finally {
-    clearTimeout(timer);
+      if (!RETRYABLE_HTTP_STATUSES.has(response.status)) throw new Error(`Upstream returned HTTP ${response.status}`);
+      if (attempt === MAX_FETCH_ATTEMPTS) {
+        throw new Error(`Upstream returned HTTP ${response.status} after ${MAX_FETCH_ATTEMPTS} attempts; retry limit reached`);
+      }
+      retryAfter = parseRetryAfter(response.headers.get('retry-after'), wallTimeImpl());
+    } finally {
+      clearTimeout(timer);
+      controller.abort();
+      if (response?.body && !response.bodyUsed) {
+        try { await response.body.cancel(); } catch { /* The aborted response may already be closed. */ }
+      }
+    }
+
+    const jitter = Math.floor(Math.max(0, Math.min(1, randomImpl())) * 1000);
+    const backoff = 5000 * (2 ** (attempt - 1)) + jitter;
+    const waitMs = Math.max(backoff, retryAfter ?? 0);
+    if (!Number.isFinite(waitMs) || waitMs >= deadline - nowImpl()) {
+      throw new Error(`Upstream returned HTTP ${response.status}; required retry wait exceeds the remaining ${FETCH_BUDGET_MS} ms time budget; no early retry attempted`);
+    }
+    logger.warn?.(`Upstream returned HTTP ${response.status} (attempt ${attempt}/${MAX_FETCH_ATTEMPTS}); retrying in ${waitMs} ms`);
+    await sleepImpl(waitMs);
   }
 }
 
-async function readInput(args, fetchImpl = fetch) {
+async function readInput(args, remoteOptions) {
   if (args.file) {
     const text = await readFile(path.resolve(args.file), 'utf8');
     return { text, source: `file:${path.resolve(args.file)}`, etag: null, last_modified: null };
   }
-  return readRemote(args.source, fetchImpl);
+  return readRemote(args.source, remoteOptions);
 }
 
 function buildReceipt(input, validation) {
@@ -208,14 +283,21 @@ async function writeReceipt(receiptPath, receipt) {
   return absolute;
 }
 
-export async function run(argv = process.argv.slice(2), { fetchImpl = fetch, logger = console } = {}) {
+export async function run(argv = process.argv.slice(2), {
+  fetchImpl = fetch,
+  logger = console,
+  sleepImpl = sleep,
+  nowImpl = () => performance.now(),
+  wallTimeImpl = Date.now,
+  randomImpl = Math.random
+} = {}) {
   const args = parseArgs(argv);
   if (args.help) {
     logger.log(helpText());
     return { ok: true, help: true };
   }
 
-  const input = await readInput(args, fetchImpl);
+  const input = await readInput(args, { fetchImpl, logger, sleepImpl, nowImpl, wallTimeImpl, randomImpl });
   const validation = validateFeedText(input.text, { minConfigs: args.minConfigs });
   if (input.source.toLowerCase() === DEFAULT_SOURCE.toLowerCase() && validation.sha256 !== PINNED_SOURCE_SHA256) {
     throw new Error('Pinned V2Ray snapshot SHA-256 mismatch');

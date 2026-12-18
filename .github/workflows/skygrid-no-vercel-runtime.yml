@@ -10,6 +10,15 @@ on:
       - 'config/skygrid-route-manifest.json'
       - 'package.json'
       - 'vercel.json'
+      - 'apps/aura-work-agent/vercel.json'
+      - 'apps/aura-work-agent/package.json'
+      - 'apps/aura-work-agent/src/app/layout.tsx'
+      - '.github/workflows/vercel-production-promote.yml'
+      - '.github/workflows/promote-speak-245.yml'
+      - 'tests/vercel-project-config.test.mjs'
+      - 'api/runtime-core.mjs'
+      - 'api/skygrid/intake.mjs'
+      - 'api/stripe/device-link.js'
       - 'scripts/seaport.mjs'
       - 'scripts/vercel-build.mjs'
       - 'scripts/verify-skygrid-manifest-sync.mjs'
@@ -23,6 +32,15 @@ on:
       - 'config/skygrid-route-manifest.json'
       - 'package.json'
       - 'vercel.json'
+      - 'apps/aura-work-agent/vercel.json'
+      - 'apps/aura-work-agent/package.json'
+      - 'apps/aura-work-agent/src/app/layout.tsx'
+      - '.github/workflows/vercel-production-promote.yml'
+      - '.github/workflows/promote-speak-245.yml'
+      - 'tests/vercel-project-config.test.mjs'
+      - 'api/runtime-core.mjs'
+      - 'api/skygrid/intake.mjs'
+      - 'api/stripe/device-link.js'
       - 'scripts/seaport.mjs'
       - 'scripts/vercel-build.mjs'
       - 'scripts/verify-skygrid-manifest-sync.mjs'
@@ -39,7 +57,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Verify Vercel is deployment-only
-        run: node --test tests/skygrid-no-vercel-runtime.test.mjs
+      - name: Verify runtime policy and disabled Vercel deployments
+        run: node --test tests/skygrid-no-vercel-runtime.test.mjs tests/vercel-project-config.test.mjs
       - name: Verify Seaport is fail-closed on Arbitrum One
         run: node --test tests/skygrid-seaport-config.test.mjs

@@ -14,7 +14,7 @@ const SERVICE_NAME = 'SKYGRID Emergency Data On-Ramp';
 const WORKER_NAME = 'skygrid-local-worker';
 const VERSION = '0.1.0-owner-equipment-proof';
 const DEFAULT_BASE_URL = process.env.SKYGRID_BASE_URL || 'https://aurcore.skygrid-protocol.net';
-const FALLBACK_BASE_URL = process.env.SKYGRID_FALLBACK_PROOF_URL || 'https://aura-core.vercel.app';
+const FALLBACK_BASE_URL = process.env.SKYGRID_FALLBACK_PROOF_URL || '';
 const PROOF_DIR = process.env.SKYGRID_LOCAL_PROOF_DIR || path.join(process.cwd(), '.skygrid', 'proofs');
 const LOOP_COUNT = Number.parseInt(process.env.SKYGRID_LOCAL_PROOF_LOOPS || '3', 10);
 const LOOP_DELAY_MS = Number.parseInt(process.env.SKYGRID_LOCAL_PROOF_DELAY_MS || '1500', 10);
@@ -23,6 +23,7 @@ const execFile = promisify(execFileCallback);
 const args = new Set(process.argv.slice(2));
 const approved = args.has('--approve-owner-test') || process.env.SKYGRID_OWNER_APPROVED === 'true';
 const useFallback = args.has('--fallback');
+if (useFallback && !FALLBACK_BASE_URL) throw new Error('SKYGRID_FALLBACK_PROOF_URL is required for --fallback');
 const baseUrl = useFallback ? FALLBACK_BASE_URL : DEFAULT_BASE_URL;
 
 function nowIso() {
@@ -269,7 +270,7 @@ async function main() {
     if (index < LOOP_COUNT - 1) await sleep(LOOP_DELAY_MS);
   }
 
-  if (!networkProofs.some((probe) => probe.ok) && !useFallback) {
+  if (!networkProofs.some((probe) => probe.ok) && !useFallback && FALLBACK_BASE_URL) {
     networkProofs.push(await networkProbe(FALLBACK_BASE_URL));
   }
 

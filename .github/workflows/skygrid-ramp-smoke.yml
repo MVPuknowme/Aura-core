@@ -26,8 +26,6 @@ jobs:
       SKYGRID_BASE_URL: http://127.0.0.1:3000
       SKYGRID_LOCAL_PUBLIC_URL: http://127.0.0.1:3000
       SKYGRID_CHECK_REMOTE_PUBLIC: "false"
-      SKYGRID_CHECK_VERCEL: "false"
-      SKYGRID_CHECK_LEGACY_ALIAS: "false"
       SKYGRID_ROUTE_CHECK_TIMEOUT_MS: 15000
     steps:
       - name: Checkout
