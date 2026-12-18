@@ -14,7 +14,9 @@ test("no deployment or promotion entry points remain", () => {
     assert.doesNotMatch(JSON.stringify(pkg), /@vercel\/|\bvercel (deploy|promote|build)\b/i);
     assert.deepEqual(JSON.parse(read(dir + "vercel.json")), { git: { deploymentEnabled: false } });
   }
-  assert.doesNotMatch(read("public/index.html"), /_vercel\//);
+  for (const page of ["public/index.html", "desktop-gpt/index.html", "apps/speak/index.html"]) {
+    assert.doesNotMatch(read(page), /_vercel\/|window\.siq?\b/, page);
+  }
   assert.doesNotMatch(read("apps/aura-work-agent/src/app/layout.tsx"), /@vercel\//);
 });
 
