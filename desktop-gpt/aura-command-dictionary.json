@@ -5,17 +5,17 @@
     {
       "intent": "aura_vitals",
       "triggers": ["check vitals", "run vitals", "check her vitals", "is she healthy", "system health", "health check"],
-      "response": "Run a read-only Aura-Core vitals check from E:\\Aura-core. Check git status, Node/Vercel versions, public SKYGRID routes, and panel readiness."
+      "response": "Run a read-only Aura-Core vitals check from E:\\Aura-core. Check git status, Node versions, public SKYGRID routes, and panel readiness."
     },
     {
       "intent": "skygrid_routes",
       "triggers": ["check routes", "skygrid routes", "are routes alive", "public endpoints", "endpoint status"],
-      "response": "Check https://aura-core-t2t5.vercel.app routes: /api/health, /api/panels/summary, /api/failover/status, /api/highway/status, and /api/highway/postman. Expected: HTTP 200."
+      "response": "Check https://api.skygrid-protocol.net routes: /api/health, /api/panels/summary, /api/failover/status, /api/highway/status, and /api/highway/postman. Expected: HTTP 200."
     },
     {
-      "intent": "vercel_readiness",
-      "triggers": ["check vercel", "vercel readiness", "panel readiness", "aws persistence", "proof lane", "env readiness"],
-      "response": "Check Vercel project aura-core-t2t5 under scope home-e539c0b1. Expected AWS persistence flags true, failoverState blocked, productionPolicyReady false."
+      "intent": "runtime_readiness",
+      "triggers": ["check runtime", "runtime readiness", "panel readiness", "aws persistence", "proof lane", "env readiness"],
+      "response": "Check the SKYGRID panel via the approved read-only routes. Expected AWS persistence flags true, failoverState blocked, productionPolicyReady false."
     },
     {
       "intent": "failover_lock",

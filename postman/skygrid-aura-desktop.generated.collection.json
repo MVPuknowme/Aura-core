@@ -16,12 +16,12 @@
           }
         ],
         "url": {
-          "raw": "https://aura-core-t2t5.vercel.app/api/health",
+          "raw": "https://api.skygrid-protocol.net/api/health",
           "protocol": "https",
           "host": [
-            "aura-core-t2t5",
-            "vercel",
-            "app"
+            "api",
+            "skygrid-protocol",
+            "net"
           ],
           "path": [
             "api",
@@ -43,12 +43,12 @@
           }
         ],
         "url": {
-          "raw": "https://aura-core-t2t5.vercel.app/api/panels/summary",
+          "raw": "https://api.skygrid-protocol.net/api/panels/summary",
           "protocol": "https",
           "host": [
-            "aura-core-t2t5",
-            "vercel",
-            "app"
+            "api",
+            "skygrid-protocol",
+            "net"
           ],
           "path": [
             "api",
@@ -71,12 +71,12 @@
           }
         ],
         "url": {
-          "raw": "https://aura-core-t2t5.vercel.app/api/failover/status",
+          "raw": "https://api.skygrid-protocol.net/api/failover/status",
           "protocol": "https",
           "host": [
-            "aura-core-t2t5",
-            "vercel",
-            "app"
+            "api",
+            "skygrid-protocol",
+            "net"
           ],
           "path": [
             "api",
@@ -99,12 +99,12 @@
           }
         ],
         "url": {
-          "raw": "https://aura-core-t2t5.vercel.app/api/highway/status",
+          "raw": "https://api.skygrid-protocol.net/api/highway/status",
           "protocol": "https",
           "host": [
-            "aura-core-t2t5",
-            "vercel",
-            "app"
+            "api",
+            "skygrid-protocol",
+            "net"
           ],
           "path": [
             "api",
@@ -127,12 +127,12 @@
           }
         ],
         "url": {
-          "raw": "https://aura-core-t2t5.vercel.app/api/highway/postman",
+          "raw": "https://api.skygrid-protocol.net/api/highway/postman",
           "protocol": "https",
           "host": [
-            "aura-core-t2t5",
-            "vercel",
-            "app"
+            "api",
+            "skygrid-protocol",
+            "net"
           ],
           "path": [
             "api",
@@ -155,12 +155,12 @@
           }
         ],
         "url": {
-          "raw": "https://aura-core-t2t5.vercel.app/api/compat/ios",
+          "raw": "https://api.skygrid-protocol.net/api/compat/ios",
           "protocol": "https",
           "host": [
-            "aura-core-t2t5",
-            "vercel",
-            "app"
+            "api",
+            "skygrid-protocol",
+            "net"
           ],
           "path": [
             "api",
@@ -176,7 +176,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "https://aura-core-t2t5.vercel.app"
+      "value": "https://api.skygrid-protocol.net"
     }
   ]
 }

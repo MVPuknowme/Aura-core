@@ -121,12 +121,12 @@ function translateAuraPrompt(userText) {
 
 function getApprovedRoutes() {
   const fallbackRoutes = [
-    "https://aura-core-t2t5.vercel.app/api/health",
-    "https://aura-core-t2t5.vercel.app/api/panels/summary",
-    "https://aura-core-t2t5.vercel.app/api/failover/status",
-    "https://aura-core-t2t5.vercel.app/api/highway/status",
-    "https://aura-core-t2t5.vercel.app/api/highway/postman",
-    "https://aura-core-t2t5.vercel.app/api/compat/ios"
+    "https://api.skygrid-protocol.net/api/health",
+    "https://api.skygrid-protocol.net/api/panels/summary",
+    "https://api.skygrid-protocol.net/api/failover/status",
+    "https://api.skygrid-protocol.net/api/highway/status",
+    "https://api.skygrid-protocol.net/api/highway/postman",
+    "https://api.skygrid-protocol.net/api/compat/ios"
   ];
 
   const policyPath = path.join(__dirname, "aura-route-policy.json");
@@ -152,7 +152,7 @@ async function probeApprovedRoutes() {
   const results = [];
 
   for (const url of routes) {
-    if (!String(url).startsWith("https://aura-core-t2t5.vercel.app/")) {
+    if (!String(url).startsWith("https://api.skygrid-protocol.net/")) {
       results.push(`${url} -> BLOCKED_BY_ALLOWLIST`);
       continue;
     }
@@ -164,6 +164,7 @@ async function probeApprovedRoutes() {
 
       const response = await fetch(url, {
         method: "GET",
+        redirect: "error",
         signal: controller.signal,
         headers: { "User-Agent": "Aura-GPT-Desktop-Route-Probe" }
       });
@@ -233,7 +234,7 @@ function wantsPostmanApiGen(prompt) {
 
 function generatePostmanCollection() {
   const safeRoutes = getApprovedRoutes().filter((url) =>
-    String(url).startsWith("https://aura-core-t2t5.vercel.app/")
+    String(url).startsWith("https://api.skygrid-protocol.net/")
   );
 
   const collection = {
@@ -247,7 +248,7 @@ function generatePostmanCollection() {
       schema: "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     item: safeRoutes.map(buildPostmanItem),
-    variable: [{ key: "base_url", value: "https://aura-core-t2t5.vercel.app" }]
+    variable: [{ key: "base_url", value: "https://api.skygrid-protocol.net" }]
   };
 
   const postmanDir = path.join(__dirname, "..", "postman");
@@ -307,7 +308,7 @@ function offlineReply(prompt) {
       "- wonder bread",
       "- operating profile",
       "- check vitals",
-      "- vercel readiness",
+      "- runtime readiness",
       "- postman api gen",
       "- route probe",
       "- github status",
@@ -325,8 +326,7 @@ function offlineReply(prompt) {
       "Operator: Michael Vincent Patrick / MVPuknowme.",
       "Project: SKYGRID Emergency Data On-Ramp.",
       "Repo paths: E:\\Aura-core, E:\\Aura-core\\desktop-gpt, E:\\aura_wallet_core.",
-      "Vercel: aura-core-t2t5 under scope home-e539c0b1.",
-      "Public URL: https://aura-core-t2t5.vercel.app.",
+      "Public URL: https://api.skygrid-protocol.net.",
       "Safe failover rule: failover remains blocked unless MVP explicitly approves and health quorum is verified.",
       "Command mode: local offline command recognition enabled."
     ].join("\n");
@@ -339,7 +339,7 @@ function offlineReply(prompt) {
       "Run from E:\\Aura-core:",
       "",
       "cd E:\\Aura-core",
-      "$BASE=\"https://aura-core-t2t5.vercel.app\"",
+      "$BASE=\"https://api.skygrid-protocol.net\"",
       "$routes=@(\"/api/health\",\"/api/panels/summary\",\"/api/failover/status\",\"/api/highway/status\",\"/api/highway/postman\",\"/api/compat/ios\")",
       "foreach ($route in $routes) {",
       "  curl.exe -sS -o NUL -w \"$route -> %{http_code} %{time_total} %{content_type}`n\" \"$BASE$route\"",
@@ -349,16 +349,16 @@ function offlineReply(prompt) {
     ].join("\n");
   }
 
-  if (text.includes("vercel readiness")) {
+  if (text.includes("runtime readiness")) {
     return [
-      "Status: Vercel readiness check recognized.",
+      "Status: Runtime readiness check recognized.",
       "",
       "Run from E:\\Aura-core:",
       "",
       "cd E:\\Aura-core",
-      "$DEPLOYMENT=\"https://aura-core-t2t5.vercel.app\"",
-      "$response = npx vercel curl /api/panels/summary --deployment $DEPLOYMENT",
-      "$panel = $response | ConvertFrom-Json",
+      "$DEPLOYMENT=\"https://api.skygrid-protocol.net\"",
+      "$response = Invoke-WebRequest -MaximumRedirection 0 -Uri ($DEPLOYMENT + \"/api/panels/summary\")",
+      "$panel = $response.Content | ConvertFrom-Json",
       "[pscustomobject]@{",
       "  awsStatusUrl          = $panel.configured.awsStatusUrl",
       "  awsIntakeUrl          = $panel.configured.awsIntakeUrl",
@@ -395,7 +395,7 @@ function offlineReply(prompt) {
       "Allowed now:",
       "- Read-only route checks.",
       "- Public health checks.",
-      "- Vercel readiness checks.",
+      "- Runtime readiness checks.",
       "- iOS compatibility checks.",
       "- Local Postman API generation.",
       "",
@@ -494,7 +494,7 @@ function offlineReply(prompt) {
       "Run from E:\\Aura-core:",
       "",
       "cd E:\\Aura-core",
-      "$BASE=\"https://aura-core-t2t5.vercel.app\"",
+      "$BASE=\"https://api.skygrid-protocol.net\"",
       "curl.exe -i \"$BASE/api/health\"",
       "curl.exe -i \"$BASE/api/compat/ios\"",
       "curl.exe -i \"$BASE/api/panels/summary\"",
@@ -539,7 +539,7 @@ function offlineReply(prompt) {
       "Status: blocker report recognized.",
       "",
       "Remaining blockers:",
-      "- s3Bucket: false in Vercel runtime config unless recently fixed.",
+      "- s3Bucket: false in runtime config unless recently fixed.",
       "- lambdaRouterUrl: false until an actual Lambda router URL is provided.",
       "- health_quorum_ready: false.",
       "- rollback_ready: false.",
@@ -561,7 +561,7 @@ function offlineReply(prompt) {
       "",
       "Run from E:\\Aura-core:",
       "",
-      "$BASE=\"https://aura-core-t2t5.vercel.app\"",
+      "$BASE=\"https://api.skygrid-protocol.net\"",
       "curl.exe -i \"$BASE/api/compat/ios\""
     ].join("\n");
   }
@@ -649,7 +649,7 @@ ipcMain.handle("ask-gpt", async (_event, userText) => {
         "",
         "Next action: check OpenAI Platform usage, billing, project limits, and monthly budget.",
         "",
-        "Local offline commands still work for: hey aura, wonder bread, operating profile, vitals, Vercel readiness, Postman API gen, route probe, GitHub status, GitHub sync, GitHub proof, failover, and iOS blocker."
+        "Local offline commands still work for: hey aura, wonder bread, operating profile, vitals, Runtime readiness, Postman API gen, route probe, GitHub status, GitHub sync, GitHub proof, failover, and iOS blocker."
       ].join("\n");
     }
 

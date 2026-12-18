@@ -27,3 +27,22 @@ test("route defaults do not send traffic to retired Vercel aliases", () => {
     "scripts/aura-core-ai-selection-watch.mjs"
   ]) assert.doesNotMatch(read(path), /\.vercel\.app\b/i, path);
 });
+
+test("desktop probes and Postman use the primary PNPK origin for read-only checks", () => {
+  const policy = JSON.parse(read("bridge/skygrid-emergency-onramp.pnpk"));
+  const origin = policy.platforms.cloudflare_worker.domain;
+  assert.equal(origin, "https://api.skygrid-protocol.net");
+  const { allowed_routes } = JSON.parse(read("desktop-gpt/aura-route-policy.json"));
+  const collection = JSON.parse(read("postman/skygrid-aura-desktop.generated.collection.json"));
+  assert.ok(allowed_routes.length > 0);
+  assert.deepEqual(collection.item.map(item => item.request.url.raw), allowed_routes);
+  for (const item of collection.item) {
+    assert.equal(item.request.method, "GET");
+    assert.equal(new URL(item.request.url.raw).origin, origin);
+    assert.equal(item.request.url.host.join("."), new URL(origin).hostname);
+  }
+  for (const file of ["desktop-gpt/main.cjs", "apps/speak/index.html", "desktop-gpt/index.html",
+    "config/aura-core-ramp-decisions.manifest.json", "scripts/aura-core-ai-ramp-switch.mjs"]) {
+    assert.doesNotMatch(read(file), /\.vercel\.app\b|_vercel\/|platforms\?\.vercel/i, file);
+  }
+});

@@ -4,10 +4,12 @@ import { verifySwitchPreRuns } from './verify-switch-preruns.mjs';
 const pnpkPath = process.env.PNPK_PATH || 'bridge/skygrid-emergency-onramp.pnpk';
 const pnpk = JSON.parse(await readFile(pnpkPath, 'utf8'));
 
-const policy = pnpk.platforms?.vercel?.active_ramp_policy;
-const ramps = pnpk.platforms?.vercel?.ramps || {};
-
-if (!policy || !pnpk.aura_core_ai_switch?.enabled) {
+const primary = pnpk.platforms?.cloudflare_worker;
+const selection = pnpk.aura_core_ai_switch;
+if (pnpk.sentinel !== 'fail_closed' || pnpk.mode !== 'controlled_pilot' ||
+    selection?.enabled !== true || selection.selected_ramp_ref !== 'platforms.cloudflare_worker' ||
+    primary?.primary !== true || primary.enabled !== true ||
+    primary.domain !== 'https://api.skygrid-protocol.net') {
   console.error('Aura-Core AI ramp switch is not enabled in PNPK');
   process.exit(1);
 }
@@ -35,10 +37,10 @@ function allowedRampHealthPayload(payload) {
 }
 
 async function checkRamp(name, ramp) {
-  const url = new URL(ramp.health_route || '/api/health', ramp.domain).toString();
+  const url = new URL('/api/health', ramp.domain).toString();
 
   try {
-    const response = await fetch(url, { headers: { accept: 'application/json' } });
+    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(10000), headers: { accept: 'application/json' } });
     const text = await response.text();
     let payload = null;
 
@@ -68,38 +70,14 @@ async function checkRamp(name, ramp) {
   }
 }
 
-const orderedRampNames = [
-  policy.default_ramp,
-  policy.fallback_ramp,
-  ...Object.keys(ramps).filter((name) => name !== policy.default_ramp && name !== policy.fallback_ramp)
-].filter(Boolean);
-
-const results = [];
-
-for (const name of orderedRampNames) {
-  const ramp = ramps[name];
-  if (!ramp?.enabled) continue;
-  const result = await checkRamp(name, ramp);
-  results.push(result);
-  if (result.healthy) {
-    console.log(JSON.stringify({
-      ok: true,
-      active_ramp: name,
-      active_url: ramp.domain,
-      health_url: result.url,
-      reason: 'first healthy PNPK-approved Vercel ramp',
-      pre_run_verification: preRunVerification,
-      results
-    }, null, 2));
-    process.exit(0);
-  }
-}
-
+// Advisory health assessment only. Do not activate a route or fall back.
+const result = await checkRamp('cloudflare_worker', primary);
 console.log(JSON.stringify({
-  ok: false,
-  active_ramp: null,
-  reason: policy.no_healthy_ramp_behavior || 'fail_closed_no_route_activation',
+  ok: result.healthy,
+  active_ramp: result.healthy ? result.name : null,
+  ...(result.healthy ? { active_url: primary.domain, health_url: result.url } : {}),
+  reason: result.healthy ? 'healthy PNPK-approved primary' : 'fail_closed_no_route_activation',
   pre_run_verification: preRunVerification,
-  results
+  results: [result]
 }, null, 2));
-process.exit(2);
+if (!result.healthy) process.exitCode = 2;
