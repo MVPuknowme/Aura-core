@@ -1,0 +1,490 @@
+{
+  "mode": "mock_only",
+  "results": [
+    {
+      "scenario": "normal",
+      "source": "loopback_http_mock_servers",
+      "report": {
+        "schema": "skygrid.autodrill-emergency-mock-plan.v1",
+        "service": "SKYGRID Emergency Data On-Ramp",
+        "mode": "mock_only",
+        "sentinel": "fail_closed",
+        "run_id": "mock-2e5b5dd3-24f7-41ef-b330-66250997700c",
+        "status": "MOCK_ROUTE_READY",
+        "reason": "synthetic_reservation_envelope_only",
+        "selected": {
+          "transport": "cellular",
+          "provider": "aws",
+          "region": "mock-us-east-1",
+          "mock_offer_id": "mock-aws-capacity",
+          "route_index": 1,
+          "mock_lease_envelope_hash": "sha256:0459cc7cd6cb91374c1b34b5a7881f7c19d354b99fad9badd5057af6a44f3d66"
+        },
+        "pnpk_mock_receipt": {
+          "schema": "skygrid.pnpk.mock-emergency-route.v1",
+          "mode": "mock_only",
+          "run_id": "mock-2e5b5dd3-24f7-41ef-b330-66250997700c",
+          "edge_report_hash": "sha256:f6b555021c552a556ecba9e738298d0218384181034507d1c69d6772ecfd4a57",
+          "edge_attestation_hash": "sha256:a63d6c90b586e8177cb9990e866f97dbcb9860c4379e01ca925c2dd9ff469e77",
+          "mock_cloud_observation_hash": "sha256:7609a23c4b2d179740cdc4d5c72bddfbf3d05404bcaff5cbd5727e9263976251",
+          "mock_offer_hash": "sha256:fa7ad944c71a69412d7360bf224fdc85d3c826644eb63537277eb8b415b45a79",
+          "transport": "cellular",
+          "route_index": 1,
+          "provider": "aws",
+          "region": "mock-us-east-1",
+          "offer_id": "mock-aws-capacity",
+          "workload": "emergency_telemetry",
+          "expires_at": "2026-12-18T20:30:46.715732+00:00",
+          "decision": "MOCK_ROUTE_APPROVED",
+          "production_authority": false,
+          "billable": false,
+          "terms": {
+            "upfront_capacity_cost_usd": 0,
+            "skygrid_fee_bps": 350,
+            "capacity_owner_share_bps": 9650,
+            "settlement_basis": "verified_operating_revenue",
+            "invoice_required": true,
+            "revenue_event_receipt_required": true
+          },
+          "receipt_hash": "sha256:6ff030cdf7e55218104f034d13b54db2a95fbf0cae9c06d738855341b51cad65"
+        },
+        "cloud_baseline": {
+          "aws": "healthy",
+          "azure": "healthy"
+        },
+        "costs": {
+          "upfront_capacity_cost_usd": 0,
+          "billed_cents": "0",
+          "realized_revenue_cents": "0",
+          "billable": false
+        },
+        "execution": {
+          "production_failover_allowed": false,
+          "network_switching_allowed": false,
+          "provisioning_allowed": false,
+          "device_activation_allowed": false,
+          "payment_execution_allowed": false,
+          "wallet_signing_allowed": false,
+          "real_lease_activation_allowed": false
+        },
+        "report_hash": "sha256:9d5d00df25b1f8dc0225c330580054c2c8d2f85d931527366a77f34a4006305e"
+      }
+    },
+    {
+      "scenario": "cellular_down",
+      "source": "loopback_http_mock_servers",
+      "report": {
+        "schema": "skygrid.autodrill-emergency-mock-plan.v1",
+        "service": "SKYGRID Emergency Data On-Ramp",
+        "mode": "mock_only",
+        "sentinel": "fail_closed",
+        "run_id": "mock-aff92e57-1584-49b1-8187-88ca32a7e44f",
+        "status": "MOCK_ROUTE_READY",
+        "reason": "synthetic_reservation_envelope_only",
+        "selected": {
+          "transport": "wifi_mesh",
+          "provider": "aws",
+          "region": "mock-us-east-1",
+          "mock_offer_id": "mock-aws-capacity",
+          "route_index": 2,
+          "mock_lease_envelope_hash": "sha256:3134cb68fd17e78346b8fc64d5ae487ad778a4ad8a84074357805dc57863abf1"
+        },
+        "pnpk_mock_receipt": {
+          "schema": "skygrid.pnpk.mock-emergency-route.v1",
+          "mode": "mock_only",
+          "run_id": "mock-aff92e57-1584-49b1-8187-88ca32a7e44f",
+          "edge_report_hash": "sha256:e2f1b1cbe7d5f6c57c5922f835d06e9c679c2d51dc02e59c3481da8fb9455462",
+          "edge_attestation_hash": "sha256:22adcbb9349ccfbc831a80e3de692d6860bf20e8b5ef6bf12080012f54b75cba",
+          "mock_cloud_observation_hash": "sha256:764dc7bb8b3948dd97bf7afd6b3bb611ccfb250e3037991afccacb79345ed98f",
+          "mock_offer_hash": "sha256:fa7ad944c71a69412d7360bf224fdc85d3c826644eb63537277eb8b415b45a79",
+          "transport": "wifi_mesh",
+          "route_index": 2,
+          "provider": "aws",
+          "region": "mock-us-east-1",
+          "offer_id": "mock-aws-capacity",
+          "workload": "emergency_telemetry",
+          "expires_at": "2026-12-18T20:30:46.795442+00:00",
+          "decision": "MOCK_ROUTE_APPROVED",
+          "production_authority": false,
+          "billable": false,
+          "terms": {
+            "upfront_capacity_cost_usd": 0,
+            "skygrid_fee_bps": 350,
+            "capacity_owner_share_bps": 9650,
+            "settlement_basis": "verified_operating_revenue",
+            "invoice_required": true,
+            "revenue_event_receipt_required": true
+          },
+          "receipt_hash": "sha256:00fd7a32ff3a767f21a15f4e14bb786ce01f1b2bbbe3373bb580dedb2bcf3731"
+        },
+        "cloud_baseline": {
+          "aws": "healthy",
+          "azure": "healthy"
+        },
+        "costs": {
+          "upfront_capacity_cost_usd": 0,
+          "billed_cents": "0",
+          "realized_revenue_cents": "0",
+          "billable": false
+        },
+        "execution": {
+          "production_failover_allowed": false,
+          "network_switching_allowed": false,
+          "provisioning_allowed": false,
+          "device_activation_allowed": false,
+          "payment_execution_allowed": false,
+          "wallet_signing_allowed": false,
+          "real_lease_activation_allowed": false
+        },
+        "report_hash": "sha256:fe9606ebe5fb834bbe3239deed2a206910ccd2f17df277dee71c888fce7f544a"
+      }
+    },
+    {
+      "scenario": "aws_down",
+      "source": "loopback_http_mock_servers",
+      "report": {
+        "schema": "skygrid.autodrill-emergency-mock-plan.v1",
+        "service": "SKYGRID Emergency Data On-Ramp",
+        "mode": "mock_only",
+        "sentinel": "fail_closed",
+        "run_id": "mock-61ad3d10-d3d5-439e-a79d-943c883df4ea",
+        "status": "MOCK_ROUTE_READY",
+        "reason": "synthetic_reservation_envelope_only",
+        "selected": {
+          "transport": "cellular",
+          "provider": "azure",
+          "region": "mock-eastus",
+          "mock_offer_id": "mock-azure-capacity",
+          "route_index": 1,
+          "mock_lease_envelope_hash": "sha256:e2aa33a3482010ec60478100dcc7de3ca431b16f0e1629b90d95ea1e93f5087d"
+        },
+        "pnpk_mock_receipt": {
+          "schema": "skygrid.pnpk.mock-emergency-route.v1",
+          "mode": "mock_only",
+          "run_id": "mock-61ad3d10-d3d5-439e-a79d-943c883df4ea",
+          "edge_report_hash": "sha256:f6b555021c552a556ecba9e738298d0218384181034507d1c69d6772ecfd4a57",
+          "edge_attestation_hash": "sha256:372661d3f741455c6cc38627374d79aea5620636fb14b2b7ea52414b0226ccaf",
+          "mock_cloud_observation_hash": "sha256:b24364447cb56d116f20572cf0b53234a5558d38642a635a236251a06acfc7c1",
+          "mock_offer_hash": "sha256:e7b604d7770612dd3602527b5c2ec65f87e171b372f33df549c78ff661556d4b",
+          "transport": "cellular",
+          "route_index": 1,
+          "provider": "azure",
+          "region": "mock-eastus",
+          "offer_id": "mock-azure-capacity",
+          "workload": "emergency_telemetry",
+          "expires_at": "2026-12-18T20:30:46.840079+00:00",
+          "decision": "MOCK_ROUTE_APPROVED",
+          "production_authority": false,
+          "billable": false,
+          "terms": {
+            "upfront_capacity_cost_usd": 0,
+            "skygrid_fee_bps": 350,
+            "capacity_owner_share_bps": 9650,
+            "settlement_basis": "verified_operating_revenue",
+            "invoice_required": true,
+            "revenue_event_receipt_required": true
+          },
+          "receipt_hash": "sha256:b3af1a21dd0cca43dedb85315e31b06f1bf373d5b8c0e67f1d1b0d13605c2590"
+        },
+        "cloud_baseline": {
+          "aws": "down",
+          "azure": "healthy"
+        },
+        "costs": {
+          "upfront_capacity_cost_usd": 0,
+          "billed_cents": "0",
+          "realized_revenue_cents": "0",
+          "billable": false
+        },
+        "execution": {
+          "production_failover_allowed": false,
+          "network_switching_allowed": false,
+          "provisioning_allowed": false,
+          "device_activation_allowed": false,
+          "payment_execution_allowed": false,
+          "wallet_signing_allowed": false,
+          "real_lease_activation_allowed": false
+        },
+        "report_hash": "sha256:af37ac25796cc88132ac59f9d9a690eda6a081bbf496ac5f0d21104a4c79ef7a"
+      }
+    },
+    {
+      "scenario": "combined",
+      "source": "loopback_http_mock_servers",
+      "report": {
+        "schema": "skygrid.autodrill-emergency-mock-plan.v1",
+        "service": "SKYGRID Emergency Data On-Ramp",
+        "mode": "mock_only",
+        "sentinel": "fail_closed",
+        "run_id": "mock-b0d3053a-a7ae-4955-8109-27955642be29",
+        "status": "MOCK_ROUTE_READY",
+        "reason": "synthetic_reservation_envelope_only",
+        "selected": {
+          "transport": "wifi_mesh",
+          "provider": "azure",
+          "region": "mock-eastus",
+          "mock_offer_id": "mock-azure-capacity",
+          "route_index": 2,
+          "mock_lease_envelope_hash": "sha256:9fc791957fac0b2870a42e25bb74d963a4817095fcf4625ce165ae1554bd4868"
+        },
+        "pnpk_mock_receipt": {
+          "schema": "skygrid.pnpk.mock-emergency-route.v1",
+          "mode": "mock_only",
+          "run_id": "mock-b0d3053a-a7ae-4955-8109-27955642be29",
+          "edge_report_hash": "sha256:e2f1b1cbe7d5f6c57c5922f835d06e9c679c2d51dc02e59c3481da8fb9455462",
+          "edge_attestation_hash": "sha256:bb9a2859ebcf1ef66a03a9d866a6df88d540caea3bca3a1b9c11bcddbb7ed400",
+          "mock_cloud_observation_hash": "sha256:1b9323a66ce59a1478fb87e4d1de4acb381b88f31994746d83250df46b3eedc1",
+          "mock_offer_hash": "sha256:e7b604d7770612dd3602527b5c2ec65f87e171b372f33df549c78ff661556d4b",
+          "transport": "wifi_mesh",
+          "route_index": 2,
+          "provider": "azure",
+          "region": "mock-eastus",
+          "offer_id": "mock-azure-capacity",
+          "workload": "emergency_telemetry",
+          "expires_at": "2026-12-18T20:30:46.884060+00:00",
+          "decision": "MOCK_ROUTE_APPROVED",
+          "production_authority": false,
+          "billable": false,
+          "terms": {
+            "upfront_capacity_cost_usd": 0,
+            "skygrid_fee_bps": 350,
+            "capacity_owner_share_bps": 9650,
+            "settlement_basis": "verified_operating_revenue",
+            "invoice_required": true,
+            "revenue_event_receipt_required": true
+          },
+          "receipt_hash": "sha256:2b6c4cc904cfb5922afd42dbcb3bc1f46167b914579117010c797a4af7229f96"
+        },
+        "cloud_baseline": {
+          "aws": "down",
+          "azure": "healthy"
+        },
+        "costs": {
+          "upfront_capacity_cost_usd": 0,
+          "billed_cents": "0",
+          "realized_revenue_cents": "0",
+          "billable": false
+        },
+        "execution": {
+          "production_failover_allowed": false,
+          "network_switching_allowed": false,
+          "provisioning_allowed": false,
+          "device_activation_allowed": false,
+          "payment_execution_allowed": false,
+          "wallet_signing_allowed": false,
+          "real_lease_activation_allowed": false
+        },
+        "report_hash": "sha256:9a84816abb62ba5460e2fef5dc7f3aeaa60c6c4f206f0a4cf4f0c5b28fe6583e"
+      }
+    },
+    {
+      "scenario": "all_down",
+      "source": "loopback_http_mock_servers",
+      "report": {
+        "schema": "skygrid.autodrill-emergency-mock-plan.v1",
+        "service": "SKYGRID Emergency Data On-Ramp",
+        "mode": "mock_only",
+        "sentinel": "fail_closed",
+        "run_id": "mock-77f82854-ea5e-4145-9298-e52ebd6738c6",
+        "status": "HOLD",
+        "reason": "mock_edge_not_ready",
+        "selected": null,
+        "pnpk_mock_receipt": null,
+        "cloud_baseline": {
+          "aws": "unknown",
+          "azure": "unknown"
+        },
+        "costs": {
+          "upfront_capacity_cost_usd": 0,
+          "billed_cents": "0",
+          "realized_revenue_cents": "0",
+          "billable": false
+        },
+        "execution": {
+          "production_failover_allowed": false,
+          "network_switching_allowed": false,
+          "provisioning_allowed": false,
+          "device_activation_allowed": false,
+          "payment_execution_allowed": false,
+          "wallet_signing_allowed": false,
+          "real_lease_activation_allowed": false
+        },
+        "report_hash": "sha256:bbffaf1aaf759c99f8d399735ad4d1b387626597be6989aa2b8032106c35097f"
+      }
+    },
+    {
+      "scenario": "no_capacity",
+      "source": "loopback_http_mock_servers",
+      "report": {
+        "schema": "skygrid.autodrill-emergency-mock-plan.v1",
+        "service": "SKYGRID Emergency Data On-Ramp",
+        "mode": "mock_only",
+        "sentinel": "fail_closed",
+        "run_id": "mock-5cecae11-9628-43bc-95c6-19b4c6acd67e",
+        "status": "MOCK_ROUTE_READY",
+        "reason": "synthetic_reservation_envelope_only",
+        "selected": {
+          "transport": "cellular",
+          "provider": "azure",
+          "region": "mock-eastus",
+          "mock_offer_id": "mock-azure-capacity",
+          "route_index": 1,
+          "mock_lease_envelope_hash": "sha256:41311c202c5475e1bd56e00addb5ab565f248437576cf1447690aa8d8323c06b"
+        },
+        "pnpk_mock_receipt": {
+          "schema": "skygrid.pnpk.mock-emergency-route.v1",
+          "mode": "mock_only",
+          "run_id": "mock-5cecae11-9628-43bc-95c6-19b4c6acd67e",
+          "edge_report_hash": "sha256:f6b555021c552a556ecba9e738298d0218384181034507d1c69d6772ecfd4a57",
+          "edge_attestation_hash": "sha256:e0a449f6c19e867c6274ce21f5242f37ae129f8d8f28133183f0f2081bfed244",
+          "mock_cloud_observation_hash": "sha256:207f95e8fa69f5f5a3c5b0a1974bfdee4f793b146b37df667819dc434d3284c0",
+          "mock_offer_hash": "sha256:e7b604d7770612dd3602527b5c2ec65f87e171b372f33df549c78ff661556d4b",
+          "transport": "cellular",
+          "route_index": 1,
+          "provider": "azure",
+          "region": "mock-eastus",
+          "offer_id": "mock-azure-capacity",
+          "workload": "emergency_telemetry",
+          "expires_at": "2026-12-18T20:30:46.973759+00:00",
+          "decision": "MOCK_ROUTE_APPROVED",
+          "production_authority": false,
+          "billable": false,
+          "terms": {
+            "upfront_capacity_cost_usd": 0,
+            "skygrid_fee_bps": 350,
+            "capacity_owner_share_bps": 9650,
+            "settlement_basis": "verified_operating_revenue",
+            "invoice_required": true,
+            "revenue_event_receipt_required": true
+          },
+          "receipt_hash": "sha256:fe7ccbf30fb191f41b4320b73cbf3243f1834ae5cfc0a1ee111ba2490cf813e1"
+        },
+        "cloud_baseline": {
+          "aws": "healthy",
+          "azure": "healthy"
+        },
+        "costs": {
+          "upfront_capacity_cost_usd": 0,
+          "billed_cents": "0",
+          "realized_revenue_cents": "0",
+          "billable": false
+        },
+        "execution": {
+          "production_failover_allowed": false,
+          "network_switching_allowed": false,
+          "provisioning_allowed": false,
+          "device_activation_allowed": false,
+          "payment_execution_allowed": false,
+          "wallet_signing_allowed": false,
+          "real_lease_activation_allowed": false
+        },
+        "report_hash": "sha256:a8f516e944ca761cc2a26dead3e998c117bcdbe57a44c0b7664d7cc6724428e5"
+      }
+    },
+    {
+      "scenario": "unknown_primary",
+      "source": "loopback_http_mock_servers",
+      "report": {
+        "schema": "skygrid.autodrill-emergency-mock-plan.v1",
+        "service": "SKYGRID Emergency Data On-Ramp",
+        "mode": "mock_only",
+        "sentinel": "fail_closed",
+        "run_id": "mock-0433e3fa-cbf0-4a72-b7f6-4c9dee5a462a",
+        "status": "HOLD",
+        "reason": "primary_provider_unverified",
+        "selected": null,
+        "pnpk_mock_receipt": null,
+        "cloud_baseline": {
+          "aws": "unknown",
+          "azure": "unknown"
+        },
+        "costs": {
+          "upfront_capacity_cost_usd": 0,
+          "billed_cents": "0",
+          "realized_revenue_cents": "0",
+          "billable": false
+        },
+        "execution": {
+          "production_failover_allowed": false,
+          "network_switching_allowed": false,
+          "provisioning_allowed": false,
+          "device_activation_allowed": false,
+          "payment_execution_allowed": false,
+          "wallet_signing_allowed": false,
+          "real_lease_activation_allowed": false
+        },
+        "report_hash": "sha256:5d6529afb4f56712acab4c5082b0398bef9ade9a579a974ba16e7f604c0f3b0d"
+      }
+    },
+    {
+      "scenario": "stale_edge",
+      "source": "loopback_http_mock_servers",
+      "report": {
+        "schema": "skygrid.autodrill-emergency-mock-plan.v1",
+        "service": "SKYGRID Emergency Data On-Ramp",
+        "mode": "mock_only",
+        "sentinel": "fail_closed",
+        "run_id": "mock-c31036a8-3ca8-4853-b6c9-43ea8a5a788b",
+        "status": "HOLD",
+        "reason": "mock_edge_not_ready",
+        "selected": null,
+        "pnpk_mock_receipt": null,
+        "cloud_baseline": {
+          "aws": "unknown",
+          "azure": "unknown"
+        },
+        "costs": {
+          "upfront_capacity_cost_usd": 0,
+          "billed_cents": "0",
+          "realized_revenue_cents": "0",
+          "billable": false
+        },
+        "execution": {
+          "production_failover_allowed": false,
+          "network_switching_allowed": false,
+          "provisioning_allowed": false,
+          "device_activation_allowed": false,
+          "payment_execution_allowed": false,
+          "wallet_signing_allowed": false,
+          "real_lease_activation_allowed": false
+        },
+        "report_hash": "sha256:dd6b65bb3c0f4ed168c552607de2ee18c66b4796b83bf96b46a7dfecd07eb140"
+      }
+    },
+    {
+      "scenario": "unapproved_lease",
+      "source": "loopback_http_mock_servers",
+      "report": {
+        "schema": "skygrid.autodrill-emergency-mock-plan.v1",
+        "service": "SKYGRID Emergency Data On-Ramp",
+        "mode": "mock_only",
+        "sentinel": "fail_closed",
+        "run_id": "mock-67976648-6594-461d-b0fb-c6682ff2f038",
+        "status": "HOLD",
+        "reason": "no_verified_mock_provider_capacity",
+        "selected": null,
+        "pnpk_mock_receipt": null,
+        "cloud_baseline": {
+          "aws": "healthy",
+          "azure": "healthy"
+        },
+        "costs": {
+          "upfront_capacity_cost_usd": 0,
+          "billed_cents": "0",
+          "realized_revenue_cents": "0",
+          "billable": false
+        },
+        "execution": {
+          "production_failover_allowed": false,
+          "network_switching_allowed": false,
+          "provisioning_allowed": false,
+          "device_activation_allowed": false,
+          "payment_execution_allowed": false,
+          "wallet_signing_allowed": false,
+          "real_lease_activation_allowed": false
+        },
+        "report_hash": "sha256:1c90a60061bbd64a1f59a4727705eff055d2506f430ed04afee4889307192927"
+      }
+    }
+  ]
+}
