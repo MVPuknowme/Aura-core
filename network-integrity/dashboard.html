@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>SKYGRID · Network Integrity Monitor</title>
+<style>
+:root{--ink:#122d35;--dim:#52686b;--teal:#06746b;--line:#dbe4e2;--paper:#fff;--amber:#995015;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f1f5f3;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{background:#102d33;color:white}
+nav,main{width:min(1120px,92%);margin:auto}
+nav,.row,.brand,.tools,.tag,button{display:flex;align-items:center;gap:12px}
+nav,.row{justify-content:space-between}
+nav{min-height:72px;flex-wrap:wrap;padding:10px 0}
+.brand{font-size:17px;font-weight:800;letter-spacing:2px}
+.brand small{font-weight:500;letter-spacing:0;color:#b6dbd8;border-left:1px solid #486266;padding-left:13px}
+button{min-height:44px;justify-content:center;background:transparent;font:inherit;font-size:14px;color:inherit;cursor:pointer;border:none;border-radius:8px;font-weight:600;padding:10px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid #1eadcd;outline-offset:2px}
+#open{background:#d4f7e7;color:#103138}
+#open:hover{background:#fff}
+button:hover{background:#ffffff1c}
+main{padding:35px 0 24px}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(26px,3.4vw,39px);line-height:1.18;letter-spacing:-.045em;font-weight:680}
+h2{font-size:18px;letter-spacing:-.02em}
+small,.note{font-size:13px;color:var(--dim)}
+.label,.tag{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;font-weight:750}
+.label{color:var(--teal);margin-bottom:6px}
+.tag{display:inline-flex;gap:7px;border-radius:20px;padding:6px 12px;white-space:nowrap;letter-spacing:1px;color:var(--teal);background:#dbf4eb}
+.tag:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.tag[data-state=UNKNOWN]{background:#e8eeee;color:#536469}
+.tag[data-state=DEGRADED],.warning{background:#fff0dc;color:var(--amber)}
+#context{margin:12px 0 22px;color:var(--dim);font-size:14px}
+.warning{border-left:4px solid #dd882b;padding:11px 14px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.83fr) minmax(0,1fr);gap:16px}
+section{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:23px 25px;box-shadow:0 3px 6px #183b3409}
+#signal{font-size:44px;letter-spacing:-.04em;font-weight:680;line-height:1.15;font-variant-numeric:tabular-nums}
+#signal.low{color:var(--amber)}
+#chart{margin:14px 0 2px;height:177px;width:100%;display:block}
+#legend{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.key{display:inline-block;width:15px;border-bottom:3px solid var(--teal);vertical-align:middle;margin-right:6px}
+.key.limit{border-bottom:2px dashed #bd6b16}
+#select{width:100%;margin:0;height:44px;accent-color:var(--teal);cursor:pointer}
+#latest{background:#e8f3ef;color:var(--teal);padding:8px 13px}
+#latest:hover{background:#d0e9e2}
+dl>div,.event{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+dl>div:last-child,.event:last-child{border-bottom:none}
+dl{margin-top:9px}
+dt{color:var(--dim);font-size:14px}
+dd{font-weight:650;font-variant-numeric:tabular-nums}
+.unknown{font-size:13px;font-weight:500;color:var(--dim)}
+.event{width:100%;text-align:left;border-radius:0;justify-content:flex-start;font-size:14px}
+.event:hover{background:#f3f8f5}
+time{font:12px var(--mono);color:var(--dim);flex:none}
+.event span{overflow-wrap:anywhere}
+.event b{margin-left:auto;color:var(--teal)}
+#events{max-height:220px;overflow:auto;margin-top:9px}
+#events p{color:var(--dim);margin-top:18px}
+.proof{background:#123a40;color:#f7fffd;border-color:#123a40}
+.proof code{display:block;font:13px/1.7 var(--mono);overflow-wrap:anywhere;padding:12px 14px;background:#092c31;color:#93f3cd;border-radius:8px;margin:15px 0}
+.proof p{font-size:13px;color:#c5dbd9}
+.proof .label{color:#8fe4c4}
+footer{margin-top:22px;color:var(--dim);font-size:13px}
+#display{margin:4px 0 10px}
+#exceptions{overflow-wrap:anywhere;font-size:14px;font-weight:650;margin:0}
+#guide{border-radius:10px;padding:14px 16px;background:#ebf7f3;margin-top:14px}
+#guide[data-state="DEGRADED"]{background:#fff1dd;color:#7b4006}
+#guide[data-state="UNKNOWN"]{background:#eef1f1}
+#advice{display:block;margin-top:4px;font-size:13px}
+#chart{cursor:crosshair;touch-action:pan-y}
+#metrics dd{text-align:right;margin-left:12px}
+#legend{row-gap:3px}
+.event:focus-visible,#latest:focus-visible{outline-offset:-3px}
+@media(max-width:360px){nav{gap:6px}.brand svg{width:23px}.tools button{padding:8px}h2{font-size:16px}}
+#asof{margin-top:5px}
+@media (max-width:780px){.grid{grid-template-columns:1fr;gap:12px}section{padding:19px}.brand small{display:none}main{padding-top:23px}nav{min-height:62px}.brand{font-size:14px;gap:7px}.tools{gap:3px}button{padding:10px;font-size:13px}#title{align-items:flex-start;flex-direction:column;gap:9px}#signal{font-size:35px}#chart{height:166px}.tag{font-size:10px}#context{margin-bottom:15px}}
+@media(max-width:400px){#open svg{display:none}.brand{letter-spacing:1px}section{padding:16px}#legend{gap:10px}.row{gap:8px}}
+</style>
+<header><nav>
+<div class="brand"><svg viewBox="0 0 30 30" width="30" height="30" fill="none" stroke="#8bf1c1" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="m2 10 13-7 13 7-13 7Z M2 16l13 7 13-7 M2 22l13 7 13-7"/></svg>SKYGRID <small>Aura-Core</small></div>
+<div class="tools"><button id="reset" hidden>Demo</button><button id="open"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 12V2M4 7l5-5 5 5M2 11v5h14v-5"/></svg>Open report</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+</nav></header>
+<main>
+<div id="title" class="row"><div><div class="label" id="mode">Controlled pilot</div><h1>Network Integrity Monitor</h1></div><span class="tag" id="status" data-state="UNKNOWN" role="status">Awaiting data</span></div>
+<p id="context">Choose a local report to view the latest observations.</p>
+<div class="warning" id="error" role="alert" hidden></div>
+<div id="content" class="grid" hidden>
+<section>
+<div class="row"><div><h2>Wi-Fi signal</h2><div id="asof" class="note"></div></div><div id="signal"></div></div>
+<svg id="chart" role="img" aria-label="Wi-Fi strength by sample with dashed warning threshold"></svg>
+<div id="legend" class="note"><span><i class="key"></i>Signal</span><span><i class="key limit"></i><span id="limit"></span></span><span id="count"></span></div>
+<input type="range" min="0" step="1" id="select" aria-label="Inspect sample">
+<div class="row"><span id="point" class="note"></span><button id="latest">Latest</button></div>
+<div id="guide" aria-live="polite"><p id="exceptions"></p><span id="advice"></span></div>
+</section>
+<section>
+<h2>Device snapshot</h2>
+<p class="note" id="display"></p>
+<dl id="metrics"></dl>
+</section>
+<section>
+<div class="row"><h2>Warning history</h2><span class="note" id="warningCount"></span></div>
+<p class="note">Select a sample to review it. Times are in UTC.</p>
+<div id="events"></div>
+</section>
+<section class="proof">
+<div class="label">PNPK · Local evidence</div>
+<h2>Receipt ID</h2>
+<code id="digest"></code>
+<p id="proofText"></p>
+</section>
+</div>
+<footer>SKYGRID Emergency Data On-Ramp · Advisory only. This viewer never switches networks or forwards your report. Device counts and signal changes cannot establish interception or RF leakage.</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const loopback = location.protocol === 'http:' && location.hostname === '127.0.0.1' && location.port !== '';
+const bytes = 4 * 1024 * 1024;
+let report, source, epoch = 0, fetching = false, failed = false;
+const metrics = {
+  channel:'Wi-Fi channel', ssidMatch:'Expected network', channelMatch:'Expected channel',
+  firewallEnabled:'Firewall', firewallDrops:'Drops in interval', tcpListeners:'Watched TCP listeners',
+  udpEndpoints:'Watched UDP endpoints', bluetoothDevices:'Bluetooth devices present',
+  wifiDirectAdapters:'Wi-Fi Direct adapters', dnsServers:'DNS servers'
+};
+const flag = ['ssidMatch','channelMatch','firewallEnabled'];
+const when = iso => new Date(iso).toISOString().slice(11,19);
+function check(ok){if(!ok) throw new Error('Report format');}
+function fields(o,keys){
+  check(o && typeof o==='object' && !Array.isArray(o) && Object.keys(o).length===keys.length && keys.every(k=>Object.hasOwn(o,k)));
+}
+function validTime(s){return typeof s==='string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,7})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString()===s;}
+function validate(r){
+  fields(r,['version','mode','generatedAt','intervalSeconds','thresholdPct','samples','receiptId']);
+  check(r.version===1 && ['demo','windows'].includes(r.mode) && validTime(r.generatedAt) &&
+    Number.isInteger(r.intervalSeconds) && r.intervalSeconds>0 && r.intervalSeconds<=3600 &&
+    Number.isInteger(r.thresholdPct) && r.thresholdPct>=1 && r.thresholdPct<=100 &&
+    typeof r.receiptId==='string' && /^[a-f0-9]{64}$/.test(r.receiptId));
+  check(Array.isArray(r.samples) && r.samples.length && r.samples.length<=360);
+  let t = -Infinity;
+  for(const s of r.samples){
+    fields(s,['at','signalPct','status','alerts',...Object.keys(metrics)]);
+    check(validTime(s.at) && Date.parse(s.at)>=t && Date.parse(s.at)<=Date.parse(r.generatedAt));
+    t = Date.parse(s.at);
+    check(['OK','UNKNOWN','DEGRADED'].includes(s.status) && Array.isArray(s.alerts) &&
+      s.alerts.length<=64 && s.alerts.every(x=>typeof x==='string' && /^[A-Z][A-Z0-9_]{0,47}$/.test(x)));
+    for(const key of ['signalPct',...Object.keys(metrics)]){
+      const v = s[key];
+      check(v===null || (flag.includes(key) ? typeof v==='boolean' : Number.isSafeInteger(v) && v>=0));
+    }
+    check(s.signalPct===null || s.signalPct<=100);
+    check(s.channel===null || (s.channel>=1 && s.channel<=233));
+  }
+  return r;
+}
+function demo(){
+  const levels=[84,86,87,82,84,81,85,89,87,85,83,86,84,85,82,74,64,59,62,69,76,78,83,82,85,86,85,89,90,86,84,87];
+  const end = Date.parse('2026-06-23T12:00:00Z');
+  return {version:1,mode:'demo',generatedAt:new Date(end).toISOString(),intervalSeconds:10,thresholdPct:70,receiptId:'0'.repeat(64),
+    samples:levels.map((signalPct,i)=>({at:new Date(end-(levels.length-1-i)*10000).toISOString(),signalPct,channel:6,ssidMatch:true,channelMatch:true,tcpListeners:1,udpEndpoints:2,bluetoothDevices:3,wifiDirectAdapters:1,dnsServers:2,firewallEnabled:true,firewallDrops:i===17?3:0,status:signalPct<70?'DEGRADED':'OK',alerts:signalPct<70?['WIFI_BELOW_THRESHOLD']:[]}))};
+}
+function words(code){return code.replace(/_/g,' ').toLowerCase().replace(/^wifi /,'Wi-Fi ').replace(/^./,x=>x.toUpperCase());}
+function label(s){return s.alerts.map(words).join(' · ') || ({UNKNOWN:'Observation unavailable',OK:'No alerts recorded',DEGRADED:'Degraded conditions'})[s.status];}
+function refreshStatus(){
+  if(!report) return;
+  const last=report.samples.at(-1);
+  const age=Date.now()-Date.parse(last.at);
+  const synthetic=report.mode==='demo';
+  const stale=!synthetic && (age>Math.max(30000,report.intervalSeconds*3000) || age < -5000);
+  const unknown=failed || stale;
+  const state=unknown?'UNKNOWN':last.status;
+  const text=failed?'Update unavailable':stale?(age<0?'Check clock':'Stale snapshot'):({OK:'OK',DEGRADED:'Degraded',UNKNOWN:'Unknown'})[state];
+  $('status').dataset.state=state;
+  $('status').textContent=(synthetic?'Demo latest · ':source==='file'?'Saved latest · ':'Latest · ')+text;
+}
+function plot(index){
+  const svg=$('chart'), w=Math.max(180,svg.clientWidth), h=svg.clientHeight;
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.replaceChildren();
+  function add(name,attrs,txt){
+    const n=document.createElementNS('http://www.w3.org/2000/svg',name);
+    for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+    if(txt!==undefined)n.textContent=txt;
+    svg.append(n);return n;
+  }
+  const a=report.samples, x=i=>34+(w-44)*(a.length===1?0.5:i/(a.length-1)), y=v=>10+(h-42)*(1-v/100);
+  const text={fill:'#52686b','font-family':'monospace','font-size':11};
+  const fade=add('linearGradient',{id:'signalFill',x1:'0%',x2:'0%',y1:'0%',y2:'100%'});
+  for(const [offset,alpha] of [[0,0.18],[1,0.012]]){
+    fade.append(add('stop',{offset,'stop-color':'#0e9f85','stop-opacity':alpha}));
+  }
+  // Break the fill as well as the line at each missing observation.
+  let segment=[];
+  for(let i=0;i<=a.length;i++){
+    if(a[i]?.signalPct!=null)segment.push([x(i),y(a[i].signalPct)]);
+    else if(segment.length){
+      if(segment.length>1)add('polygon',{fill:'url(#signalFill)',points:[[segment[0][0],y(0)],...segment,[segment.at(-1)[0],y(0)]].join(' ')});
+      segment=[];
+    }
+  }
+  for(const step of [100,75,50,25,0]){
+    add('line',{x1:34,x2:w-10,y1:y(step),y2:y(step),stroke:'#dbe4e2'});
+    add('text',{x:26,y:y(step)+4,'text-anchor':'end',...text},step);
+  }
+  add('line',{x1:34,x2:w-10,y1:y(report.thresholdPct),y2:y(report.thresholdPct),stroke:'#bd6b16','stroke-width':1.5,'stroke-dasharray':'5 4'});
+  let d='',count=0;
+  a.forEach((s,i)=>{
+    if(s.signalPct===null)return;
+    d+=(i && a[i-1].signalPct!==null?'L':'M')+x(i)+' '+y(s.signalPct)+' ';
+    count++;
+    if(s.signalPct<report.thresholdPct || (a[i-1]?.signalPct==null && a[i+1]?.signalPct==null))
+      add('circle',{cx:x(i),cy:y(s.signalPct),r:3.5,fill:s.signalPct<report.thresholdPct?'#bd6b16':'#06746b'});
+  });
+  add('path',{d,fill:'none',stroke:'#06746b','stroke-linejoin':'round','stroke-width':2.6});
+  svg.setAttribute('aria-label','Wi-Fi signal over '+a.length+' samples, '+(a.length-count)+' missing. Threshold '+report.thresholdPct+' percent.');
+  if(!count)add('text',{...text,x:w/2+12,y:y(50)-6,'text-anchor':'middle'},'No signal data');
+  add('line',{x1:x(index),x2:x(index),y1:10,y2:y(0),stroke:'#789698','stroke-dasharray':'3 3'});
+  if(a[index].signalPct!==null)add('circle',{cx:x(index),cy:y(a[index].signalPct),r:5,fill:'#123a40',stroke:'white','stroke-width':2});
+  add('text',{x:34,y:h-9,...text},when(a[0].at));
+  if(a.length>1)add('text',{x:w-10,y:h-9,'text-anchor':'end',...text},when(a.at(-1).at));
+}
+function el(tag,content){const e=document.createElement(tag);e.textContent=content;return e;}
+function inspect(i){
+  const s=report.samples[i];
+  $('select').value=i;
+  $('select').disabled=report.samples.length===1;
+  $('select').setAttribute('aria-valuetext',when(s.at)+' UTC '+s.status);
+  $('signal').textContent=s.signalPct===null?'—':s.signalPct+'%';
+  $('signal').classList.toggle('low',s.signalPct!==null && s.signalPct<report.thresholdPct);
+  $('asof').textContent=$('display').textContent=new Date(s.at).toISOString().slice(0,19).replace('T',' ')+' UTC';
+  $('point').textContent='Sample '+(i+1)+' of '+report.samples.length+' · '+s.status;
+  $('guide').dataset.state=s.status;
+  $('exceptions').textContent=label(s);
+  const actions=[];
+  if(s.alerts.includes('WIFI_BELOW_THRESHOLD'))actions.push('Check the access point and review the next reading before considering a backup connection.');
+  if(s.alerts.includes('NO_DNS_CONFIGURED'))actions.push('Ask the network operator to check DNS settings.');
+  if(s.alerts.includes('FIREWALL_PROFILE_OFF'))actions.push('Ask the administrator to review firewall profiles.');
+  if(s.alerts.includes('UNEXPECTED_NETWORK') || s.alerts.includes('UNEXPECTED_CHANNEL'))actions.push('Confirm the expected Wi-Fi settings with the operator.');
+  if(s.status==='UNKNOWN'||s.alerts.includes('PARTIAL_VISIBILITY'))actions.push('Missing readings leave coverage incomplete. Check the local collector and existing log access.');
+  if(!actions.length && s.alerts.length)actions.push('Compare with the previous sample. A change alone does not establish an incident.');
+  if(!actions.length && i===report.samples.length-1 && report.samples.some(x=>x.status==='DEGRADED'))actions.push('An earlier sample was degraded. Select a warning below to inspect it.');
+  $('advice').textContent=actions.join(' ') || (s.status==='OK'?'No action suggested for this sample.':'Review the reported conditions.');
+  $('metrics').replaceChildren();
+  for(const [key,title] of Object.entries(metrics)){
+    const v=s[key];
+    const formatted=v===null?(key.endsWith('Match')?'Unconfirmed':'Unknown'):key.endsWith('Match')?(v?'Matches':'Mismatch'):key==='firewallEnabled'?(v?'On':'Off'):v;
+    const row=el('div',''),val=el('dd',formatted);
+    if(v===null)val.className='unknown';
+    row.append(el('dt',title),val);
+    $('metrics').append(row);
+  }
+  plot(i);
+}
+function render(r,kind){
+  const previous=source==='local' && $('select').valueAsNumber<report.samples.length-1?report.samples[$('select').valueAsNumber]?.at:null;
+  report=r;source=kind;failed=false;
+  $('error').hidden=true;
+  $('content').hidden=false;
+  $('reset').hidden=kind!=='file';
+  $('reset').textContent=loopback?'Resume':'Demo';
+  $('mode').textContent='Controlled pilot / '+(r.mode==='demo'?'Synthetic demo':kind==='file'?'Windows snapshot':'Local Windows monitor');
+  $('context').textContent=(r.mode==='demo'?'Simulated observations. No device readings. ':'')+
+    (kind==='local'?'Local viewer refreshes every 3 seconds. Check the monitor window for sharing status. ':kind==='file'?'Imported snapshot. No automatic updates. ':'Open a local JSON report to inspect your own data. ')+
+    'Sample interval '+r.intervalSeconds+' s.';
+  refreshStatus();
+  $('limit').textContent='Threshold '+r.thresholdPct+'%';
+  $('count').textContent=r.samples.length+(r.samples.length===1?' sample':' samples');
+  $('select').max=r.samples.length-1;
+  $('digest').textContent=kind==='example'?'Illustration only':r.receiptId;
+  $('proofText').textContent=kind==='example'?'The built-in demo has no evidence receipt. Open a generated report to see its PNPK reference.':'The report supplies this identifier. Verify the original PNPK package separately before relying on the evidence.';
+  $('events').replaceChildren();
+  let count=0;
+  for(let i=r.samples.length-1;i>=0;i--){
+    const s=r.samples[i];
+    if(!s.alerts.length && s.status==='OK')continue;
+    if(++count>100)continue;
+    const item=el('button','');item.className='event';
+    item.append(el('time',when(s.at)),el('span',label(s)),el('b','→'));
+    item.onclick=()=>{inspect(i);$('chart').scrollIntoView({block:'center'});};
+    $('events').append(item);
+  }
+  $('warningCount').textContent=count>100?'Latest 100 of '+count:count+' flagged';
+  if(!count)$('events').append(el('p','No warnings in these samples.'));
+  const idx=kind==='local'?r.samples.findIndex(s=>s.at===previous):-1;
+  inspect(idx<0?r.samples.length-1:idx);
+}
+function warn(msg){$('error').textContent=msg;$('error').hidden=false;}
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];if(!file)return;
+  $('file').value='';
+  try{
+    check(file.size<=bytes);
+    const r=validate(JSON.parse(await file.text()));
+    epoch++;render(r,'file');
+  }catch{warn('Cannot open this file. Choose a version 1 JSON proof up to 4 MiB. The previous view is unchanged.');}
+};
+$('chart').onclick=event=>{
+  const rect=$('chart').getBoundingClientRect(), last=report.samples.length-1;
+  const fraction=(event.clientX-rect.left-34)/Math.max(1,rect.width-44);
+  inspect(Math.round(Math.min(1,Math.max(0,fraction))*last));
+};
+$('select').oninput=()=>inspect($('select').valueAsNumber);
+$('latest').onclick=()=>inspect(report.samples.length-1);
+$('reset').onclick=()=>{epoch++;if(loopback){$('context').textContent='Waiting for local readings.';$('mode').textContent='Controlled pilot';$('reset').hidden=true;source='pending';$('content').hidden=true;report=null;$('status').textContent='Awaiting data';$('status').dataset.state='UNKNOWN';poll();}else render(demo(),'example');};
+async function poll(){
+  if(!loopback || fetching || source==='file')return;
+  const req=epoch;
+  fetching=true;
+  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),2700);
+  try{
+    const res=await fetch('/report.json',{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+    check(res.ok && Number(res.headers.get('content-length'))<=bytes);
+    const data=await res.text();
+    check(data.length<=bytes);
+    const r=validate(JSON.parse(data));
+    if(req===epoch)render(r,'local');
+  }catch{
+    if(req===epoch){failed=true;if(!report)$('status').textContent='Waiting for readings';refreshStatus();warn('Local report unavailable. Any visible values are from a previous reading. Retrying automatically.');}
+  }finally{clearTimeout(timer);fetching=false;}
+}
+window.addEventListener('resize',()=>{if(report)plot($('select').valueAsNumber);});
+if(loopback){$('context').textContent='Waiting for local readings.';poll();setInterval(poll,3000);}else render(validate(demo()),'example');
+setInterval(refreshStatus,5000);
+</script>
+</html>

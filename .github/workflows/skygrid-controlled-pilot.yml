@@ -27,6 +27,9 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Network Integrity Monitor fixtures and loopback
+        run: node --run monitor:test
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v6.1.0
         with:

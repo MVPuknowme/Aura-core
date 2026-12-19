@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { validatePostBuildPolicy } from "./run-pnpk-postbuild.mjs";
 import { validateAccessTransparencyPolicy } from "./pnpk-access-transparency-policy.mjs";
 import { validateEmergencyMockPolicy } from "../lib/autodrill-emergency-mock-failover.mjs";
+import { validateMonitorPolicy } from "../lib/network-integrity.mjs";
 
 const file = process.env.PNPK_PATH || "bridge/skygrid-emergency-onramp.pnpk";
 const raw = await readFile(file, "utf8");
@@ -39,6 +40,7 @@ if (pnpk.sentinel !== "fail_closed") {
 }
 
 try {
+  validateMonitorPolicy(pnpk);
   validatePostBuildPolicy(pnpk);
 } catch (error) {
   console.error(`PNPK validation failed: ${error.message}`);
