@@ -99,4 +99,4 @@ Simulated outage drills for ISP failure, power loss, hurricane/cellular loss, DN
 
 **`/settings`**  
 Thresholds, ping targets, transport toggles, and agent endpoint contract.
-
+[![SKYGRID Controlled Pilot Verification](https://github.com/MVPuknowme/Aura-core/actions/workflows/skygrid-controlled-pilot.yml/badge.svg)](https://github.com/MVPuknowme/Aura-core/actions/workflows/skygrid-controlled-pilot.yml)
