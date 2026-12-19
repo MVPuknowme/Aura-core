@@ -1,5 +1,9 @@
 # SKYGRID — Mobile AI Failover Dispatcher v1
 
+## SKYGRID Network Integrity Monitor
+
+[Run the Windows monitor or open the offline dashboard](network-integrity/README.md). Check Wi-Fi degradation, local firewall status and device counts, then verify the minimized PNPK report. Sharing is off by default. Try the synthetic exercise with `node network-integrity/staging.mjs --smoke`.
+
 ## AuraSky umbrella and ownership
 
 [AuraSky — SKYGRID-protocol](https://aurasky.Skygrid-protocol.net) is the umbrella for Aura-Core, PNPK and Auto-Drill.

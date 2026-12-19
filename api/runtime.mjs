@@ -1,6 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Readable } from "node:stream";
+import { acknowledgement, isMonitor, loadMonitorPolicy, monitorKey, validateSignal } from "../lib/network-integrity.mjs";
 import runtimeHandler from "./runtime-core.mjs";
 
 const PRODUCT = "SKYGRID Emergency Data On-Ramp";
@@ -449,8 +450,13 @@ export default async function hardenedHandler(req, res) {
     }
 
     if (needsAuth) {
+      const monitor = path === "/api/agent/signals" && isMonitor(payload);
+      const secret = monitor ? monitorKey(process.env) : process.env.SKYGRID_INGEST_SECRET;
+      if (monitor && (process.env.SKYGRID_MONITOR_ENABLED !== "1" || !secret)) {
+        return json(res, 503, { accepted: false, error: "monitor_disabled" });
+      }
       const verification = verifySignature({
-        secret: process.env.SKYGRID_INGEST_SECRET,
+        secret,
         timestamp: header(req, "x-skygrid-timestamp"),
         nonce: header(req, "x-skygrid-nonce"),
         signature: header(req, "x-skygrid-signature"),
@@ -462,6 +468,17 @@ export default async function hardenedHandler(req, res) {
           product: PRODUCT,
           error: verification.reason
         });
+      }
+      if (monitor) {
+        // A health observation has no routing authority. Never pass it to
+        // the general-purpose decision engine, even if fields are injected.
+        let digest;
+        try { digest = loadMonitorPolicy(); }
+        catch { return json(res, 503, { accepted: false, error: "monitor_policy_hold" }); }
+        if (!validateSignal(payload, digest) || rawBody !== JSON.stringify(payload)) {
+          return json(res, 422, { accepted: false, error: "monitor_signal_rejected" });
+        }
+        return json(res, 202, acknowledgement(payload, rawBody, header(req, "x-skygrid-nonce"), secret));
       }
     }
 
