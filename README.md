@@ -66,7 +66,7 @@ It combines:
 - 10-second auto-cancel safety ring
 - Incident log with AI summaries
 - Scenario panel for outage drills
-- `/api/agent/signals` contract for future device/daemon telemetry
+- [SKYGRID Link for iPhone](ios/SKYGRIDLink/README.md) for local Bluetooth accessory discovery and optional, authenticated connection checks via `/api/agent/signals`
 
 ## Trust model
 
