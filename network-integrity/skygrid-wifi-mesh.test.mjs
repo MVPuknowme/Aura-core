@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { createServer, get } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -262,6 +262,8 @@ if (process.platform === 'win32') {
     const file = 'start-skygrid-wifi.ps1';
     writeFileSync(join(dir, file), readFileSync('scripts/' + file));
     writeFileSync(join(dir, 'skygrid-wifi.mjs'), 'console.log(JSON.stringify(process.argv.slice(2)));');
+    const fixture = join(dir, 'test key');
+    writeFileSync(fixture, 'argument fixture only');
     const run = category => spawnSync('pwsh.exe', ['-NoProfile', '-NonInteractive', '-Command', `
       $ErrorActionPreference = 'Stop'
       function Get-NetAdapter { [pscustomobject]@{ InterfaceType=71; Status='Up'; InterfaceIndex=4; Name='Wi-Fi' } }
@@ -272,7 +274,11 @@ if (process.platform === 'win32') {
     `], { cwd: dir, encoding: 'utf8', timeout: 15000 });
     const result = run('Private');
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(JSON.parse(result.stdout.trim()), [a, '--mesh-key-file', join(dir, 'test key'),
+    // The Windows runner can expose its temp directory via an 8.3 alias.
+    // Compare the resolved file while preserving exact flag and peer checks.
+    const args = JSON.parse(result.stdout.trim());
+    args[2] = realpathSync.native(args[2]);
+    assert.deepEqual(args, [a, '--mesh-key-file', realpathSync.native(fixture),
       '--mesh-link', b, '--mesh-link', c]);
     const denied = run('Public');
     assert.notEqual(denied.status, 0);
