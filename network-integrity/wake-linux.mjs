@@ -60,22 +60,26 @@ export async function linuxMain(args, { signal, read = readLinux, emit = console
   try { config = options(args); }
   catch { emit('No measurement. See ./Wake-SKYGRID.sh --help'); return 2; }
   if (config.ignored) emit('Ignored extra argument tokens: ' + config.ignored);
-  // Start the shared measurement clock before the first probe, even on slow hosts.
-  let first = true;
+  let firstRow = true;
   async function sample(cancel) {
     const reading = await read(cancel);
     cancel?.throwIfAborted();
-    if (first) {
-      first = false;
-      if (['NETWORKMANAGER_UNAVAILABLE', 'NO_WIFI_DEVICE'].includes(reading.reason)) {
-        throw new ReaderUnavailable(reading.reason);
-      }
-      emit('SKYGRID  |  Local Wi-Fi signal  |  ' + config.samples + ' samples  |  threshold ' + config.threshold + '%');
+    if (firstRow && ['NETWORKMANAGER_UNAVAILABLE', 'NO_WIFI_DEVICE'].includes(reading.reason)) {
+      throw new ReaderUnavailable(reading.reason);
     }
     return reading;
   }
+  // measure() timestamps the probe before it emits a row. Keep terminal I/O out of that time.
+  function report(line) {
+    if (firstRow) {
+      firstRow = false;
+      emit('SKYGRID  |  Local Wi-Fi signal  |  ' + config.samples + ' samples  |  threshold ' + config.threshold + '%');
+      signal?.throwIfAborted();
+    }
+    emit(line);
+  }
   try {
-    const summary = await measure(config, { signal, emit, wait, read: sample });
+    const summary = await measure(config, { signal, emit: report, wait, read: sample });
     return summary.valid === 0 ? 2 : summary.below || summary.unknown ? 1 : 0;
   } catch (error) {
     if (!(error instanceof ReaderUnavailable)) throw error;
