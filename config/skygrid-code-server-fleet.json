@@ -1,0 +1,13 @@
+{
+  "schema": "skygrid.code-server-fleet.v1",
+  "latency_warn_ms": 3000,
+  "sample_count": 3,
+  "timeout_ms": 8000,
+  "slots": [
+    { "id": "01", "url": null, "mode": "unverified" },
+    { "id": "02", "url": "https://skygrid-code-server-02-production.up.railway.app", "mode": "active" },
+    { "id": "03", "url": "https://skygrid-code-server-03-production.up.railway.app", "mode": "standby" },
+    { "id": "04", "url": null, "mode": "unverified" },
+    { "id": "05", "url": null, "mode": "unverified" }
+  ]
+}
