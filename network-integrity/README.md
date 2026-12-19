@@ -2,6 +2,21 @@
 
 Run a read-only connectivity check on a Windows PC. The monitor warns about weak Wi-Fi, unexpected networks or channels, missing DNS and disabled firewall profiles. It never changes network settings. The dashboard can show a saved, minimized report on another device.
 
+## Check Wi-Fi immediately from Bash
+
+From the Aura-core root with Node.js 24.x, run one of these commands. No dependency install is needed.
+
+~~~bash
+./Wake-SKYGRID.sh now
+./Wake-SKYGRID.sh now --samples 32 --interval 1 --threshold 70
+~~~
+
+The first command takes 10 readings, waiting two seconds between reads. The second requests 32 readings with a one-second wait. Native calls may add delay. The default warning threshold is 70%. Use 1–60 samples, 1–30 seconds and a threshold of 1–100. Press Ctrl+C to cancel.
+
+Git Bash on Windows uses the existing English-language Windows Wi-Fi reader. Linux uses `/usr/bin/busctl` and NetworkManager to read signal quality for one active Wi-Fi connection. It leaves RSSI unknown. A cloud terminal can only inspect its own host. To measure your laptop, run the command there. A missing reader, inaccessible system bus or absent Wi-Fi device can stop the check immediately.
+
+Exit 0 means all readings met the threshold. Exit 1 means some readings were weak or missing, with at least one valid reading. Exit 2 means no usable measurement or a setup error. Unknown readings never count as zero. This command does not wake hardware, change settings, scan for nearby networks, start a server, store readings or send telemetry.
+
 ## Start here
 
 1. Extract the full archive to a private folder. Open **Start-SKYGRID.cmd** in the network-integrity folder.
