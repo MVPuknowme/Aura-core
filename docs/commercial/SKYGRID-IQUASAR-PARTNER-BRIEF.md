@@ -50,10 +50,10 @@ Produce a small, reviewable integration package that improves deployment reliabi
    - frozen-lockfile behavior
    - build artifact and deployment-boundary review
 
-2. **Vercel / Next.js boundary**
+2. **Next.js application boundary**
    - keep the existing Aura-Core runtime separate from `apps/aura-work-agent`
-   - validate a dedicated Next.js Vercel project/root directory
-   - verify Web Analytics and Speed Insights only on the intended UI project
+   - verify the Next.js build uses the work agent’s own root directory
+   - limit any approved analytics to the intended user interface
    - avoid changing production API runtime ownership as a side effect
 
 3. **Cloud and API integration**

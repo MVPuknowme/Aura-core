@@ -3,8 +3,8 @@
   "system": "SKYGRID Emergency Data On-Ramp",
   "created_at_local": "2026-07-02T18:45:00-07:00",
   "created_at_utc": "2026-07-03T01:45:00Z",
-  "updated_at_local": "2026-10-01T07:36:00-07:00",
-  "updated_at_utc": "2026-10-01T14:36:00Z",
+  "updated_at_local": "2026-12-19T14:41:48-08:00",
+  "updated_at_utc": "2026-12-19T22:41:48Z",
   "mode": "production_validation_work",
   "live_execution": true,
   "purpose": "Assign live validation work to known SKYGRID nodes on owned/authorized targets while keeping payout, private-data movement, and production relight authority separately gated by PNPK.",
@@ -20,43 +20,37 @@
   "jobs": [
     {
       "job_id": "job-public-route-sentinel-001",
-      "node_id": "vercel-public-runtime",
+      "node_id": null,
       "role": "public_route_sentinel",
       "priority": 1,
-      "status": "blocked_by_vercel_authentication",
-      "work": "Check public accessibility of /health.json, /api/highway/status, and /api/pay/quote?amount=25 on attached Vercel domains.",
-      "owned_targets": [
-        "https://aura-core-home-e539c0b1.vercel.app/health.json",
-        "https://aura-core-home-e539c0b1.vercel.app/api/highway/status",
-        "https://aura-core-home-e539c0b1.vercel.app/api/pay/quote?amount=25"
-      ],
-      "success_condition": "HTTP 200 without Vercel SSO redirect.",
-      "current_blocker": "Routes return 302 to Vercel SSO. Disable or bypass deployment protection before public checker can pass.",
+      "status": "blocked_by_origin_authorization",
+      "work": "Check /health.json, /api/highway/status and /api/pay/quote?amount=25 only after an owned origin and validation node are authorized.",
+      "owned_targets": [],
+      "success_condition": "HTTP 200 without redirects on each authorized route.",
+      "current_blocker": "No authorized public origin or node is assigned.",
       "proof_artifact": "route-check output showing status codes and timestamps",
       "validation_output_values": {
         "value_type": "public_route_status",
         "http_expected": 200,
-        "current_observed_blocker": "302_to_vercel_sso",
+        "current_observed_blocker": "blocked_by_origin_authorization",
         "verified_paid_usd": 0,
         "payout_status_change_allowed": false
       }
     },
     {
       "job_id": "job-domain-ownership-002",
-      "node_id": "vercel-public-runtime",
+      "node_id": null,
       "role": "domain_binding_probe",
       "priority": 2,
       "status": "blocked_by_domain_authorization",
-      "work": "Verify ownership and Vercel scope for aurcore.skygrid-protocol.net, then bind it to the correct aura-core project when authorized.",
-      "owned_targets": [
-        "aurcore.skygrid-protocol.net"
-      ],
-      "success_condition": "Domain appears in aura-core project domains and no longer returns DEPLOYMENT_NOT_FOUND.",
-      "current_blocker": "Vercel CLI returned 403 under home-e539c0b1 scope.",
-      "proof_artifact": "vercel domains inspect output or Vercel dashboard screenshot/record",
+      "work": "Verify domain ownership and operator approval before assigning a public origin.",
+      "owned_targets": [],
+      "success_condition": "An operator has verified domain ownership and approved the exact origin.",
+      "current_blocker": "No public domain is assigned.",
+      "proof_artifact": "Domain ownership record and operator approval for the exact origin",
       "validation_output_values": {
         "value_type": "domain_binding_status",
-        "current_observed_blocker": "403_domain_authorization",
+        "current_observed_blocker": "blocked_by_domain_authorization",
         "verified_paid_usd": 0,
         "payout_status_change_allowed": false
       }
@@ -187,7 +181,7 @@
     "highest_value_node": "klamath-falls-core",
     "highest_successful_checks_node": "klamath-falls-core"
   },
-  "next_operator_action": "Disable Vercel deployment protection for the public production routes or create an automation bypass for route checks, then run public-route sentinel job first.",
+  "next_operator_action": "Keep public probes on hold until domain ownership, exact origin and node assignment are verified. Local fixture checks can proceed.",
   "promotion_order": [
     "job-public-route-sentinel-001",
     "job-domain-ownership-002",

@@ -96,7 +96,6 @@
         "@allbridge/bridge-core-sdk": "^3.34.0",
         "@coinbase/agentkit": "^0.10.4",
         "@modelcontextprotocol/sdk": "latest",
-        "ai": "^6.0.208",
         "express": "^5.2.1",
         "openai": "^6.47.0",
         "xmcp": "^0.6.13",

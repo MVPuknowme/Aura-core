@@ -32,7 +32,7 @@ export function parseArgs(argv = []) {
 }
 
 function helpText() {
-  return `SKYGRID removal tool\n\nUsage:\n  node scripts/skygrid-removal-tool.mjs [--dry-run]\n  node scripts/skygrid-removal-tool.mjs --target=vercel-public-runtime-edge --apply --approved\n\nOptions:\n  --target=<id|all>             Removal-map target. Defaults to all safe targets.\n  --map=<path>                  Removal map path. Defaults to config/skygrid-removal-map.v1.json.\n  --dry-run                     Plan only. This is the default.\n  --apply                       Apply safe rewrite/delete operations.\n  --approved                    Required with --apply. SKYGRID_REMOVAL_APPROVED=true also works.\n  --include-guarded-deletes     Allow guarded delete operations for an explicit target.\n  --no-receipt                  Do not write artifacts/removal/*.json receipt.\n`;
+  return `SKYGRID removal tool\n\nUsage:\n  node scripts/skygrid-removal-tool.mjs [--dry-run]\n  node scripts/skygrid-removal-tool.mjs --target=remote-public-ci-edge --dry-run\n\nOptions:\n  --target=<id|all>             Removal-map target. Defaults to all safe targets.\n  --map=<path>                  Removal map path. Defaults to config/skygrid-removal-map.v1.json.\n  --dry-run                     Plan only. This is the default.\n  --apply                       Apply safe rewrite/delete operations.\n  --approved                    Required with --apply. SKYGRID_REMOVAL_APPROVED=true also works.\n  --include-guarded-deletes     Allow guarded delete operations for an explicit target.\n  --no-receipt                  Do not write artifacts/removal/*.json receipt.\n`;
 }
 
 function resolveInside(repoRoot, relativePath) {

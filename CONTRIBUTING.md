@@ -21,22 +21,22 @@ Examples:
 ```powershell
 git checkout MVPuknowme
 git pull origin MVPuknowme
-git checkout -b fix/vercel-health-route
+git checkout -b fix/health-route
 ```
 
 Merge direction:
 
 ```text
-feature/fix/docs/test branch -> pull request -> MVPuknowme -> Vercel/AWS/Postman validation
+feature/fix/docs/test branch -> pull request -> MVPuknowme -> API/AWS/Postman validation
 ```
 
 ## Small-change cadence
 
 Keep each pull request focused on one operational outcome. A good SKYGRID PR should be easy to answer in one sentence, for example:
 
-- "Restore `/api/health` response for Vercel smoke checks."
+- "Restore `/api/health` response for API smoke checks."
 - "Add Postman validation for emergency intake acceptance."
-- "Document Vercel protection bypass secret setup."
+- "Document the local runtime health check."
 
 Commit whenever you have a working set of code and tests. Push task branches early so progress is visible and duplicate work is avoided.
 
@@ -50,12 +50,12 @@ Preferred pattern:
 <area>: <why this change exists>
 ```
 
-Areas may include `api`, `vercel`, `aws`, `postman`, `docs`, `ci`, `security`, `web3`, or `runtime`.
+Areas may include `api`, `aws`, `postman`, `docs`, `ci`, `security`, `web3`, or `runtime`.
 
 Good examples:
 
 ```text
-api: restore health route for protected Vercel smoke checks
+api: restore health route for protected API smoke checks
 postman: add emergency intake acceptance proof request
 docs: explain SKYGRID Emergency Data On-Ramp deployment split
 ci: fail smoke workflow when deployment protection blocks public routes
@@ -78,7 +78,7 @@ Every pull request should include:
 2. Why it changed.
 3. How it was tested.
 4. Any deployment, secret, domain, or protection setting affected.
-5. Whether it touches B12 frontend, Vercel API/Web3 proxy, Postman tests, or AWS emergency backend.
+5. Whether it touches B12 frontend, Aura-Core API/Web3 proxy, Postman tests, or AWS emergency backend.
 
 Use draft pull requests for work in progress. Mark ready for review only after local checks pass.
 
@@ -93,7 +93,7 @@ Before merge, check:
 - API routes preserve the SKYGRID Emergency Data On-Ramp language.
 - No secrets, private keys, seed phrases, tokens, or raw credentials are committed.
 - Postman or smoke checks are updated when routes change.
-- Deployment-impacting changes mention Vercel, AWS, B12, or DNS implications.
+- Deployment-impacting changes mention API, AWS, B12, or DNS implications.
 
 ## Suggested local PowerShell flow
 

@@ -2,48 +2,35 @@
 
 Status: local/devcontainer-first, receipt-first, fail-closed.
 
-This tool remaps deployment design edges into explicit removal targets. It is intended for cleaning platform coupling from the repo without touching live cloud resources, secrets, billing settings, DNS, or payment rails.
-
-## What it removes or verifies
-
-- Vercel public-route rewrites that should not own local or devcontainer proof.
-- Vercel automation-bypass header dependency from smoke-test logic.
-- CI posture that keeps remote public domains and Vercel disabled unless an operator explicitly opts in.
-- App-local Vercel config only through a guarded, explicit delete path.
+Run this tool from the repository root to check local files against `config/skygrid-removal-map.v1.json`. The default map verifies that public route checks require explicit opt-in and that smoke tests avoid deployment protection bypass headers.
 
 ## Safe default
 
-The default run is a dry-run plan:
+By default, PowerShell previews the operations.
 
 ```powershell
 ./scripts/Invoke-SkygridRemovalTool.ps1
 ```
 
-Equivalent Node command:
+Use Node.js directly for the same preview.
 
 ```powershell
 node scripts/skygrid-removal-tool.mjs --dry-run
 ```
 
-## Apply a safe target
+## Check one target
 
 ```powershell
-./scripts/Invoke-SkygridRemovalTool.ps1 -Target vercel-public-runtime-edge -Apply -Approved
+./scripts/Invoke-SkygridRemovalTool.ps1 -Target remote-public-ci-edge
 ```
 
-Equivalent Node command:
+To check the same target with Node.js, run the following command.
 
 ```powershell
-node scripts/skygrid-removal-tool.mjs --target=vercel-public-runtime-edge --apply --approved
+node scripts/skygrid-removal-tool.mjs --target=remote-public-ci-edge --dry-run
 ```
 
-## Guarded delete path
-
-The app-local Vercel config target is guarded and skipped by default. It requires a specific target, guarded-delete flag, apply mode, and approval:
-
-```powershell
-./scripts/Invoke-SkygridRemovalTool.ps1 -Target app-vercel-config-edge -Apply -Approved -IncludeGuardedDeletes
-```
+A dry run is sufficient for the default assertions. Inspect the receipt for failed checks. Any custom map with modifications requires explicit approval to apply changes.
 
 ## Receipts
 
@@ -51,4 +38,4 @@ Every default run writes a JSON receipt under `artifacts/removal/`. Use `-NoRece
 
 ## Boundary
 
-This tool does not delete Vercel projects, remove GitHub integrations, mutate Vercel dashboard settings, rotate secrets, change DNS, or move money. Those remain external operator actions.
+The tool only inspects or changes repository files. Provider projects, GitHub integrations, secrets, DNS and payments stay outside its scope.

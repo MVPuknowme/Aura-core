@@ -73,7 +73,7 @@ const simulations = [
     expected_ok: false,
     envelope: {
       route_type: "capacity_lease",
-      requested_ramp: "vercel",
+      requested_ramp: "cloudflare_worker",
       requested_node: "home",
       disk_partition_requested: true
     }
@@ -112,7 +112,7 @@ const simulations = [
   {
     name: "unknown_route_type",
     expected_ok: false,
-    envelope: { route_type: "unknown", requested_ramp: "vercel", requested_node: "edge" }
+    envelope: { route_type: "unknown", requested_ramp: "aws_lambda", requested_node: "edge" }
   },
   {
     name: "unsafe_web3_signing",

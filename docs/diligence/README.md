@@ -22,7 +22,7 @@ This directory is a public, redacted index for technical and commercial diligenc
 | Root software license | Not found | Owner/legal decision required before adding a license |
 | Windows runtime change | PR #177 is open and mergeable | Two workflow files; CI outcome must be checked before merge |
 | Guarded Etherscan reads | PR #175 remains draft and currently not mergeable | Live protected-environment smoke evidence is still missing |
-| Vercel production health | Blocked | See `VERCEL-CANONICAL-PROJECT-RUNBOOK.md` |
+| Production health on August 29, 2026 | Blocked | [Archived hosting observations](hosting-snapshot-2026-08-29.md) |
 | Commercial proof | No revenue should be inferred from repository artifacts | See `COMMERCIAL-EVIDENCE.md` |
 
 ## Diligence packet structure

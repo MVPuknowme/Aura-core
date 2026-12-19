@@ -12,7 +12,6 @@ Use this folder layout:
 Aura/
   Skills/
     Git.ps1
-    Vercel.ps1
     Health.ps1
     Wallet.ps1
     Skygrid.ps1

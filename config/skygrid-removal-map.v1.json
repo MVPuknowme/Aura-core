@@ -13,24 +13,8 @@
     "explicit_apply_required"
   ],
   "targets": {
-    "vercel-public-runtime-edge": {
-      "description": "Verify Git deployments remain disabled and public rewrites are absent.",
-      "safe_default": true,
-      "operations": [
-        {
-          "type": "assert_text",
-          "path": "vercel.json",
-          "patterns": ["\"deploymentEnabled\": false"]
-        },
-        {
-          "type": "assert_absent_text",
-          "path": "vercel.json",
-          "patterns": ["\"rewrites\"", "\"buildCommand\""]
-        }
-      ]
-    },
-    "vercel-smoke-bypass-secret-edge": {
-      "description": "Verify smoke tests no longer depend on Vercel automation-bypass headers.",
+    "smoke-bypass-secret-edge": {
+      "description": "Verify smoke tests do not send retired automation bypass headers.",
       "safe_default": true,
       "operations": [
         {
@@ -62,22 +46,6 @@
             "SKYGRID public route checker running in local/devcontainer-first mode.",
             "Remote public domains are skipped unless SKYGRID_CHECK_REMOTE_PUBLIC=true."
           ]
-        }
-      ]
-    },
-    "app-vercel-config-edge": {
-      "description": "Verify the work agent has no deployment schedule.",
-      "safe_default": true,
-      "operations": [
-        {
-          "type": "assert_text",
-          "path": "apps/aura-work-agent/vercel.json",
-          "patterns": ["\"deploymentEnabled\": false"]
-        },
-        {
-          "type": "assert_absent_text",
-          "path": "apps/aura-work-agent/vercel.json",
-          "patterns": ["\"crons\""]
         }
       ]
     }

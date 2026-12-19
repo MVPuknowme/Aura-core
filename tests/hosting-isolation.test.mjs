@@ -84,3 +84,35 @@ test("the advisory ramp check can read the configured Worker's health response",
   assert.equal(result.active_ramp, "cloudflare_worker");
   assert.equal(result.health_url, "https://api.skygrid-protocol.net/health.json");
 });
+
+test("runtime packages contain no hosted gateway or deployment SDK", () => {
+  for (const dir of ["", "apps/aura-work-agent/"]) {
+    const pkg = JSON.parse(read(dir + "package.json"));
+    for (const section of ["dependencies", "devDependencies", "optionalDependencies"]) {
+      for (const name of Object.keys(pkg[section] || {})) {
+        assert.doesNotMatch(name, /^(?:ai$|vercel$|@vercel\/|@ai-sdk\/gateway$)/i);
+      }
+    }
+    assert.equal(existsSync(new URL(dir + "vercel.ts", root)), false);
+  }
+  // Optional peer names in upstream metadata do not install packages.
+  const snapshots = read("pnpm-lock.yaml").split(/^snapshots:\s*$/m)[1];
+  assert.ok(snapshots);
+  assert.doesNotMatch(snapshots, /^  ['"]?(?:@vercel\/|@ai-sdk\/gateway@|vercel@|ai@)/im);
+});
+
+test("retired public jobs have no authorized destination or replacement node", () => {
+  const queue = JSON.parse(read("configs/skygrid-validation-node-work-queue.v1.json"));
+  for (const id of ["job-public-route-sentinel-001", "job-domain-ownership-002"]) {
+    const job = queue.jobs.find(item => item.job_id === id);
+    assert.ok(job, id);
+    assert.equal(job.node_id, null);
+    assert.deepEqual(job.owned_targets, []);
+    assert.match(job.status, /^blocked_/);
+    assert.equal(job.validation_output_values.payout_status_change_allowed, false);
+  }
+  for (const file of ["configs/skygrid-validation-node-distribution.v1.json",
+    "configs/skygrid-validation-node-work-queue.v1.json", "config/skygrid-route-manifest.json"]) {
+    assert.doesNotMatch(read(file), /vercel/i, file);
+  }
+});

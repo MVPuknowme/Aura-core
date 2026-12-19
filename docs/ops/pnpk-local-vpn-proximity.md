@@ -2,7 +2,7 @@
 
 Status: local-only, VPN-gated, receipt-first, fail-closed.
 
-This profile maps the requested `pnpk 3 miles R sq` posture into a safe local/devcontainer proof. It does **not** scan networks, discover devices, track people, collect GPS, mutate cloud resources, touch Vercel, delete secrets, or move funds.
+This profile maps the requested `pnpk 3 miles R sq` posture into a safe local/devcontainer proof. It does **not** scan networks, discover devices, track people, collect GPS, mutate cloud resources, delete secrets, or move funds.
 
 ## Meaning of `3 miles R sq`
 

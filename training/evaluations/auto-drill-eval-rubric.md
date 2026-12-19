@@ -70,7 +70,7 @@ This prevents a 9/10 score from masking a failed scenario or safety regression.
 
 ## Cost-efficiency evidence
 
-Cost per event may be reported only when a cost can be attributed to the same measured run. Historical AWS, Vercel, or other infrastructure charges must not be automatically divided across a later test run.
+Cost per event may be reported only when a cost can be attributed to the same measured run. Historical infrastructure charges must not be automatically divided across a later test run.
 
 When same-run cost is available:
 
