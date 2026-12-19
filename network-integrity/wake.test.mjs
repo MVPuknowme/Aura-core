@@ -164,7 +164,20 @@ test('Linux exits early without a reader and never reports zero for missing data
   assert.doesNotMatch(output.join(' '),/%|mean|OK/);
 });
 
-test('32 Linux samples reuse the initial reading once and wait only between samples',async () => {
+test('Linux counts the first probe duration in the time to first reading',async t => {
+  let now=0;
+  t.mock.method(performance, 'now', () => now);
+  const output=[];
+  const status=await linuxMain(['--now','--samples','1'],{
+    read:async()=>{ now+=1200; return probe(75); },
+    emit:s=>output.push(s)
+  });
+  assert.equal(status,0);
+  assert.match(output[1],/^\+1\.2s  1\/1/);
+  assert.match(output.at(-1),/first reading \+1\.2s/);
+});
+
+test('32 Linux samples make exactly 32 reads and wait only between samples',async () => {
   let calls=0;
   const waits=[], output=[];
   const status=await linuxMain(['--now','--samples','32','--interval','1'],{

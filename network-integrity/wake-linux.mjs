@@ -53,25 +53,35 @@ export async function readLinux(signal, invoke = run) {
   }
 }
 
+class ReaderUnavailable extends Error {}
+
 export async function linuxMain(args, { signal, read = readLinux, emit = console.log, wait } = {}) {
   let config;
   try { config = options(args); }
   catch { emit('No measurement. See ./Wake-SKYGRID.sh --help'); return 2; }
   if (config.ignored) emit('Ignored extra argument tokens: ' + config.ignored);
-  const first = await read(signal);
-  signal?.throwIfAborted();
-  if (['NETWORKMANAGER_UNAVAILABLE', 'NO_WIFI_DEVICE'].includes(first.reason)) {
-    emit('UNKNOWN  ' + first.reason + '  Run on the Linux host with Wi-Fi and NetworkManager.');
+  // Start the shared measurement clock before the first probe, even on slow hosts.
+  let first = true;
+  async function sample(cancel) {
+    const reading = await read(cancel);
+    cancel?.throwIfAborted();
+    if (first) {
+      first = false;
+      if (['NETWORKMANAGER_UNAVAILABLE', 'NO_WIFI_DEVICE'].includes(reading.reason)) {
+        throw new ReaderUnavailable(reading.reason);
+      }
+      emit('SKYGRID  |  Local Wi-Fi signal  |  ' + config.samples + ' samples  |  threshold ' + config.threshold + '%');
+    }
+    return reading;
+  }
+  try {
+    const summary = await measure(config, { signal, emit, wait, read: sample });
+    return summary.valid === 0 ? 2 : summary.below || summary.unknown ? 1 : 0;
+  } catch (error) {
+    if (!(error instanceof ReaderUnavailable)) throw error;
+    emit('UNKNOWN  ' + error.message + '  Run on the Linux host with Wi-Fi and NetworkManager.');
     return 2;
   }
-  emit('SKYGRID  |  Local Wi-Fi signal  |  ' + config.samples + ' samples  |  threshold ' + config.threshold + '%');
-  let initial = true;
-  const summary = await measure(config, { signal, emit, wait, read: nextSignal => {
-    if (!initial) return read(nextSignal);
-    initial = false;
-    return first;
-  } });
-  return summary.valid === 0 ? 2 : summary.below || summary.unknown ? 1 : 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
