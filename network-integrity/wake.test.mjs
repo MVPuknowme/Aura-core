@@ -164,17 +164,44 @@ test('Linux exits early without a reader and never reports zero for missing data
   assert.doesNotMatch(output.join(' '),/%|mean|OK/);
 });
 
-test('Linux counts the first probe duration in the time to first reading',async t => {
+test('Linux timestamps the first probe after the read and before slow header output',async t => {
   let now=0;
   t.mock.method(performance, 'now', () => now);
   const output=[];
   const status=await linuxMain(['--now','--samples','1'],{
     read:async()=>{ now+=1200; return probe(75); },
-    emit:s=>output.push(s)
+    emit:s=>{
+      if (s.startsWith('SKYGRID')) now+=700;
+      output.push(s);
+    }
   });
   assert.equal(status,0);
+  assert.match(output[0],/^SKYGRID/);
   assert.match(output[1],/^\+1\.2s  1\/1/);
   assert.match(output.at(-1),/first reading \+1\.2s/);
+});
+
+test('Linux suppresses the pending reading if cancelled while printing the header',async () => {
+  const controller=new AbortController();
+  const output=[];
+  await assert.rejects(linuxMain(['--now','--samples','1'],{
+    signal:controller.signal, read:async()=>probe(75),
+    emit:s=>{ output.push(s); controller.abort(); }
+  }),{name:'AbortError'});
+  assert.equal(output.length,1);
+  assert.match(output[0],/^SKYGRID/);
+});
+
+test('Linux prints one header and keeps later reader failures in the summary',async () => {
+  const readings=[probe(75),{signalPct:null,rssiDbm:null,reason:'NETWORKMANAGER_UNAVAILABLE'}];
+  const output=[];
+  const status=await linuxMain(['--now','--samples','2'],{
+    read:async()=>readings.shift(), wait:async()=>{}, emit:s=>output.push(s)
+  });
+  assert.equal(status,1);
+  assert.equal(output.filter(s=>s.startsWith('SKYGRID')).length,1);
+  assert.match(output[2],/2\/2  UNKNOWN  NETWORKMANAGER_UNAVAILABLE/);
+  assert.match(output.at(-1),/mean 75%.*unknown 1/);
 });
 
 test('32 Linux samples make exactly 32 reads and wait only between samples',async () => {
