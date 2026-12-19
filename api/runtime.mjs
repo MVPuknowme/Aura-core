@@ -1,7 +1,10 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Readable } from "node:stream";
-import { acknowledgement, isMonitor, loadMonitorPolicy, monitorKey, validateSignal } from "../lib/network-integrity.mjs";
+import {
+  acknowledgement, bleKey, endpoint as signalEndpoint, isBleSignal, isMonitor,
+  loadMonitorPolicy, monitorKey, validateSignal
+} from "../lib/network-integrity.mjs";
 import runtimeHandler from "./runtime-core.mjs";
 
 const PRODUCT = "SKYGRID Emergency Data On-Ramp";
@@ -20,7 +23,7 @@ const protectedPosts = new Set([
   "/api/skygrid/network-relight/execute",
   "/intake",
   "/api/aura-core/decide",
-  "/api/agent/signals",
+  signalEndpoint,
   "/api/node-lease/intake",
   "/api/pacific-heart/ingest"
 ]);
@@ -35,6 +38,12 @@ const healthPaths = new Set([
 
 const nonceCache = new Map();
 const rateBuckets = new Map();
+
+// A key given to a phone must never authorize general intake or proof verification,
+// including when two credentials have accidentally been configured identically.
+function excludeBleSecret(key) {
+  return key === process.env.SKYGRID_BLE_SECRET ? "" : key;
+}
 
 function boundedInteger(value, fallback, minimum, maximum) {
   const parsed = Number(value);
@@ -180,6 +189,7 @@ function inspectValue(value, depth = 0, stats = { keys: 0 }) {
     return;
   }
   if (value && typeof value === "object") {
+    if (depth > 0 && isBleSignal(value)) throw new Error("nested_ble_signal");
     for (const [key, child] of Object.entries(value)) {
       stats.keys += 1;
       if (stats.keys > 100) throw new Error("key_count_exceeded");
@@ -202,7 +212,11 @@ export function validatePayload(path, payload) {
     return { ok: false, reason: error.message };
   }
 
-  if (path === "/api/agent/signals") {
+  if (isBleSignal(payload) && path !== signalEndpoint) {
+    return { ok: false, reason: "invalid_ble_endpoint" };
+  }
+
+  if (path === signalEndpoint) {
     if (typeof payload.source !== "string" || !payload.source.trim()) {
       return { ok: false, reason: "source_required" };
     }
@@ -273,7 +287,7 @@ function sanitizeResponse(payload, path) {
   }
 
   if (healthPaths.has(path)) {
-    const authenticationReady = Boolean(process.env.SKYGRID_INGEST_SECRET);
+    const authenticationReady = Boolean(excludeBleSecret(process.env.SKYGRID_INGEST_SECRET));
     const awsConfigured = Boolean(
       payload?.configured?.awsStatusUrl && payload?.configured?.awsIntakeUrl
     );
@@ -354,7 +368,7 @@ async function readProof() {
     throw new Error("proof_outside_freshness_window");
   }
 
-  const secret = process.env.SKYGRID_PROOF_SECRET;
+  const secret = excludeBleSecret(process.env.SKYGRID_PROOF_SECRET);
   if (!secret) throw new Error("proof_verification_not_configured");
   const expected = createHmac("sha256", secret)
     .update(proofSigningInput(proof))
@@ -450,10 +464,15 @@ export default async function hardenedHandler(req, res) {
     }
 
     if (needsAuth) {
-      const monitor = path === "/api/agent/signals" && isMonitor(payload);
-      const secret = monitor ? monitorKey(process.env) : process.env.SKYGRID_INGEST_SECRET;
-      if (monitor && (process.env.SKYGRID_MONITOR_ENABLED !== "1" || !secret)) {
-        return json(res, 503, { accepted: false, error: "monitor_disabled" });
+      const monitor = path === signalEndpoint && isMonitor(payload);
+      let secret = excludeBleSecret(process.env.SKYGRID_INGEST_SECRET);
+      if (monitor) {
+        const ble = isBleSignal(payload);
+        const enabled = ble ? process.env.SKYGRID_BLE_ENABLED : process.env.SKYGRID_MONITOR_ENABLED;
+        secret = ble ? bleKey(process.env) : monitorKey(process.env);
+        if (enabled !== "1" || !secret) {
+          return json(res, 503, { accepted: false, error: ble ? "ble_disabled" : "monitor_disabled" });
+        }
       }
       const verification = verifySignature({
         secret,
