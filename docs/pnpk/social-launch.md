@@ -8,6 +8,28 @@ These are ready-to-adapt drafts, not posts that have been sent. Replace any futu
 
 Public evidence: https://github.com/MVPuknowme/Aura-core/blob/docs/pnpk-evidence-commercial-20261218/docs/pnpk/public-evidence-portfolio.md
 
+## Network operations update · December 19, 2026
+
+**LinkedIn or Facebook**
+
+The signal fell to 51%. Who could approve a reroute?
+
+In a synthetic SKYGRID test, three consecutive readings fell below our 70% warning level. The eighth reading reached 72%. The monitor recorded the recovery, verified an unsigned local receipt and kept live traffic untouched.
+
+Now I’m inviting network operations teams to bring one decision to a controlled PNPK pilot. We’ll test when to allow a request, when to hold it and what a reviewer can verify later. The proposed 90-day pilot is US$25,000, subject to agreed scope and procurement approval.
+
+What decision takes your team the longest to reconstruct after an incident? For a 20-minute review, share only the general workflow and team role at https://github.com/MVPuknowme/Aura-core/issues/274
+
+**Short post**
+
+SKYGRID’s synthetic Wi-Fi test fell to 51% and recovered to 72%. No routes switched. Who could authorize the next step? Bring one workflow to a proposed $25K PNPK pilot. Request a 20-minute review at https://github.com/MVPuknowme/Aura-core/issues/274
+
+**Chart and accessible description**
+
+[Download the signal chart](SKYGRID-PNPK-Signal-Chart.png) · [One-page pilot brief](SKYGRID-PNPK-Partner-Brief.pdf)
+
+Eight synthetic signal readings at one-second intervals were 91%, 87%, 83%, 75%, 64%, 51%, 60% and 72%. Three readings fell below the 70% warning level. No traffic was rerouted. The chart invites teams to discuss a proposed 90-day, US$25,000 PNPK pilot on GitHub issue #274.
+
 ## X
 
 Denied access should be explainable. PNPK's proposed pilot records authorized access and monitoring-notice events, not message content. No telemetry? Status unknown. Seeking pilot partners at $25K. Evidence: https://github.com/MVPuknowme/Aura-core/blob/docs/pnpk-evidence-commercial-20261218/docs/pnpk/public-evidence-portfolio.md

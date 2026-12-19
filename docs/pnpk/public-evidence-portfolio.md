@@ -4,6 +4,28 @@
 
 **A refusal, a pass, or a hold should be explainable.** PNPK is an authorization and evidence-receipt layer intended to make consequential digital decisions auditable: what an authorized boundary actually observed, which policy was evaluated, what action was permitted or held, and what evidence is still missing.
 
+## A pilot for network operations teams
+
+**If a signal falls to 51%, who can authorize a reroute?** A monitor can flag the drop. A reviewer still needs the applicable rule, the responsible role and the evidence available at the time. The proposed PNPK pilot tests that decision in one isolated workflow.
+
+[Request a 20-minute review](https://github.com/MVPuknowme/Aura-core/issues/274) · [Read the one-page partner brief](SKYGRID-PNPK-Partner-Brief.pdf) · [See the eight-sample chart](SKYGRID-PNPK-Signal-Chart.png)
+
+### What the monitor demonstrated
+
+In an eight-sample synthetic run, the Wi-Fi reading fell below a 70% warning level three times in a row and recovered on the eighth sample. The monitor verified a local unsigned receipt. An unauthenticated request returned HTTP 401. The exercise stayed on loopback in training mode. No live traffic moved.
+
+| One-second sample | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Simulated signal | 91% | 87% | 83% | 75% | 64% | 51% | 60% | 72% |
+
+[Reproduce the exercise](https://github.com/MVPuknowme/Aura-core/blob/f488b1bde3c8a8ced81f0030668c43a615d01b34/network-integrity/staging.mjs) · [Windows and Ubuntu checks](https://github.com/MVPuknowme/Aura-core/actions/runs/50426059676)
+
+### What a partner would evaluate
+
+Choose one decision, such as whether a delayed telemetry message can be retried. Agree on the approved source, the authority required and the conditions for a hold. The proposed 90-day engagement covers a test plan, one synthetic integration, redacted decision receipts, replay checks and a handoff report. The proposed fee is **US$25,000** subject to the written terms below.
+
+To start, reply on [the pilot invitation](https://github.com/MVPuknowme/Aura-core/issues/274) with the workflow, responsible team and outcome you want to verify. Keep credentials, real incident data and private contact details out of public replies. No payment is requested here.
+
 ## Why the service is needed
 
 A documented telecom account-recovery experience illustrates the problem: a sign-in redirect returned HTTP 403 while the user separately reported loss of SMS access and inability to complete identity verification. Different evidence sources did not explain the underlying restriction or supply an accessible recovery path. The public record deliberately omits the individual's identity, account details, screenshots, identifiers and financial information. It does not establish fault, an unlawful action, the origin of the restriction, or secret monitoring. Only the responsible service operators with the relevant logs can correlate the request and determine the cause.
