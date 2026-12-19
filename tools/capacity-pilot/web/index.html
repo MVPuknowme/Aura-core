@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Lease &amp; failover lab · SKYGRID</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/markets.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="frame mast-inner">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>SKYGRID</div>
+      <span class="pilot">Local simulation</span>
+    </div>
+  </header>
+  <main class="frame">
+    <nav class="lab-tabs" aria-label="SKYGRID labs">
+      <a href="/" aria-current="page">Lease &amp; failover</a>
+      <a href="/markets.html">Data credits &amp; ETH</a>
+    </nav>
+    <div class="lead">
+      <h1>Lease &amp; failover lab</h1>
+      <p>Test sample devices and servers. No live routing, provisioning or payment.</p>
+    </div>
+    <noscript>Enable JavaScript to run the local simulation.</noscript>
+    <form id="planner" autocomplete="off">
+      <fieldset id="scenario" disabled>
+        <legend>Test condition</legend>
+        <div class="choices" id="conditions">
+          <label><input type="radio" name="scenario" value="healthy" checked><span>Healthy</span></label>
+          <label><input type="radio" name="scenario" value="degraded"><span>Degraded</span></label>
+          <label><input type="radio" name="scenario" value="down"><span>Primary down</span></label>
+          <label><input type="radio" name="scenario" value="unknown"><span>Unknown</span></label>
+          <label><input type="radio" name="scenario" value="all_down"><span>All down</span></label>
+        </div>
+        <button id="run" type="submit">Run check</button>
+      </fieldset>
+      <p id="error" role="alert" hidden></p>
+
+      <div class="layout">
+        <section class="panel config" id="configuration" aria-labelledby="pool-title">
+          <div class="heading">
+            <h2 id="pool-title">Capacity pool</h2>
+            <span class="subtle" id="count">Loading…</span>
+          </div>
+          <fieldset>
+            <legend>Choose a primary</legend>
+            <div id="nodes" class="node-list"></div>
+          </fieldset>
+          <fieldset class="section">
+            <legend>Lease window</legend>
+            <div class="choices" id="tiers"></div>
+          </fieldset>
+          <fieldset class="section">
+            <legend>Compute add-ons</legend>
+            <div id="addons"></div>
+          </fieldset>
+          <div class="demand">
+            <span class="subtle">Total requested</span>
+            <strong id="requested">—</strong>
+          </div>
+        </section>
+
+        <section class="panel decision" id="decision" aria-labelledby="route-title" aria-live="polite" aria-atomic="true">
+          <div class="heading">
+            <h2 id="route-title">Proposed route</h2>
+            <span id="status" class="tag">Checking</span>
+          </div>
+          <div class="path">
+            <div class="endpoint">
+              <span class="subtle">Selected</span>
+              <strong id="selected">—</strong>
+              <span id="selected-meta"></span>
+            </div>
+            <div class="endpoint">
+              <span class="subtle">Standby</span>
+              <strong id="standby">—</strong>
+              <span id="standby-meta"></span>
+            </div>
+          </div>
+          <p id="reason">Loading the simulation…</p>
+          <details id="excluded-panel" hidden>
+            <summary id="excluded-count">Excluded nodes</summary>
+            <ul id="excluded"></ul>
+          </details>
+        </section>
+
+        <section class="panel quote" aria-labelledby="quote-title">
+          <h2 id="quote-title">Hypothetical split</h2>
+          <div class="gross">
+            <label for="gross">Gross revenue (USD)</label>
+            <input type="text" inputmode="decimal" id="gross" name="gross" autocomplete="off"
+                   maxlength="10" value="100.00" required aria-describedby="error">
+          </div>
+          <dl>
+            <div><dt>Capacity owner · 96.5%</dt><dd id="owner">—</dd></div>
+            <div><dt>SKYGRID · 3.5%</dt><dd id="fee">—</dd></div>
+            <div class="billed"><dt>Billed</dt><dd id="billed">—</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel evidence" aria-labelledby="proof-title">
+          <div class="heading">
+            <h2 id="proof-title">PNPK receipt</h2>
+            <span class="subtle">Unsigned</span>
+          </div>
+          <p class="digest">SHA-256 <code id="hash">—</code></p>
+          <button id="download" type="button" disabled>Download receipt</button>
+        </section>
+      </div>
+    </form>
+    <footer>SKYGRID Emergency Data On-Ramp <span>·</span> Test fixtures only</footer>
+  </main>
+</body>
+</html>
