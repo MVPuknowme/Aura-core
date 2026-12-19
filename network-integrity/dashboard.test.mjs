@@ -7,7 +7,13 @@ import vm from 'node:vm';
 import { sealReport } from './proof.mjs';
 
 const html = readFileSync(new URL('dashboard.html', import.meta.url), 'utf8');
-const src = html.match(/<script>([\s\S]+?)<\/script>/)[1];
+// Load the one trusted module from our checked-in fixture. This deliberately
+// rejects format changes instead of treating HTML as a sanitization boundary.
+const lines = html.split(/\r?\n/);
+const first = lines.indexOf('<script>');
+const last = lines.indexOf('</script>');
+assert.ok(first > 0 && last > first && lines.lastIndexOf('<script>') === first);
+const src = lines.slice(first + 1, last).join('\n');
 
 class Element {
   constructor(width) {
