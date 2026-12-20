@@ -9,6 +9,7 @@ import { lookup } from 'node:dns/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { createCapacityOffer } from '../cloudflare/skygrid-edge-worker/src/capacity-lease.js';
+import { unslothPreflight } from '../lib/unsloth-backend.mjs';
 
 const SERVICE_NAME = 'SKYGRID Emergency Data On-Ramp';
 const WORKER_NAME = 'skygrid-local-worker';
@@ -263,6 +264,7 @@ async function main() {
   const deviceProfile = getDeviceProfile();
   const diskProof = await readDiskProof();
   const gpuProof = await readGpuProof();
+  const unsloth = await unslothPreflight({ nvidiaDetected: gpuProof.detected });
   const networkProofs = [];
 
   for (let index = 0; index < Math.max(1, LOOP_COUNT); index += 1) {
@@ -326,6 +328,7 @@ async function main() {
     device_profile: deviceProfile,
     disk_proof: diskProof,
     gpu_proof: gpuProof,
+    unsloth_preflight: unsloth,
     network_proofs: networkProofs,
     lease_readiness: eligibility,
     capacity_offer: capacityOffer.offer
@@ -344,6 +347,7 @@ async function main() {
     mode: report.mode,
     report_path: reportPath,
     capacity_pnpk_path: pnpkPath,
+    unsloth_backend: unsloth.backend,
     capacity_options: capacityOffer.offer.options.map((option) => option.option_id),
     operator_approved_local_test: approved,
     eligible_for_lease_draft: eligibility.eligible_for_lease_draft,

@@ -13,6 +13,10 @@ on:
       - "scripts/aura-core-ai-ramp-switch.mjs"
       - "scripts/skygrid-partition-router.mjs"
       - "scripts/skygrid-autodrill-sim.mjs"
+      - "lib/unsloth-backend.mjs"
+      - "scripts/skygrid-unsloth-preflight.mjs"
+      - "scripts/skygrid-local-worker-start.mjs"
+      - "tests/unsloth-*.test.mjs"
       - "api/runtime-core.mjs"
       - "api/runtime.mjs"
       - "tests/pnpk-postbuild.test.mjs"
@@ -41,6 +45,10 @@ on:
       - "scripts/aura-core-ai-ramp-switch.mjs"
       - "scripts/skygrid-partition-router.mjs"
       - "scripts/skygrid-autodrill-sim.mjs"
+      - "lib/unsloth-backend.mjs"
+      - "scripts/skygrid-unsloth-preflight.mjs"
+      - "scripts/skygrid-local-worker-start.mjs"
+      - "tests/unsloth-*.test.mjs"
       - "api/runtime-core.mjs"
       - "api/runtime.mjs"
       - "tests/pnpk-postbuild.test.mjs"
@@ -79,6 +87,9 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: "24"
+
+      - name: Verify Unsloth backend selection and worker isolation
+        run: node --run unsloth:test
 
       - name: Unit-test PNPK adapter
         run: node --test tests/pnpk-postbuild.test.mjs tests/skygrid-intake-policy-core.test.mjs tests/pnpk-production-relight-preflight.test.mjs tests/pnpk-production-hardening.test.mjs
