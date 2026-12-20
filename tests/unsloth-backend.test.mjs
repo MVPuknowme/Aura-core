@@ -112,7 +112,10 @@ test('only homogeneous gfx1151 opts in, with a normalized opt-out', () => {
 });
 
 test('any visible-device mask, including empty or -1, disables automatic routing', () => {
-  for (const key of ['HIP_VISIBLE_DEVICES', 'ROCR_VISIBLE_DEVICES', 'CUDA_VISIBLE_DEVICES', 'GGML_VK_VISIBLE_DEVICES']) {
+  for (const key of [
+    'HIP_VISIBLE_DEVICES', 'ROCR_VISIBLE_DEVICES', 'GPU_DEVICE_ORDINAL',
+    'CUDA_VISIBLE_DEVICES', 'GGML_VK_VISIBLE_DEVICES'
+  ]) {
     for (const value of ['', '-1', '0']) assert.equal(select(strix, { [key]: value }).backend, 'auto', key);
   }
 });
