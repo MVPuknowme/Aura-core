@@ -66,7 +66,7 @@ It combines:
 - 10-second auto-cancel safety ring
 - Incident log with AI summaries
 - Scenario panel for outage drills
-- `/api/agent/signals` contract for future device/daemon telemetry
+- [SKYGRID Link for iPhone](ios/SKYGRIDLink/README.md) for local Bluetooth accessory discovery and optional, authenticated connection checks via `/api/agent/signals`
 
 ## Trust model
 
@@ -99,4 +99,4 @@ Simulated outage drills for ISP failure, power loss, hurricane/cellular loss, DN
 
 **`/settings`**  
 Thresholds, ping targets, transport toggles, and agent endpoint contract.
-
+[![SKYGRID Controlled Pilot Verification](https://github.com/MVPuknowme/Aura-core/actions/workflows/skygrid-controlled-pilot.yml/badge.svg)](https://github.com/MVPuknowme/Aura-core/actions/workflows/skygrid-controlled-pilot.yml)

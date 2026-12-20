@@ -82,10 +82,15 @@ jobs:
         # For more details on CodeQL's query packs, refer to: https://docs.github.com/en/code-security/code-scanning/automatically-scanning-your-code-for-vulnerabilities-and-errors/configuring-code-scanning#using-queries-in-ql-packs
         # queries: security-extended,security-and-quality
 
-    # Build the same Swift package on pushes and PRs without workspace discovery.
-    - name: Build AuraPresenceCore and its tests for CodeQL
+    # Autodiscovery can select only one package. Trace every iOS package in one category.
+    - name: Build Swift packages and tests for CodeQL
       if: matrix.language == 'swift'
-      run: swift build --package-path ios/AuraShield --build-tests
+      shell: bash
+      run: |
+        shopt -s failglob
+        for manifest in ios/*/Package.swift; do
+          swift build --package-path "$(dirname "$manifest")" --build-tests
+        done
 
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4

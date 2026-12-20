@@ -1,0 +1,37 @@
+name: SKYGRIDLink
+options:
+  bundleIdPrefix: net.skygrid
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  SKYGRIDLink:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Core
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        PRODUCT_BUNDLE_IDENTIFIER: net.skygrid.AuraCore.Link
+        TARGETED_DEVICE_FAMILY: "1"
+        SKYGRID_BLE_HOST: ""
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.1.0"
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: SKYGRID Link
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSBluetoothAlwaysUsageDescription: "Scan for nearby Bluetooth accessories and connect only to the one you choose. Sending a SKYGRID check requires separate approval."
+        SKYGRIDBLEHost: $(SKYGRID_BLE_HOST)
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations: {}
+        UILaunchScreen: {}
+schemes:
+  SKYGRIDLink:
+    build:
+      targets:
+        SKYGRIDLink: all
