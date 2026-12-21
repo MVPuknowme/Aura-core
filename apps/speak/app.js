@@ -29,14 +29,30 @@
   let finalTranscript = '';
   let listening = false;
   let thoughtCommandEnabled = false;
-  // User-controlled gate starts OFF. Turning the in-app switch ON opens the
-  // session gate and powers Speak; microphone capture still requires an
-  // explicit Start Listening or ATTEMPT READ action.
+  const gateStorageKey = 'aura.speak.gate';
+  // The gate defaults OFF only when there is no saved user choice. Once the
+  // user turns it ON or OFF, that choice persists across app/page reopen.
   let privacyGateOpen = false;
   let masterEnabled = false;
 
   function setStatus(target, message) {
     target.textContent = message;
+  }
+
+  function readSavedGatePreference() {
+    try {
+      return window.localStorage?.getItem(gateStorageKey) === 'on';
+    } catch {
+      return false;
+    }
+  }
+
+  function saveGatePreference(enabled) {
+    try {
+      window.localStorage?.setItem(gateStorageKey, enabled ? 'on' : 'off');
+    } catch {
+      // Storage may be unavailable in private/restricted browser contexts.
+    }
   }
 
   function currentVolume() {
@@ -77,8 +93,9 @@
     stopListenButton.disabled = false;
   }
 
-  function setPrivacyGateOpen(enabled) {
+  function setPrivacyGateOpen(enabled, { persist = true } = {}) {
     privacyGateOpen = Boolean(enabled);
+    if (persist) saveGatePreference(privacyGateOpen);
     document.documentElement.dataset.speakGateOpen = String(privacyGateOpen);
     privacyGateToggle.setAttribute('aria-checked', String(privacyGateOpen));
     privacyGateToggle.classList.toggle('active', privacyGateOpen);
@@ -404,7 +421,7 @@
     await runExplicitCommand(commandInput());
   }
 
-  privacyGateToggle.addEventListener('click', () => setPrivacyGateOpen(!privacyGateOpen));
+  privacyGateToggle.addEventListener('click', () => setPrivacyGateOpen(!privacyGateOpen, { persist: true }));
   masterToggle.addEventListener('click', () => setMasterEnabled(!masterEnabled));
   volume.addEventListener('input', updateVolumeLabel);
   thoughtToggle.addEventListener('click', () => setThoughtCommand(!thoughtCommandEnabled));
@@ -430,5 +447,5 @@
   loadVoices();
   if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = loadVoices;
   setupRecognition();
-  setPrivacyGateOpen(false);
+  setPrivacyGateOpen(readSavedGatePreference(), { persist: false });
 })();
