@@ -29,10 +29,11 @@
   let finalTranscript = '';
   let listening = false;
   let thoughtCommandEnabled = false;
-  // User-controlled gates start open. No microphone capture begins automatically:
-  // listening still requires an explicit Start Listening action.
-  let privacyGateOpen = true;
-  let masterEnabled = true;
+  // User-controlled gate starts OFF. Turning the in-app switch ON opens the
+  // session gate and powers Speak; microphone capture still requires an
+  // explicit Start Listening or ATTEMPT READ action.
+  let privacyGateOpen = false;
+  let masterEnabled = false;
 
   function setStatus(target, message) {
     target.textContent = message;
@@ -90,7 +91,7 @@
       stopListening();
       setThoughtCommand(false);
     } else {
-      setStatus(masterStatus, 'Off');
+      setMasterEnabled(true);
     }
 
     updateControlAvailability();
@@ -429,6 +430,5 @@
   loadVoices();
   if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = loadVoices;
   setupRecognition();
-  setPrivacyGateOpen(true);
-  setMasterEnabled(true);
+  setPrivacyGateOpen(false);
 })();
