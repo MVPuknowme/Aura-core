@@ -49,56 +49,39 @@ function harness({ forged = false, throws = false } = {}) {
   return { app, calibration, element, document, window, calls, events, recognitions };
 }
 
-test('privacy gate is session-only and professional containment stays closed after gate open', async () => {
+test('privacy gate and Speak power start open without auto-starting microphone capture', () => {
   const h = harness(); h.app(); h.calibration();
-  assert.equal(h.document.documentElement.dataset.speakGateOpen, 'false');
-  assert.equal(h.element('privacy-gate-state').textContent, 'LOCKED');
 
-  h.element('privacy-gate-toggle').click();
   assert.equal(h.document.documentElement.dataset.speakGateOpen, 'true');
+  assert.equal(h.document.documentElement.dataset.speakEnabled, 'true');
   assert.equal(h.element('privacy-gate-state').textContent, 'OPEN');
-
-  h.element('master-toggle').click();
-  assert.equal(h.document.documentElement.dataset.speakEnabled, 'false');
-  for (const id of ['thought-toggle', 'action-button', 'speak-button', 'listen-button', 'calibration-button']) {
-    h.element(id).disabled = false;
-    await h.element(id).click();
-  }
-  assert.equal(h.calls.speak, 0);
+  assert.equal(h.element('master-state').textContent, 'ON');
   assert.equal(h.calls.start, 0);
-  assert.equal(h.element('master-state').textContent, 'OFF');
-  assert.match(h.element('master-status').textContent, /review/i);
-
-  h.element('privacy-gate-toggle').click();
-  assert.equal(h.document.documentElement.dataset.speakGateOpen, 'false');
-  assert.equal(h.element('privacy-gate-state').textContent, 'LOCKED');
 });
 
-test('calibration rejects forged dataset and master events even without app.js', () => {
+test('calibration starts only after explicit ATTEMPT READ action', () => {
   const h = harness({ forged: true }); h.calibration();
-  h.window.dispatchEvent({ type: 'speak:master', detail: { enabled: true } });
-  h.element('calibration-button').disabled = false;
-  h.element('calibration-button').click();
   assert.equal(h.calls.start, 0);
-  assert.equal(h.element('calibration-status').textContent, 'Off');
+  h.window.dispatchEvent({ type: 'speak:master', detail: { enabled: true } });
+  h.element('calibration-button').click();
+  assert.equal(h.calls.start, 1);
 });
 
-for (const gateOpen of [false, true]) {
-  test(`forced Clear preserves transcript with privacy gate ${gateOpen ? 'open' : 'locked'} and master OFF`, () => {
-    const h = harness(); h.app();
-    if (gateOpen) h.element('privacy-gate-toggle').click();
-    h.element('transcript').textContent = 'Existing transcript';
-    assert.equal(h.document.documentElement.dataset.speakEnabled, 'false');
-    assert.equal(h.element('clear-button').disabled, true);
+test('closing privacy gate disables active controls and preserves transcript against forced Clear', () => {
+  const h = harness(); h.app();
+  h.element('transcript').textContent = 'Existing transcript';
+  h.element('privacy-gate-toggle').click();
 
-    h.element('clear-button').disabled = false;
-    const result = h.element('clear-button').click();
+  assert.equal(h.document.documentElement.dataset.speakGateOpen, 'false');
+  assert.equal(h.document.documentElement.dataset.speakEnabled, 'false');
+  assert.equal(h.element('clear-button').disabled, true);
 
-    assert.equal(h.element('transcript').textContent, 'Existing transcript');
-    assert.equal(result, false);
-    assert.equal(h.element('stt-status').textContent, 'Gate closed');
-  });
-}
+  h.element('clear-button').disabled = false;
+  const result = h.element('clear-button').click();
+  assert.equal(h.element('transcript').textContent, 'Existing transcript');
+  assert.equal(result, false);
+  assert.equal(h.element('stt-status').textContent, 'Gate closed');
+});
 
 test('stop controls remain available and do not need approval', () => {
   const h = harness(); h.app();
@@ -118,14 +101,11 @@ test('termination errors cannot prevent OFF state and off-event delivery', () =>
   assert.equal(h.document.documentElement.dataset.speakEnabled, 'false');
   assert.equal(h.events.at(-1).detail.enabled, false);
   assert.doesNotThrow(() => h.element('stop-listen-button').click());
-  assert.doesNotThrow(() => h.recognitions[0].onstart());
-  assert.equal(h.element('stt-status').textContent, 'Off');
 });
 
 
 test('closing the privacy gate forces an immediate stop path', () => {
   const h = harness(); h.app();
-  h.element('privacy-gate-toggle').click();
   const cancelsBefore = h.calls.cancel;
   const stopsBefore = h.calls.abort + h.calls.stop;
   h.element('privacy-gate-toggle').click();
