@@ -82,8 +82,8 @@
     document.documentElement.dataset.speakGateOpen = String(privacyGateOpen);
     privacyGateToggle.setAttribute('aria-checked', String(privacyGateOpen));
     privacyGateToggle.classList.toggle('active', privacyGateOpen);
-    privacyGateState.textContent = privacyGateOpen ? 'OPEN' : 'LOCKED';
-    setStatus(privacyGateStatus, privacyGateOpen ? 'Session gate open' : 'Locked');
+    privacyGateState.textContent = privacyGateOpen ? 'ON' : 'OFF';
+    setStatus(privacyGateStatus, privacyGateOpen ? 'Gate open' : 'Gate closed');
 
     if (!privacyGateOpen) {
       setMasterEnabled(false);
