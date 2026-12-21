@@ -4,8 +4,8 @@ Speak is a local-first browser speech interface inside Aura-core.
 
 ## Current rebuild
 
-- **Speak has a visible in-app gate switch that starts OFF on every load.**
-- **Turning the gate switch ON opens the session gate and powers Speak. Turning it OFF immediately stops speech/listening.**
+- **Speak has a visible in-app gate switch. First run defaults OFF; after that, the user's ON/OFF choice is remembered on the same device/browser.**
+- **If the saved gate is ON, reopening Speak immediately powers the assistive interface ready. Turning the gate OFF immediately stops speech/listening and the OFF choice is remembered.**
 - **Microphone capture still requires an explicit Start Listening or ATTEMPT READ action.**
 - Text-to-speech using the browser `speechSynthesis` API.
 - Speech-to-text using `SpeechRecognition` or `webkitSpeechRecognition` when available.
@@ -19,12 +19,14 @@ Speak is a local-first browser speech interface inside Aura-core.
 
 Speak uses a visible session switch:
 
-1. Each page load starts with the **Speak gate OFF** and Speak power OFF.
-2. Turning the **Speak gate ON** opens the session gate and powers Speak.
-3. Turning the gate OFF immediately forces Speak OFF and stops active speech/listening.
-4. Microphone capture never starts automatically; speech recognition requires an explicit **Start listening** or **ATTEMPT READ** action.
-5. Stop/OFF controls remain available even while the gate is closed.
-6. No gate state is permission to collect unrelated device, network, Bluetooth, or third-party data.
+1. If no preference has ever been saved, Speak defaults **OFF**.
+2. Turning the **Speak gate ON** opens the gate, powers Speak, and saves ON locally.
+3. Reopening the app/page restores the saved gate choice. A saved ON state makes Speak immediately ready for assistance.
+4. Turning the gate OFF immediately forces Speak OFF, stops active speech/listening, and saves OFF locally.
+5. Microphone capture never starts automatically; speech recognition requires an explicit **Start listening** or **ATTEMPT READ** action.
+6. Stop/OFF controls remain available even while the gate is closed.
+7. Clearing browser/site storage or some private-browsing modes can remove the saved preference.
+8. No gate state is permission to collect unrelated device, network, Bluetooth, or third-party data.
 
 The gate is a user-control boundary. It is not a medical, legal, or regulatory approval mechanism.
 
