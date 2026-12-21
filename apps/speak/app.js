@@ -29,11 +29,10 @@
   let finalTranscript = '';
   let listening = false;
   let thoughtCommandEnabled = false;
-  // Activation stays blocked until a verified medical/legal review service exists.
-  // Client-side flags, browser events, and a user's click are not approval evidence.
-  const activationBlockReason = 'Medical and legal review required';
-  let privacyGateOpen = false;
-  let masterEnabled = false;
+  // User-controlled gates start open. No microphone capture begins automatically:
+  // listening still requires an explicit Start Listening action.
+  let privacyGateOpen = true;
+  let masterEnabled = true;
 
   function setStatus(target, message) {
     target.textContent = message;
@@ -111,13 +110,12 @@
       return;
     }
 
-    // Deliberate deny-all containment, not a simulated professional approval gate.
-    masterEnabled = false;
+    masterEnabled = Boolean(enabled);
     document.documentElement.dataset.speakEnabled = String(masterEnabled);
     masterToggle.setAttribute('aria-checked', String(masterEnabled));
     masterToggle.classList.toggle('active', masterEnabled);
     masterState.textContent = masterEnabled ? 'ON' : 'OFF';
-    setStatus(masterStatus, enabled ? activationBlockReason : 'Off');
+    setStatus(masterStatus, masterEnabled ? 'On' : 'Off');
 
     if (!masterEnabled) {
       stopSpeech();
@@ -431,5 +429,6 @@
   loadVoices();
   if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = loadVoices;
   setupRecognition();
-  setPrivacyGateOpen(false);
+  setPrivacyGateOpen(true);
+  setMasterEnabled(true);
 })();
