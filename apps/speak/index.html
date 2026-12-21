@@ -16,7 +16,7 @@
     <header class="hero">
       <div class="eyebrow">AURA · SPEAK</div>
       <h1>Say it. Hear it. Keep control.</h1>
-      <p class="lede">A user-controlled speech interface for text-to-speech and browser speech recognition. Use the Speak gate switch to turn the app on for the session. Microphone capture begins only after you explicitly press Start listening. Some browser speech services may process audio remotely.</p>
+      <p class="lede">A user-controlled speech interface for text-to-speech and browser speech recognition. Use the Speak gate switch to choose whether the app stays ready across reopen. Microphone capture begins only after you explicitly press Start listening. Some browser speech services may process audio remotely.</p>
     </header>
 
 
@@ -24,7 +24,7 @@
       <div class="section-heading">
         <div>
           <h2 id="privacy-gate-heading">Privacy gate</h2>
-          <p class="hint command-hint">Use this switch to open or close Speak for the current session.</p>
+          <p class="hint command-hint">Use this switch to open or close Speak. Your choice is remembered on this device/browser.</p>
         </div>
         <span id="privacy-gate-status" class="status" aria-live="polite">Locked</span>
       </div>
@@ -32,7 +32,7 @@
         <span>Speak gate</span>
         <strong id="privacy-gate-state">OFF</strong>
       </button>
-      <p id="privacy-gate-help" class="hint small-hint">The switch starts OFF on each page load. Turning it ON opens the session gate and powers Speak. Turning it OFF immediately stops speech/listening. Microphone capture still requires an explicit Start listening or ATTEMPT READ action.</p>
+      <p id="privacy-gate-help" class="hint small-hint">The first run defaults OFF. After you choose ON or OFF, Speak remembers that choice on this device/browser. If ON, reopening Speak powers it ready immediately. Turning it OFF immediately stops speech/listening. Microphone capture still requires an explicit Start listening or ATTEMPT READ action.</p>
     </section>
 
     <section class="card command-card" aria-labelledby="master-heading">
