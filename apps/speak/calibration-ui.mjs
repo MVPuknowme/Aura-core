@@ -8,9 +8,9 @@ const scoreEl = document.getElementById('calibration-score');
 
 let target = pickCalibrationTarget();
 let activeRead = null;
-// A DOM dataset or custom event cannot establish professional review/consent.
-// Keep this independent microphone entry point closed pending a verified service.
-let masterEnabled = false;
+// Follow the app's user-controlled master state. Calibration never starts
+// automatically; it still requires an explicit ATTEMPT READ action.
+let masterEnabled = document.documentElement.dataset.speakEnabled === 'true';
 
 targetEl.textContent = target;
 
@@ -27,7 +27,7 @@ function setResult(result, rawObserved) {
 }
 
 function syncMasterState(enabled) {
-  masterEnabled = false;
+  masterEnabled = Boolean(enabled);
   if (!masterEnabled && activeRead) {
     try {
       activeRead.stop();
