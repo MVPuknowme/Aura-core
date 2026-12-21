@@ -4,8 +4,9 @@ Speak is a local-first browser speech interface inside Aura-core.
 
 ## Current rebuild
 
-- **Speak privacy gate OPEN by default on every load; the user can close it at any time to force an immediate stop.**
-- **Speak master power ON by default while the privacy gate is open. Microphone capture still requires an explicit Start Listening or ATTEMPT READ action.**
+- **Speak has a visible in-app gate switch that starts OFF on every load.**
+- **Turning the gate switch ON opens the session gate and powers Speak. Turning it OFF immediately stops speech/listening.**
+- **Microphone capture still requires an explicit Start Listening or ATTEMPT READ action.**
 - Text-to-speech using the browser `speechSynthesis` API.
 - Speech-to-text using `SpeechRecognition` or `webkitSpeechRecognition` when available.
 - Large iOS-friendly **ACTION** button.
@@ -16,13 +17,14 @@ Speak is a local-first browser speech interface inside Aura-core.
 
 ## Privacy gate + user-control policy
 
-Speak starts ready for use, with both the **privacy gate OPEN** and **Speak power ON**.
+Speak uses a visible session switch:
 
-1. Closing the privacy gate immediately forces Speak OFF and stops active speech/listening.
-2. Reopening the gate restores permission to use Speak controls.
-3. Microphone capture never starts automatically; speech recognition requires an explicit **Start listening** or **ATTEMPT READ** action.
-4. Stop/OFF controls remain available even while the gate is closed.
-5. No gate state is permission to collect unrelated device, network, Bluetooth, or third-party data.
+1. Each page load starts with the **Speak gate OFF** and Speak power OFF.
+2. Turning the **Speak gate ON** opens the session gate and powers Speak.
+3. Turning the gate OFF immediately forces Speak OFF and stops active speech/listening.
+4. Microphone capture never starts automatically; speech recognition requires an explicit **Start listening** or **ATTEMPT READ** action.
+5. Stop/OFF controls remain available even while the gate is closed.
+6. No gate state is permission to collect unrelated device, network, Bluetooth, or third-party data.
 
 The gate is a user-control boundary. It is not a medical, legal, or regulatory approval mechanism.
 
