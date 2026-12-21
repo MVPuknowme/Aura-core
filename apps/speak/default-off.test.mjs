@@ -6,11 +6,12 @@ const app = await readFile(new URL('./app.js', import.meta.url), 'utf8');
 const calibrationUi = await readFile(new URL('./calibration-ui.mjs', import.meta.url), 'utf8');
 const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
 
-test('Speak gate switch and master power start off', () => {
+test('Speak gate defaults off only when there is no saved user choice', () => {
+  assert.match(app, /const gateStorageKey = 'aura\.speak\.gate';/);
   assert.match(app, /let privacyGateOpen = false;/);
-  assert.match(app, /let masterEnabled = false;/);
-  assert.match(app, /setPrivacyGateOpen\(false\);/);
-  assert.doesNotMatch(app, /setPrivacyGateOpen\(true\);\s*setMasterEnabled\(true\);/);
+  assert.match(app, /readSavedGatePreference\(\)/);
+  assert.match(app, /setPrivacyGateOpen\(readSavedGatePreference\(\), \{ persist: false \}\);/);
+  assert.match(app, /setItem\(gateStorageKey, enabled \? 'on' : 'off'\)/);
 });
 
 test('calibration follows the app master state but does not auto-start recognition', () => {
@@ -18,7 +19,7 @@ test('calibration follows the app master state but does not auto-start recogniti
   assert.doesNotMatch(calibrationUi, /read\.start\(\);\s*$/m);
 });
 
-test('initial UI advertises gate switch and power off', () => {
+test('first-render UI advertises gate switch and power off before saved state is restored', () => {
   assert.match(html, /id="privacy-gate-status"[^>]*>Locked<\/span>/);
   assert.match(html, /id="privacy-gate-toggle"[^>]*aria-checked="false"/);
   assert.match(html, /id="privacy-gate-state">OFF<\/strong>/);
