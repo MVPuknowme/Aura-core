@@ -4,18 +4,20 @@ Founder-directed requirements, October 1, 2026. Applies to SKYGRID-controlled Sp
 deployments and comparable assistive-tool integrations. Abuse prohibitions apply
 across device types, operating systems, apps, AI services, and contractors.
 
-## Current containment
+## Current user-control gate
 
-Speak activation is denied unconditionally in this change. A click, local approval
-flag, DOM dataset, or custom event cannot enable speech output, recognition, or
-calibration. Stop and OFF remain available even when browser termination APIs
-throw. This is intentional containment while an approval system is absent.
+The baseline Speak app now exposes a visible in-app session switch. It starts
+OFF on each page load. Turning the switch ON opens the session gate and powers
+Speak; turning it OFF immediately stops speech/listening and returns the app to
+the closed state. Microphone capture does not begin merely because the switch
+is ON: Start listening or ATTEMPT READ still requires an explicit user action.
 
-No person is approved by this change. It is not an operating-system/network
-firewall, a medical certification, or an authorization service. It cannot control
-unrelated apps, modified source, browser extensions, or other people's devices.
+This switch is a local user-control mechanism. It is not an operating-system or
+network firewall, medical certification, legal approval, regulatory clearance,
+or authorization service. It cannot control unrelated apps, modified source,
+browser extensions, or other people's devices.
 
-## Requirements before introducing a grant path
+## Requirements before introducing a professional-review grant path
 
 1. Medical representation: verify the identity and relevant professional license
    of a qualified reviewer; record a signed assessment of the intended use,
@@ -69,16 +71,15 @@ all accessibility tools legally require doctors and lawyers.
 
 ## Release verification
 
-Run `node --test tests/speak-review-lock.test.mjs`. The tests exercise actual app
-handlers with fake browser APIs, including forged enable signals and throwing
-termination APIs. They do not establish real-device behavior, regulatory
-approval, or successful operation of a future authorization backend.
+Run `node --test tests/speak-review-lock.test.mjs`. The tests exercise the
+in-app gate switch, OFF/Stop behavior, explicit microphone-start requirement,
+and termination handling with fake browser APIs. They do not establish
+real-device behavior, regulatory approval, or operation of any future
+professional-review backend.
 
-Before merging/deploying, review the intentional loss of activation, notify
-affected users, and arrange accessible support or continuity alternatives.
-Before permitting use, implement the trusted grant/revocation service and test
-scope mismatches, stale/replayed approvals, role spoofing, offline transitions,
-and ongoing-session cancellation on supported devices.
+Before a deployment that represents Speak as a regulated medical function or
+introduces a professional-review grant path, implement and validate the trusted
+grant/revocation controls described above.
 
 ## Regulatory context
 
