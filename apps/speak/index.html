@@ -16,7 +16,7 @@
     <header class="hero">
       <div class="eyebrow">AURA · SPEAK</div>
       <h1>Say it. Hear it. Keep control.</h1>
-      <p class="lede">A speech interface for text-to-speech and browser speech recognition. Activation is currently blocked pending medical and legal review. Some browser speech services may process audio remotely.</p>
+      <p class="lede">A user-controlled speech interface for text-to-speech and browser speech recognition. Speak starts ready, but microphone capture begins only after you explicitly press Start listening. Some browser speech services may process audio remotely.</p>
     </header>
 
 
@@ -24,15 +24,15 @@
       <div class="section-heading">
         <div>
           <h2 id="privacy-gate-heading">Privacy gate</h2>
-          <p class="hint command-hint">Speak starts locked on every page load. Opening this session gate is required before any activation attempt.</p>
+          <p class="hint command-hint">Speak starts with this session gate open. Close it at any time to force Speak OFF and stop speech/listening.</p>
         </div>
-        <span id="privacy-gate-status" class="status" aria-live="polite">Locked</span>
+        <span id="privacy-gate-status" class="status" aria-live="polite">Session gate open</span>
       </div>
-      <button id="privacy-gate-toggle" class="switch-button" type="button" role="switch" aria-checked="false" aria-describedby="privacy-gate-help">
+      <button id="privacy-gate-toggle" class="switch-button active" type="button" role="switch" aria-checked="true" aria-describedby="privacy-gate-help">
         <span>Session gate</span>
-        <strong id="privacy-gate-state">LOCKED</strong>
+        <strong id="privacy-gate-state">OPEN</strong>
       </button>
-      <p id="privacy-gate-help" class="hint small-hint">The gate is session-only and is never silently restored. Closing it immediately forces Speak OFF and stops speech/listening. Opening the gate does not bypass the separate professional-review containment.</p>
+      <p id="privacy-gate-help" class="hint small-hint">The gate starts open for each session. Closing it immediately forces Speak OFF and stops speech/listening. Reopening it restores permission to use Speak controls; microphone capture still requires an explicit listening action.</p>
     </section>
 
     <section class="card command-card" aria-labelledby="master-heading">
@@ -41,17 +41,17 @@
           <h2 id="master-heading">Basic controls</h2>
           <p class="hint command-hint">Master app control for Speak audio and microphone features. The privacy gate must be open first.</p>
         </div>
-        <span id="master-status" class="status" aria-live="polite">Off</span>
+        <span id="master-status" class="status" aria-live="polite">On</span>
       </div>
 
       <div class="command-controls">
-        <button id="master-toggle" class="switch-button" type="button" role="switch" aria-checked="false" aria-describedby="master-help">
+        <button id="master-toggle" class="switch-button active" type="button" role="switch" aria-checked="true" aria-describedby="master-help">
           <span>Speak power</span>
-          <strong id="master-state">OFF</strong>
+          <strong id="master-state">ON</strong>
         </button>
         <label>Volume <span id="volume-value">100%</span><input id="volume" type="range" min="0" max="1" value="1" step="0.05" aria-label="Speech output volume" /></label>
       </div>
-      <p id="master-help" class="hint small-hint">Speak stays OFF while the approval service is unavailable. Medical and legal review plus your informed consent are required before future activation. Stop and OFF remain available. Volume controls Speak text-to-speech output, not iPhone/iPad system volume.</p>
+      <p id="master-help" class="hint small-hint">Speak power starts ON while the privacy gate is open. You can turn it OFF at any time. Stop and OFF remain available, and microphone capture never starts until you explicitly request listening. Volume controls Speak text-to-speech output, not iPhone/iPad system volume.</p>
     </section>
 
     <section class="card command-card" aria-labelledby="command-heading">
