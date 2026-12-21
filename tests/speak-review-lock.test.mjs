@@ -49,12 +49,20 @@ function harness({ forged = false, throws = false } = {}) {
   return { app, calibration, element, document, window, calls, events, recognitions };
 }
 
-test('privacy gate and Speak power start open without auto-starting microphone capture', () => {
+test('Speak gate switch starts off and turns Speak on without auto-starting microphone capture', () => {
   const h = harness(); h.app(); h.calibration();
+
+  assert.equal(h.document.documentElement.dataset.speakGateOpen, 'false');
+  assert.equal(h.document.documentElement.dataset.speakEnabled, 'false');
+  assert.equal(h.element('privacy-gate-state').textContent, 'OFF');
+  assert.equal(h.element('master-state').textContent, 'OFF');
+  assert.equal(h.calls.start, 0);
+
+  h.element('privacy-gate-toggle').click();
 
   assert.equal(h.document.documentElement.dataset.speakGateOpen, 'true');
   assert.equal(h.document.documentElement.dataset.speakEnabled, 'true');
-  assert.equal(h.element('privacy-gate-state').textContent, 'OPEN');
+  assert.equal(h.element('privacy-gate-state').textContent, 'ON');
   assert.equal(h.element('master-state').textContent, 'ON');
   assert.equal(h.calls.start, 0);
 });
@@ -69,6 +77,7 @@ test('calibration starts only after explicit ATTEMPT READ action', () => {
 
 test('closing privacy gate disables active controls and preserves transcript against forced Clear', () => {
   const h = harness(); h.app();
+  h.element('privacy-gate-toggle').click();
   h.element('transcript').textContent = 'Existing transcript';
   h.element('privacy-gate-toggle').click();
 
@@ -106,6 +115,7 @@ test('termination errors cannot prevent OFF state and off-event delivery', () =>
 
 test('closing the privacy gate forces an immediate stop path', () => {
   const h = harness(); h.app();
+  h.element('privacy-gate-toggle').click();
   const cancelsBefore = h.calls.cancel;
   const stopsBefore = h.calls.abort + h.calls.stop;
   h.element('privacy-gate-toggle').click();
