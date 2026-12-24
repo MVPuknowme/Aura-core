@@ -1,17 +1,17 @@
 {
   "schema": "skygrid.atm.offline-test.v1",
-  "created_at": "2026-12-24T18:18:32.958015+00:00",
-  "base_revision": "8e166c5c729fd53ba04fabb206742be9732ed637",
+  "created_at": "2026-12-24T18:27:08.443492+00:00",
+  "base_revision": "9f5661964105f0bd86c40f56ec30be24c8c30bfb",
   "test_command": "node --test --test-reporter=tap tests/skygrid-atm.test.mjs",
-  "tests": 10,
-  "passed": 10,
+  "tests": 11,
+  "passed": 11,
   "failed": 0,
   "network_requests_from_tests": 0,
   "synthetic_provider_fixtures": true,
   "files_sha256": {
-    "lib/skygrid-atm.mjs": "88a8ec6708c4963c9a5a4c9b8ce98c9865231a883c7ee78cd2cf93ab3005657a",
+    "lib/skygrid-atm.mjs": "79cc6a1cee792bee37c33695a76e997da021d79b285becfbc3652ed3d6891745",
     "scripts/skygrid-atm.mjs": "32945fec22ea94be3b32a0fa2ebf48459896ed4357267a0cf73a8f62595ec460",
-    "tests/skygrid-atm.test.mjs": "21ff1145232534b51cd78776d17ec39e6d5a7c66f444dfcaef531b64128a2e32",
+    "tests/skygrid-atm.test.mjs": "9f45cda33c1b66d7cc76bcedabe5d8039da0923988a1c995b553032863cd1320",
     "docs/integrations/skygrid-atm.md": "a50e4efb763b8c117988da215657d595cdb37fc913b70d94241423f90a4f0253",
     "scripts/skygrid-firewall-source-summary.ps1": "0b555c827b48412cb18296bc2c090e72bf642554fe5c3cdd26cedd06cf776467",
     "package.json": "db957e981e54034bc44fa26aa7af936682b670c62a5ed79c34adf02a88baf4af"
@@ -27,5 +27,6 @@
     "full_monorepo_build",
     "deployment",
     "payment_authorization"
-  ]
+  ],
+  "regression": "Reproduced missing route fields on merged PR #287; fixed by returning the exact hash-bound fields; recomputed hash in test."
 }
