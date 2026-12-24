@@ -1,9 +1,9 @@
 {
   "format": "aura.pnpk",
   "version": "0.1.0",
-  "name": "SKYGRID digital ATM \u2014 offline implementation and tests",
-  "purpose": "Record synthetic local provider read and fail-closed intent checks; no live settlement evidence.",
-  "created_at": "2026-12-24T18:18:32.958015+00:00",
+  "name": "SKYGRID digital ATM \u2014 offline route-binding regression and tests",
+  "purpose": "Record synthetic local provider read and fail-closed intent checks including the route-binding regression; no live settlement evidence.",
+  "created_at": "2026-12-24T18:27:08.443492+00:00",
   "created_by": "Aura-Core ATM development test",
   "mode": "local",
   "openai_required": false,
@@ -30,17 +30,17 @@
     "device_activation"
   ],
   "inputs": [
-    "Aura-Core baseline 8e166c5c729fd53ba04fabb206742be9732ed637",
+    "Aura-Core merged PR #287 9f5661964105f0bd86c40f56ec30be24c8c30bfb",
     "Synthetic Stripe, Plaid and Allbridge fixtures; no private credentials"
   ],
   "expected_outputs": [
-    "10 passing local tests",
-    "Hash-bound HOLD intent drafts",
+    "11 passing local tests",
+    "Independently recomputable hash-bound HOLD intent drafts",
     "No fund movement"
   ],
   "proof_files": [
     "artifacts/pnpk/proofs/skygrid-atm-offline-test.json"
   ],
-  "proof_sha256": "eaebd36573e88929e850f2cbda66319b73ac90205edac59465da11516f0d29dd",
-  "checkpoint_recommendation": "Review draft PR; complete consent and restricted read-only credentials in a private deployment environment, provider conformance tests, and separate payment authorization review."
+  "proof_sha256": "f584317489cc4931ecf2a671c6b8f977a0cdb3c38f60b9ca34bb0ca2de5ac492",
+  "checkpoint_recommendation": "Review follow-up PR; complete consent and restricted read-only credentials in a private operator environment, provider conformance tests, and separate payment authorization review."
 }
