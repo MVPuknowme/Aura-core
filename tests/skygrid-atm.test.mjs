@@ -161,3 +161,18 @@ test('crypto intent binds exact configured token pair and atomic units, never im
   for (const n of ['0','1.01','1e6',String(2n ** 256n), 100]) assert.equal(prepareBridgeIntent(bridge, n).intent_hash, undefined);
   assert.equal(prepareBridgeIntent({}, '1000000').intent_hash, undefined);
 });
+
+test('crypto intent output preserves all hash-bound route fields for independently reviewing the receipt', async () => {
+  const { createHash } = await import('node:crypto');
+  const x = prepareBridgeIntent(bridge, '1000000', new Date('2026-12-24T18:00:00Z'));
+  const fields = ['intent_id', 'provider', 'source_chain', 'source_token', 'destination_chain', 'destination_token', 'amount_atomic', 'created_at'];
+  const binding = Object.fromEntries(fields.map(key => [key, x[key]]));
+  assert.equal(binding.source_chain, bridge.SKYGRID_ATM_BRIDGE_SOURCE_CHAIN);
+  assert.equal(binding.source_token, bridge.SKYGRID_ATM_BRIDGE_SOURCE_TOKEN);
+  assert.equal(binding.destination_chain, bridge.SKYGRID_ATM_BRIDGE_DESTINATION_CHAIN);
+  assert.equal(binding.destination_token, bridge.SKYGRID_ATM_BRIDGE_DESTINATION_TOKEN);
+  assert.equal(x.intent_hash, 'sha256:' + createHash('sha256').update(JSON.stringify(binding)).digest('hex'));
+  assertNoExecution(x);
+  assert.equal(x.status, 'HOLD');
+  assert.equal(x.fee_charged, false);
+});
