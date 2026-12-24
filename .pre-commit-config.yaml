@@ -1,0 +1,18 @@
+# Check the offline pilot and its CI inputs without rewriting signed fixtures.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: check-ast
+        files: ^tools/pnpk-u2/
+      - id: check-json
+        types: [file]
+        files: ^(package\.json|tools/pnpk-u2/.*\.(json|pnpk))$
+      - id: check-xml
+        types: [file]
+        files: ^tools/pnpk-u2/.*\.(xml|xsd)$
+      - id: check-yaml
+        files: ^(\.pre-commit-config\.yaml|\.github/workflows/ethicalcheck\.yml)$
+      - id: check-merge-conflict
+        args: [--assume-in-merge]
+        files: ^(tools/pnpk-u2/|\.pre-commit-config\.yaml|\.github/workflows/ethicalcheck\.yml|package\.json|docs/pnpk-transaction-preflight\.md)
