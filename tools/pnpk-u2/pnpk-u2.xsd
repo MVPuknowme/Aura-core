@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:p="urn:skygrid:pnpk:u2:1" targetNamespace="urn:skygrid:pnpk:u2:1"
+           elementFormDefault="qualified" attributeFormDefault="unqualified">
+  <xs:simpleType name="Digest"><xs:restriction base="xs:string">
+    <xs:pattern value="sha256:[0-9a-f]{64}"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="ExchangeId"><xs:restriction base="xs:string">
+    <xs:pattern value="[0-9a-f]{32}"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="Party"><xs:restriction base="xs:string">
+    <xs:pattern value="[a-z][a-z0-9._-]{0,63}"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="Utc"><xs:restriction base="xs:dateTime">
+    <xs:pattern value="[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="Signature"><xs:restriction base="xs:base64Binary">
+    <xs:length value="64"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="Original"><xs:restriction base="xs:base64Binary">
+    <xs:minLength value="2"/><xs:maxLength value="65536"/>
+  </xs:restriction></xs:simpleType>
+  <xs:complexType name="Exchange">
+    <xs:attribute name="id" type="p:ExchangeId" use="required"/>
+    <xs:attribute name="createdAt" type="p:Utc" use="required"/>
+    <xs:attribute name="expiresAt" type="p:Utc" use="required"/>
+    <xs:attribute name="sender" type="p:Party" use="required"/>
+    <xs:attribute name="receiver" type="p:Party" use="required"/>
+    <xs:attribute name="senderKey" type="p:Digest" use="required"/>
+    <xs:attribute name="receiverKey" type="p:Digest" use="required"/>
+    <xs:attribute name="transactionHash" type="p:Digest" use="required"/>
+    <xs:attribute name="policyHash" type="p:Digest" use="required"/>
+    <xs:attribute name="runtimeHash" type="p:Digest" use="required"/>
+    <xs:attribute name="receiptHash" type="p:Digest" use="required"/>
+    <xs:attribute name="jsonHash" type="p:Digest" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="Ack">
+    <xs:simpleContent><xs:extension base="p:Signature">
+      <xs:attribute name="party" type="p:Party" use="required"/>
+      <xs:attribute name="exchangeHash" type="p:Digest" use="required"/>
+      <xs:attribute name="at" type="p:Utc" use="required"/>
+      <xs:attribute name="decision" type="xs:string" use="required" fixed="ACK"/>
+      <xs:attribute name="algorithm" type="xs:string" use="required" fixed="Ed25519"/>
+    </xs:extension></xs:simpleContent>
+  </xs:complexType>
+  <xs:element name="Receipt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Exchange" type="p:Exchange"/>
+        <xs:element name="OriginalJSON" type="p:Original"/>
+        <xs:element name="SenderAck" type="p:Ack"/>
+        <xs:element name="ReceiverAck" type="p:Ack"/>
+      </xs:sequence>
+      <xs:attribute name="u" type="xs:string" use="required" fixed="2"/>
+      <xs:attribute name="version" type="xs:string" use="required" fixed="1"/>
+      <xs:attribute name="mode" type="xs:string" use="required" fixed="controlled_pilot"/>
+      <xs:attribute name="sentinel" type="xs:string" use="required" fixed="fail_closed"/>
+      <xs:attribute name="synthetic" type="xs:string" use="required" fixed="true"/>
+      <xs:attribute name="executionAllowed" type="xs:string" use="required" fixed="false"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

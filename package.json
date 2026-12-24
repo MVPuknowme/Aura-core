@@ -17,6 +17,7 @@
         "operator:artifact-test": "node --test tests/skygrid-operator-artifact.test.mjs",
         "operator:startup-check": "node scripts/skygrid-operator-startup-check.mjs",
         "operator:preflight": "node scripts/skygrid-operator-preflight.mjs",
+        "pnpk:u2:test": "python -B tools/pnpk-u2/run_tests.py",
         "pnpk:validate": "node scripts/validate-pnpk.mjs",
         "pnpk:postbuild": "node scripts/run-pnpk-postbuild.mjs",
         "pnpk:postbuild-test": "node --test tests/pnpk-postbuild.test.mjs",
