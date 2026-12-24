@@ -20,6 +20,7 @@
         "operator:startup-check": "node scripts/skygrid-operator-startup-check.mjs",
         "operator:preflight": "node scripts/skygrid-operator-preflight.mjs",
         "pnpk:u2:test": "python -B tools/pnpk-u2/run_tests.py",
+        "pnpk:v4:test": "python -B -m unittest discover -s tools/pnpk-u2 -p test_evidence_v4.py",
         "pnpk:validate": "node scripts/validate-pnpk.mjs",
         "pnpk:postbuild": "node scripts/run-pnpk-postbuild.mjs",
         "pnpk:postbuild-test": "node --test tests/pnpk-postbuild.test.mjs",
