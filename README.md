@@ -4,6 +4,20 @@
 
 [Run the Windows monitor or open the offline dashboard](network-integrity/README.md). Check Wi-Fi degradation, local firewall status and device counts, then verify the minimized PNPK report. Sharing is off by default. Try the synthetic exercise with `node network-integrity/staging.mjs --smoke`.
 
+## Restore shell script permissions
+
+If a copy or archive lost its execute bits, run these commands from the Aura-Core root on Linux, macOS or WSL with Bash and Python 3. Use a filesystem with POSIX permissions.
+
+```bash
+bash chmod.sh           # Preview only
+bash chmod.sh --apply   # Add owner execute permission
+bash chmod.sh --check   # Exit 1 if any owner execute bit is missing
+```
+
+The helper checks itself, `Wake-SKYGRID.sh`, `ios/SKYGRIDLink/verify.sh` and `scripts/skygrid-ramp-smoke.sh`. To include an existing xFormers helper, append `--xformers "/path/to/scripts/build.sh"` to each command. Relative helper paths start in your current directory.
+
+All selected files must be regular Bash scripts you own. Use real paths without symlinks, hard links or special mode bits. An invalid target stops the preflight before any writes. Errors return 2. The helper never runs the target scripts or installs software.
+
 ## AuraSky umbrella and ownership
 
 [AuraSky — SKYGRID-protocol](https://aurasky.Skygrid-protocol.net) is the umbrella for Aura-Core, PNPK and Auto-Drill.
