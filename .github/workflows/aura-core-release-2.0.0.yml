@@ -1,0 +1,71 @@
+name: Publish Aura-Core v2.0.0 source
+on:
+  push:
+    branches: ['release/2.0.0']
+    paths: ['.github/workflows/aura-core-release-2.0.0.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aura-core-release-2-0-0
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'MVPuknowme/Aura-core' && github.actor == 'MVPuknowme' && github.ref == 'refs/heads/release/2.0.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SOURCE: '9f5661964105f0bd86c40f56ec30be24c8c30bfb'
+      GH_REPO: MVPuknowme/Aura-core
+    steps:
+      - name: Archive the tested stable commit without running repository code
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q source
+          git -C source fetch --depth=1 --no-tags https://github.com/MVPuknowme/Aura-core.git refs/heads/MVPuknowme
+          test "$(git -C source rev-parse FETCH_HEAD)" = "$SOURCE"
+          test "$(git -C source rev-parse 'FETCH_HEAD^{tree}')" = '9b92b5cc5a6204556ccc923430953d03b22157d3'
+          git -C source archive --format=tar --prefix=Aura-core-2.0.0/ "$SOURCE" > code.tar
+          test "$(git get-tar-commit-id < code.tar)" = "$SOURCE"
+          tar -tf code.tar > paths.txt
+          grep -Fxq 'Aura-core-2.0.0/package.json' paths.txt
+          grep -Fxq 'Aura-core-2.0.0/LICENSE' paths.txt
+          grep -Fxq 'Aura-core-2.0.0/tools/pnpk-u2/run_tests.py' paths.txt
+          gzip -n -9 code.tar
+          gzip -t code.tar.gz
+          sha256sum code.tar.gz | tee SHA256SUMS
+          cat > notes.md <<'RELEASE_NOTES'
+          **SKYGRID Protocol (skygrid-protocol.net) · SKYGRID Emergency Data On-Ramp**
+
+          Aura-Core 2.0 packages the controlled-pilot source at [9f56619](https://github.com/MVPuknowme/Aura-core/commit/9f5661964105f0bd86c40f56ec30be24c8c30bfb).
+
+          ## Highlights
+
+          - [Network Integrity Monitor](https://github.com/MVPuknowme/Aura-core/tree/v2.0.0/network-integrity) checks Wi-Fi, DNS and firewall status on Windows and produces a minimized report.
+          - [SKYGRID Link for iPhone](https://github.com/MVPuknowme/Aura-core/tree/v2.0.0/ios/SKYGRIDLink) lets an operator select a Bluetooth accessory and choose whether to send a one-time link check. Build the app from source with Xcode.
+          - [PNPK XML u=2](https://github.com/MVPuknowme/Aura-core/tree/v2.0.0/tools/pnpk-u2) verifies two independent acknowledgments of the same exchange in an offline lab. It rejects expired, altered and replayed receipts.
+          - [Local wallet diagnostics](https://github.com/MVPuknowme/Aura-core/blob/v2.0.0/docs/integrations/skygrid-atm.md) check provider configuration and prepare transaction previews. Payment execution, wallet signing and broadcasting stay disabled in the diagnostic tool.
+
+          ## Using this release
+
+          Download `code.tar.gz` for the source tree. The root project uses Node.js 24.x and pnpm 10.23.0. The offline PNPK lab lists its Python requirements separately. Component and protocol versions remain independent of the Aura-Core release number.
+
+          [Compare with v0.1.0](https://github.com/MVPuknowme/Aura-core/compare/v0.1.0...v2.0.0)
+          RELEASE_NOTES
+          printf '\n**SHA-256**  `%s`\n' "$(cut -d ' ' -f 1 SHA256SUMS)" >> notes.md
+
+      - name: Publish only if the target is still current and the version is unused
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/branches/MVPuknowme" --jq .commit.sha)" = "$SOURCE"
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = v0.1.0
+          test "$(gh api "repos/$GH_REPO/git/matching-refs/tags/v2.0.0" --jq length)" = 0
+          sha256sum --check SHA256SUMS
+          gh release create v2.0.0 code.tar.gz SHA256SUMS --target "$SOURCE" --latest \
+            --title 'Aura-Core v2.0.0' --notes-file notes.md
