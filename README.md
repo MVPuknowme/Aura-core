@@ -4,6 +4,20 @@
 
 [Run the Windows monitor or open the offline dashboard](network-integrity/README.md). Check Wi-Fi degradation, local firewall status and device counts, then verify the minimized PNPK report. Sharing is off by default. Try the synthetic exercise with `node network-integrity/staging.mjs --smoke`.
 
+## Restore shell script permissions
+
+If a copy or archive lost its execute bits, run these commands from the Aura-Core root on Linux, macOS or WSL with Bash and Python 3. Use a filesystem with POSIX permissions.
+
+```bash
+bash chmod.sh           # Preview only
+bash chmod.sh --apply   # Add owner execute permission
+bash chmod.sh --check   # Exit 1 if any owner execute bit is missing
+```
+
+The helper checks itself, `Wake-SKYGRID.sh`, `ios/SKYGRIDLink/verify.sh` and `scripts/skygrid-ramp-smoke.sh`. To include an existing xFormers helper, append `--xformers "/path/to/scripts/build.sh"` to each command. Relative helper paths start in your current directory.
+
+All selected files must be regular Bash scripts you own. Use real paths without symlinks, hard links or special mode bits. An invalid target stops the preflight before any writes. Errors return 2. The helper never runs the target scripts or installs software.
+
 ## AuraSky umbrella and ownership
 
 [AuraSky — SKYGRID-protocol](https://aurasky.Skygrid-protocol.net) is the umbrella for Aura-Core, PNPK and Auto-Drill.
@@ -20,6 +34,13 @@
 - **Payment status:** missing, stale, contradictory or unverified payment evidence blocks a paid-use assessment. Unpaid/partially paid use remains visible for reconciliation. No automatic bank charge, wallet signature, payout or compute activation is introduced.
 
 See [PNPK integration notes](docs/integrations/pnpk-integration.md), [transaction-preview setup](docs/pnpk-transaction-preflight.md), and [Auto-Drill lease-use integration](docs/integrations/autodrill-lease-use.md). These features are under review in [PR #252](https://github.com/MVPuknowme/Aura-core/pull/252); no claim of live deployment or paid revenue follows from the README.
+
+## Daily improvement
+
+**ADA at Pro status** is the daily improvement principle for Aura-Core and PNPKP.
+We don’t expect perfection. Each day we check one result, correct what we can, and show the evidence for any progress we claim.
+
+See the [Aura-Core governing principles](docs/aura-utility-manager-ai-v1-doctrine.md#2-governing-principles) and the [PNPKP daily review](codex/pnpk/README.md#pnpkp-daily-review).
 
 ## What it is
 

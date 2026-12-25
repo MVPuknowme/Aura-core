@@ -80,3 +80,22 @@ The Linux launcher applies inherited syscall restrictions to the test process an
 The [runtime validator](../../scripts/validate-pnpk.mjs) checks the supplied synthetic runtime fixture, including the network integrity and emergency mock policies. The [Node adapter](bridge.mjs) uses the existing [transaction library](../../lib/pnpk-transaction-preflight.mjs) to verify the original receipt against local inputs. No provider is configured. The fixture generator supplies an in-memory test double.
 
 The suite includes the [existing transaction tests](../../tests/pnpk-transaction-preflight.test.mjs) and u=2 tests. It does not invoke post-build, deployment or a live service. This tool is opt-in. For the JSON-only path, see [transaction preflight](../../docs/pnpk-transaction-preflight.md).
+
+## Offline evidence v4: 1auth / PNPK=2
+
+The `pnpk.evidence.v4` configuration separates **1auth** (SKYGRID Protocol's application-level authentication label) from **PNPK=2** (the evidence validation layer). Coinbase's provider-side OAuth2 and scoped permissions remain required; 1auth does not replace, disable, or bypass them.
+
+This separate opt-in evidence profile is not the signed `urn:skygrid:pnpk:u2:1` exchange schema above. It never accepts an XML `RECEIVED` label or a bare return value as verification, and it cannot grant read-write wallet access. The exact configuration requires `u="2"`, `expected_return=2`, read-only, and fail-closed HOLD. No live provider transport, trust registry or credential handler is installed.
+
+From the repository root:
+
+```bash
+npm run pnpk:v4:test
+python -B tools/pnpk-u2/evidence_v4.py tools/pnpk-u2/evidence-v4.xml
+# Optional: inspect a private local binary Safari archive; never commit the archive.
+python -B tools/pnpk-u2/evidence_v4.py tools/pnpk-u2/evidence-v4.xml --archive /path/to/private.webarchive
+```
+
+A successful local inspection returns exit 0 with `authorization_gate: HOLD`, `provider_return: null` and `return_match: NOT_VERIFIED`. Exit 2 means rejected input. The optional archive check reports a SHA-256 and static client error observation, not authenticated provider evidence. OAuth query values and other archived content are not emitted. No wallet signing, transaction broadcasting, provider account changes, or financial authorization is supported. A future live flow requires an independently authenticated response bound to the request, verified scopes and policy, and operation-specific authority.
+
+The isolated standard-library tests use only synthetic archives. Current signed U2 and transaction validators are unchanged.
