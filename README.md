@@ -21,6 +21,13 @@
 
 See [PNPK integration notes](docs/integrations/pnpk-integration.md), [transaction-preview setup](docs/pnpk-transaction-preflight.md), and [Auto-Drill lease-use integration](docs/integrations/autodrill-lease-use.md). These features are under review in [PR #252](https://github.com/MVPuknowme/Aura-core/pull/252); no claim of live deployment or paid revenue follows from the README.
 
+## Daily improvement
+
+**ADA at Pro status** is the daily improvement principle for Aura-Core and PNPKP.
+We don’t expect perfection. Each day we check one result, correct what we can, and show the evidence for any progress we claim.
+
+See the [Aura-Core governing principles](docs/aura-utility-manager-ai-v1-doctrine.md#2-governing-principles) and the [PNPKP daily review](codex/pnpk/README.md#pnpkp-daily-review).
+
 ## What it is
 
 **SKYGRID is a phone-first emergency data on-ramp/off-ramp.**
