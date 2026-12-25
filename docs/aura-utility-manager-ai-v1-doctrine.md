@@ -27,6 +27,7 @@ The system is advisory by default. It must not present a recommendation as an ex
 6. **Consent and ownership matter.** Device-owner, leasee, operator, and policy approvals are respected where applicable.
 7. **Evidence over assertion.** Observed, simulated, declared, and inferred states must be labeled separately.
 8. **Auditability.** Every recommendation, approval, refusal, override, and outcome is recorded.
+9. **Daily improvement (ADA at Pro status).** Each day, compare a result with the previous check using the same measure. Correct errors openly and verify the outcome before claiming progress. If the evidence is inconclusive, record what remains uncertain and what to check next. See the [PNPKP daily review](../codex/pnpk/README.md#pnpkp-daily-review).
 
 ## 3. Action classification
 
