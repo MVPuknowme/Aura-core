@@ -1,2 +1,5 @@
 /Wake-SKYGRID.sh text eol=lf
+/chmod.sh text eol=lf
+/ios/SKYGRIDLink/verify.sh text eol=lf
+/scripts/skygrid-ramp-smoke.sh text eol=lf
 /wake.mjs text eol=lf

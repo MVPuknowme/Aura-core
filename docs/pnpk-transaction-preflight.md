@@ -43,3 +43,10 @@ No deployment or provider credential was configured in this change. Unit and tra
 Proposed copy: **PNPK: preview asset movements and flag risky permissions before you sign.** Proposed price: USD 0.01 per assessment, subject to measuring provider cost and demand. No charge, payment integration, booked revenue, insurance or guaranteed protection is implemented. A paid pilot needs live-provider conformance, security review, integration with a consenting wallet/customer, usage metering and the approved Bancorp payment path. Keep marketing bounded to the supported checks above.
 
 No Bluetooth scan is required. No Bluetooth tool is available in this workspace; no device connection or scan occurred.
+
+## Optional offline XML u=2 pilot
+
+Run `npm run pnpk:u2:test` with the [offline prerequisites and example commands](../tools/pnpk-u2/README.md).
+The synthetic adapter binds two role-specific acknowledgements to one unchanged JSON preflight.
+It uses this repository's validator and transaction library, keeps a local first-use ledger
+and grants no execution or wallet authority. Existing JSON clients need no changes.

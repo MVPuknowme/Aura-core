@@ -1,0 +1,10 @@
+{
+  "sender": {
+    "id": "lab.sender",
+    "publicKey": "dJ8lVh/YogB5qq7PoewK57QgohW9Nm9VtILUtzTvapY="
+  },
+  "receiver": {
+    "id": "lab.receiver",
+    "publicKey": "YtoF3x6HKoWMUBm+WgkY6bEnaf3WC1I2XoO+wSscnZ8="
+  }
+}

@@ -1,0 +1,60 @@
+name: SKYGRID Scroll and Base Watch-Only Wallet
+
+on:
+  pull_request:
+    paths:
+      - "lib/skygrid-watch-only-wallet.mjs"
+      - "lib/autodrill-helm.mjs"
+      - "scripts/skygrid-helm-plan.mjs"
+      - "api/skygrid/helm.js"
+      - "build-pads/local/build-pad-01.local.json"
+      - "api/wallet/watch-only.mjs"
+      - "src/agentkit/create-skygrid-watch-only-agentkit.mjs"
+      - "scripts/skygrid-wallet-read.mjs"
+      - "scripts/skygrid-local-runtime-router.mjs"
+      - "tests/skygrid-watch-only-*.test.mjs"
+      - "Dockerfile.operator"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/skygrid-watch-only-wallet.yml"
+  push:
+    branches: [MVPuknowme]
+    paths:
+      - "lib/skygrid-watch-only-wallet.mjs"
+      - "lib/autodrill-helm.mjs"
+      - "scripts/skygrid-helm-plan.mjs"
+      - "api/skygrid/helm.js"
+      - "build-pads/local/build-pad-01.local.json"
+      - "api/wallet/watch-only.mjs"
+      - "src/agentkit/create-skygrid-watch-only-agentkit.mjs"
+      - "scripts/skygrid-wallet-read.mjs"
+      - "scripts/skygrid-local-runtime-router.mjs"
+      - "tests/skygrid-watch-only-*.test.mjs"
+      - "Dockerfile.operator"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/skygrid-watch-only-wallet.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch-only-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Install pinned dependencies
+        run: corepack pnpm install --frozen-lockfile --ignore-scripts
+      - name: Test real AgentKit and public-read contract
+        run: corepack pnpm run wallet:watch-only:test
+      - name: Check existing wallet routing and operator artifact
+        run: |
+          node scripts/test-local-wallet-routing.mjs
+          node --test tests/skygrid-operator-artifact.test.mjs

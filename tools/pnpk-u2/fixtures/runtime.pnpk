@@ -1,0 +1,282 @@
+{
+  "pnpk_version": "1.3.0",
+  "pnpk_profile": "runtime-policy",
+  "service": "SKYGRID Emergency Data On-Ramp",
+  "mode": "controlled_pilot",
+  "sentinel": "fail_closed",
+  "runtime_policy": {
+    "payment_execution": false,
+    "device_activation": false,
+    "production_failover": false,
+    "private_data_movement": false
+  },
+  "routes": {},
+  "platforms": {
+    "ethernet": {
+      "enabled": true,
+      "os_network_switching_allowed": false,
+      "interface_reconfiguration_allowed": false
+    },
+    "allbridge_core": {
+      "enabled": true,
+      "bridge_execution_allowed": false,
+      "wallet_signing_allowed": false,
+      "transaction_broadcast_allowed": false
+    },
+    "solana_playground": {
+      "enabled": true,
+      "wallet_signing_allowed": false,
+      "transaction_broadcast_allowed": false,
+      "program_deployment_allowed": false
+    }
+  },
+  "provisioning_router": {
+    "capacity_lease_delivery": {
+      "enabled": true,
+      "activation_grant_required": true,
+      "execution_authority": "none",
+      "partition_policy": {
+        "unallocated_space_only": true,
+        "automatic_shrink_allowed": false,
+        "delete_existing_partition_allowed": false,
+        "system_or_boot_disk_allowed": false,
+        "storage_layout_hash_match_required": true,
+        "rollback_proof_required": true
+      },
+      "commercial_model": {
+        "type": "shared_capacity_revenue_share",
+        "time_tiered": true,
+        "upfront_capacity_cost_usd": 0,
+        "skygrid_fee_bps": 350,
+        "capacity_owner_share_bps": 9650,
+        "settlement_basis": "verified_operating_revenue",
+        "invoice_required": true,
+        "revenue_event_receipt_required": true
+      }
+    },
+    "production_operations": {
+      "enabled": true,
+      "sentinel": "fail_closed",
+      "lanes": {
+        "network_relight": {
+          "enabled": true,
+          "exact_route_binding_required": true,
+          "signed_activation_grant_required": true,
+          "dual_approval_required": true,
+          "health_quorum_required": true,
+          "rollback_proof_required": true,
+          "receipt_required_before_and_after": true,
+          "max_activation_window_minutes": 15,
+          "autonomous_route_creation_allowed": false,
+          "third_party_network_mutation_allowed": false,
+          "os_interface_reconfiguration_allowed": false,
+          "payment_execution_allowed": false,
+          "wallet_signing_allowed": false,
+          "transaction_broadcast_allowed": false,
+          "trusted_signers_source": "operator_environment_only",
+          "executor_config_required": true,
+          "executor_https_required": true,
+          "post_health_validation_required": true
+        }
+      }
+    },
+    "emergency_mock_failover": {
+      "enabled": true,
+      "mode": "mock_only",
+      "sentinel": "fail_closed",
+      "execution_authority": "none",
+      "transport_preference": [
+        "cellular",
+        "wifi_mesh",
+        "isp",
+        "lorawan",
+        "satellite",
+        "bluetooth_mesh"
+      ],
+      "providers": [
+        "aws",
+        "azure"
+      ],
+      "exact_route_offer_receipt_binding_required": true,
+      "activation_grant_required_for_production": true,
+      "mock_receipt_production_use_allowed": false,
+      "production_failover_allowed": false,
+      "payment_execution_allowed": false,
+      "billable": false
+    }
+  },
+  "post_build_pipeline": {
+    "enabled": true,
+    "trigger": "post_build",
+    "profile": "solana_playground_preflight",
+    "execution_model": "allowlisted_local_scripts_only",
+    "arbitrary_commands_allowed": false,
+    "fail_closed": true,
+    "receipt_path": "artifacts/pnpk/proofs/postbuild-latest.json",
+    "steps": [
+      {
+        "id": "pnpk_validate",
+        "required": true
+      },
+      {
+        "id": "switch_prerun_verify",
+        "required": true
+      },
+      {
+        "id": "autodrill_simulation",
+        "required": true
+      },
+      {
+        "id": "capacity_lease_contract",
+        "required": true
+      },
+      {
+        "id": "solana_playground_preflight",
+        "required": true
+      }
+    ]
+  },
+  "triggers": [],
+  "partitions": {
+    "capacity_lease": {
+      "mode": "preflight_and_agreement_only",
+      "sentinel": "fail_closed",
+      "execution_authority": "none",
+      "activation_grant_required": true,
+      "system_or_boot_disk_allowed": false,
+      "automatic_volume_shrink_allowed": false,
+      "partition_delete_allowed": false
+    },
+    "network_relight": {
+      "mode": "production_recovery_preflight",
+      "sentinel": "fail_closed",
+      "execution_authority": "separate_signed_executor",
+      "signed_activation_grant_required": true,
+      "exact_route_binding_required": true,
+      "dual_approval_required": true,
+      "health_quorum_required": true,
+      "rollback_proof_required": true,
+      "receipt_required_before_and_after": true,
+      "max_activation_window_minutes": 15,
+      "third_party_network_mutation_allowed": false,
+      "os_interface_reconfiguration_allowed": false,
+      "payment_execution_allowed": false,
+      "wallet_signing_allowed": false,
+      "transaction_broadcast_allowed": false
+    }
+  },
+  "access_transparency": {
+    "enabled": true,
+    "mode": "receipt_only_no_interception_authority",
+    "instrumented_boundary_only": true,
+    "tamper_evident_not_tamper_proof": true,
+    "content_capture_default": false,
+    "interception_execution_allowed": false,
+    "no_auto_acceptance_from_document_label": true,
+    "legal_review_required": true,
+    "warrant_particularity_required": true,
+    "receipt_events": [
+      "tamper_detected",
+      "access_pre_requested",
+      "access_requested",
+      "access_approved",
+      "access_denied",
+      "access_activated",
+      "access_modified",
+      "access_expired",
+      "access_revoked",
+      "interception_requested",
+      "interception_approved",
+      "interception_activated",
+      "interception_ended",
+      "notification_delayed",
+      "subject_notified"
+    ],
+    "required_authority_fields": [
+      "authority_type",
+      "issuing_authority",
+      "jurisdiction",
+      "legal_process_identifier",
+      "target_scope",
+      "data_categories",
+      "service_account_facility_or_place",
+      "start_at",
+      "expires_at",
+      "minimization_or_handling_rule",
+      "approver_identity",
+      "notification_status",
+      "delayed_notice_basis",
+      "delayed_notice_expires_or_review_at"
+    ],
+    "ambiguous_or_overbroad_behavior": "fail_closed_no_access",
+    "expired_or_revoked_behavior": "fail_closed_no_access",
+    "notification_policy": {
+      "notify_when_lawfully_permitted": true,
+      "delayed_notice_requires_basis": true,
+      "delayed_notice_requires_expiration_or_review_at": true
+    },
+    "receipt_content_policy": {
+      "network_identifiers_allowed": false,
+      "metadata_and_hashes_only": true,
+      "call_or_message_content_allowed": false,
+      "public_receipts_redacted": true,
+      "secrets_or_protected_details_allowed": false
+    },
+    "receipt_delivery_policy": {
+      "verified_private_route_required": true,
+      "direct_network_fallback_allowed": false,
+      "unverified_route_behavior": "fail_closed_no_delivery"
+    },
+    "grade_outcomes": [
+      "verified_current",
+      "verified_delayed_notice",
+      "incomplete_fail_closed",
+      "conflicted_fail_closed",
+      "tamper_alert"
+    ]
+  },
+  "synthetic": true,
+  "network_integrity_monitor": {
+    "path": "/api/agent/signals",
+    "mode": "advisory_only",
+    "default_reporting": false,
+    "scope": "health_status_only",
+    "require_explicit_consent": true,
+    "max_consent_seconds": 900,
+    "max_sample_age_seconds": 60,
+    "raw_identifiers": false,
+    "content_capture": false,
+    "execution_authority": "none"
+  },
+  "aura_core_ai_switch": {
+    "allowed_actions": [],
+    "blocked_actions": [
+      "payment_execution",
+      "wallet_signing",
+      "transaction_broadcast",
+      "device_activation",
+      "production_failover",
+      "private_data_movement",
+      "disk_partition_without_activation_grant",
+      "system_or_boot_disk_partition",
+      "existing_partition_delete_or_shrink",
+      "gpu_enrollment_without_activation_grant",
+      "os_level_network_switching",
+      "ethernet_interface_reconfiguration",
+      "allbridge_transaction_execution",
+      "solana_program_deployment",
+      "rf_control",
+      "nuisance_signal_output",
+      "autonomous_cloud_provisioning",
+      "uncapped_cloud_spend",
+      "autonomous_beneficiary_selection",
+      "protected_trait_inference_for_beneficiary_selection",
+      "unscoped_production_failover",
+      "network_relight_without_signed_activation_grant",
+      "network_relight_without_dual_approval",
+      "network_relight_without_health_quorum",
+      "network_relight_without_rollback_proof",
+      "third_party_network_mutation"
+    ]
+  }
+}
