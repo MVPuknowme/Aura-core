@@ -16,12 +16,12 @@ async function makeFixture() {
     tool: "skygrid-removal-tool",
     principles: ["fail_closed", "receipt_first"],
     targets: {
-      "vercel-public-runtime-edge": {
+      "legacy-public-runtime-edge": {
         safe_default: true,
         operations: [
           {
             type: "prune_json_array_items",
-            path: "vercel.json",
+            path: "legacy-routes.json",
             array_path: "rewrites",
             match_any: [{ source: "/" }, { source: "/health.json" }]
           }
@@ -33,19 +33,19 @@ async function makeFixture() {
           {
             type: "assert_text",
             path: ".github/workflows/skygrid-ramp-smoke.yml",
-            patterns: ["SKYGRID_CHECK_VERCEL: \"false\""]
+            patterns: ["SKYGRID_CHECK_REMOTE_PUBLIC: \"false\""]
           },
           {
             type: "assert_absent_text",
             path: "scripts/skygrid-ramp-smoke.sh",
-            patterns: ["VERCEL_AUTOMATION_BYPASS_SECRET"]
+            patterns: ["AUTOMATION_BYPASS_SECRET"]
           }
         ]
       }
     }
   }, null, 2));
 
-  await writeFile(path.join(root, "vercel.json"), JSON.stringify({
+  await writeFile(path.join(root, "legacy-routes.json"), JSON.stringify({
     rewrites: [
       { source: "/", destination: "/api/runtime" },
       { source: "/health.json", destination: "/api/runtime" },
@@ -53,17 +53,17 @@ async function makeFixture() {
     ]
   }, null, 2));
 
-  await writeFile(path.join(root, ".github/workflows/skygrid-ramp-smoke.yml"), "SKYGRID_CHECK_VERCEL: \"false\"\n");
+  await writeFile(path.join(root, ".github/workflows/skygrid-ramp-smoke.yml"), "SKYGRID_CHECK_REMOTE_PUBLIC: \"false\"\n");
   await writeFile(path.join(root, "scripts/skygrid-ramp-smoke.sh"), "#!/usr/bin/env bash\necho local\n");
   return root;
 }
 
-test("dry-run plans removal without mutating vercel.json", async () => {
+test("dry-run plans removal without mutating legacy-routes.json", async () => {
   const root = await makeFixture();
   const logger = { log() {}, warn() {}, error() {} };
 
   const receipt = await run(["--dry-run"], root, logger);
-  const parsed = JSON.parse(await readFile(path.join(root, "vercel.json"), "utf8"));
+  const parsed = JSON.parse(await readFile(path.join(root, "legacy-routes.json"), "utf8"));
 
   assert.equal(receipt.ok, true);
   assert.equal(receipt.mode, "dry-run");
@@ -75,11 +75,23 @@ test("apply removes only mapped rewrites and leaves local route", async () => {
   const root = await makeFixture();
   const logger = { log() {}, warn() {}, error() {} };
 
-  const receipt = await run(["--apply", "--approved", "--target=vercel-public-runtime-edge"], root, logger);
-  const parsed = JSON.parse(await readFile(path.join(root, "vercel.json"), "utf8"));
+  const receipt = await run(["--apply", "--approved", "--target=legacy-public-runtime-edge"], root, logger);
+  const parsed = JSON.parse(await readFile(path.join(root, "legacy-routes.json"), "utf8"));
 
   assert.equal(receipt.ok, true);
   assert.deepEqual(parsed.rewrites, [
     { source: "/dispatch", destination: "/api/runtime" }
   ]);
+});
+
+test("the repository removal plan verifies local CI without retired project files", async () => {
+  const root = path.resolve(import.meta.dirname, "..");
+  const receipt = await run(["--dry-run", "--no-receipt"], root, { log() {} });
+  assert.equal(receipt.ok, true);
+  assert.ok(receipt.results.some(result => result.target === "remote-public-ci-edge"));
+  assert.ok(receipt.results.some(result => result.target === "smoke-bypass-secret-edge"));
+  for (const result of receipt.results) {
+    assert.doesNotMatch(result.path, /vercel/i);
+    assert.match(result.status, /^verified(_absent)?$/);
+  }
 });

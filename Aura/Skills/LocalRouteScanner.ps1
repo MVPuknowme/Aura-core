@@ -23,7 +23,7 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
 $Product = "SKYGRID Emergency Data On-Ramp"
-$RuntimeName = "vercel-aura-core"
+$RuntimeName = "skygrid-api"
 $Mode = "controlled-pilot"
 $Sentinel = "fail_closed"
 

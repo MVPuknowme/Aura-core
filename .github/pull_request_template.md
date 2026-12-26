@@ -7,7 +7,7 @@ Describe the operational outcome in one or two sentences.
 ## SKYGRID layer touched
 
 - [ ] B12 public frontend
-- [ ] Vercel API / Web3 proxy
+- [ ] Aura-Core API / Web3 proxy
 - [ ] Postman tests / monitoring
 - [ ] AWS emergency backend
 - [ ] Documentation only
@@ -22,7 +22,7 @@ Describe the operational outcome in one or two sentences.
 
 ## Testing performed
 
-Paste exact PowerShell, Vercel, Postman, or AWS validation commands and results.
+Paste exact PowerShell, Node.js, Postman, or AWS validation commands and results.
 
 ```powershell
 # example
@@ -33,7 +33,7 @@ cd E:\Aura-core
 ## Deployment notes
 
 - [ ] No deployment impact.
-- [ ] Vercel route/config impact.
+- [ ] API route/config impact.
 - [ ] AWS route/config impact.
 - [ ] B12/domain/DNS impact.
 - [ ] Secret/protection setting impact.

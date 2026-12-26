@@ -52,7 +52,7 @@ The gate must not:
 
 ## Production Direction
 
-Move the shared scoring logic into Vercel/SKYGRID API routes later:
+The following SKYGRID API routes can share the scoring logic in a future release.
 
 - /api/social/instagram
 - /api/social/snapchat

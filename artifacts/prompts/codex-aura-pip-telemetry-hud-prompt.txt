@@ -93,7 +93,7 @@ Suggested returned object:
   openAiMode: "offline",
   rawShell: "disabled",
   safeMode: true,
-  activeRoute: "vercel-production",
+  activeRoute: "unassigned",
   proofFiles: 0,
   cpuPercent: 0,
   memoryUsedPercent: 0,
