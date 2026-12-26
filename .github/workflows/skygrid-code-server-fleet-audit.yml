@@ -1,0 +1,26 @@
+name: SKYGRID Code-Server Fleet Audit
+on:
+  pull_request:
+    paths:
+      - 'config/skygrid-code-server-fleet.json'
+      - 'scripts/skygrid-code-server-fleet-audit.mjs'
+      - 'tests/skygrid-code-server-fleet-audit.test.mjs'
+      - '.github/workflows/skygrid-code-server-fleet-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mock-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax check
+        run: node --check scripts/skygrid-code-server-fleet-audit.mjs
+      - name: Offline regression tests (no live probes)
+        run: node --test tests/skygrid-code-server-fleet-audit.test.mjs
