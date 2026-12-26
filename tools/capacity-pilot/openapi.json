@@ -1,0 +1,1089 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SKYGRID device and server capacity pilot",
+    "version": "1.0.0",
+    "description": "Loopback-only planning for synthetic devices, servers and data valuations. No live feeds, trading, billing, workload execution, network switching or device activation."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3010"
+    }
+  ],
+  "paths": {
+    "/api/v1/catalog": {
+      "get": {
+        "operationId": "getCatalog",
+        "summary": "List simulated capacity, time tiers and compute add-ons",
+        "responses": {
+          "200": {
+            "description": "Local catalog of synthetic resources.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request denied by local access policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported HTTP method.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The service could not complete the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plan": {
+      "post": {
+        "operationId": "planCapacity",
+        "summary": "Model a primary, a backup or a hold",
+        "description": "Evaluate a synthetic failure scenario. Each selected node must satisfy the entire request by itself. No capacity is reserved.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Planning completed, including an expected HOLD outcome.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid planning fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request denied by local access policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported HTTP method.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds the local body size limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Send application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The service could not complete the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/markets": {
+      "get": {
+        "operationId": "getMarkets",
+        "summary": "List local synthetic data assets and the fixed conversion fixture",
+        "responses": {
+          "200": {
+            "description": "Synthetic market fixtures available to this pilot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Markets"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request denied by local access policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported HTTP method.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The service could not complete the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/translate": {
+      "post": {
+        "operationId": "translateData",
+        "summary": "Compare simulated bids for a local asset",
+        "description": "Preview a synthetic valuation or simulate the outcome. A hold is valid when evidence or bids are insufficient. No assets, tokens, money or user data leave the pilot.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Local quote, simulated outcome or hold.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid simulation fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request denied by local access policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported HTTP method.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds the local body size limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Send application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The service could not complete the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Resources": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "threads",
+          "ramMiB",
+          "storageGB",
+          "gpus"
+        ],
+        "properties": {
+          "threads": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ramMiB": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "storageGB": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gpus": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "description": "Quantities on a single node. The base request needs two CPU threads, 2048 MiB of RAM and 25 GB of storage."
+      },
+      "CapacityNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "region",
+          "domain",
+          "limits",
+          "consent",
+          "idle"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^mock-[a-z0-9-]{1,48}$",
+            "minLength": 6,
+            "maxLength": 53
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "device",
+              "server"
+            ]
+          },
+          "region": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Synthetic failure domain."
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Resources"
+          },
+          "consent": {
+            "type": "boolean"
+          },
+          "idle": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ComputeAddon": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "threads",
+          "ramMiB",
+          "storageGB",
+          "gpus"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "cpu",
+              "memory",
+              "storage",
+              "gpu"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "threads": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ramMiB": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "storageGB": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gpus": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "description": "Additional resources per choice. Each GPU request requires at least 4 GiB of free VRAM."
+      },
+      "Catalog": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nodes",
+          "tiers",
+          "addons"
+        ],
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CapacityNode"
+            }
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "enum": [
+                1,
+                4,
+                12,
+                24
+              ]
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Available hours per authorization window."
+          },
+          "addons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComputeAddon"
+            }
+          }
+        },
+        "description": "Synthetic capacity only. The sample uses illustrative failure domains and region labels.",
+        "example": {
+          "nodes": [
+            {
+              "id": "mock-device-01",
+              "kind": "device",
+              "region": "mock-west",
+              "domain": "mock-edge-a",
+              "limits": {
+                "threads": 4,
+                "ramMiB": 4096,
+                "storageGB": 80,
+                "gpus": 0
+              },
+              "consent": true,
+              "idle": true
+            },
+            {
+              "id": "mock-server-01",
+              "kind": "server",
+              "region": "mock-east",
+              "domain": "mock-site-b",
+              "limits": {
+                "threads": 16,
+                "ramMiB": 32768,
+                "storageGB": 450,
+                "gpus": 1
+              },
+              "consent": true,
+              "idle": true
+            },
+            {
+              "id": "mock-server-02",
+              "kind": "server",
+              "region": "mock-central",
+              "domain": "mock-site-c",
+              "limits": {
+                "threads": 8,
+                "ramMiB": 16384,
+                "storageGB": 300,
+                "gpus": 1
+              },
+              "consent": true,
+              "idle": true
+            },
+            {
+              "id": "mock-device-02",
+              "kind": "device",
+              "region": "mock-west",
+              "domain": "mock-edge-d",
+              "limits": {
+                "threads": 4,
+                "ramMiB": 4096,
+                "storageGB": 80,
+                "gpus": 0
+              },
+              "consent": false,
+              "idle": true
+            }
+          ],
+          "tiers": [
+            1,
+            4,
+            12,
+            24
+          ],
+          "addons": [
+            {
+              "id": "cpu",
+              "label": "Four CPU threads",
+              "threads": 4,
+              "ramMiB": 0,
+              "storageGB": 0,
+              "gpus": 0
+            },
+            {
+              "id": "memory",
+              "label": "8 GiB RAM",
+              "threads": 0,
+              "ramMiB": 8192,
+              "storageGB": 0,
+              "gpus": 0
+            },
+            {
+              "id": "storage",
+              "label": "100 GB storage",
+              "threads": 0,
+              "ramMiB": 0,
+              "storageGB": 100,
+              "gpus": 0
+            },
+            {
+              "id": "gpu",
+              "label": "One GPU with at least 4 GiB free VRAM",
+              "threads": 0,
+              "ramMiB": 0,
+              "storageGB": 0,
+              "gpus": 1
+            }
+          ]
+        }
+      },
+      "PlanRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "primary",
+          "hours",
+          "addons",
+          "scenario",
+          "revenueCents"
+        ],
+        "properties": {
+          "primary": {
+            "type": "string",
+            "pattern": "^mock-[a-z0-9-]{1,48}$",
+            "minLength": 6,
+            "maxLength": 53
+          },
+          "hours": {
+            "type": "integer",
+            "minimum": 0,
+            "enum": [
+              1,
+              4,
+              12,
+              24
+            ],
+            "description": "Length of the mock authorization window in hours."
+          },
+          "addons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "cpu",
+                "memory",
+                "storage",
+                "gpu"
+              ]
+            },
+            "uniqueItems": true,
+            "maxItems": 4,
+            "description": "Choose each add-on at most once. An empty array requests base resources only."
+          },
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "degraded",
+              "down",
+              "unknown",
+              "all_down"
+            ]
+          },
+          "revenueCents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Hypothetical gross operating revenue in USD cents. No charge is created."
+          }
+        },
+        "example": {
+          "primary": "mock-device-01",
+          "hours": 4,
+          "addons": [
+            "cpu",
+            "memory"
+          ],
+          "scenario": "down",
+          "revenueCents": 10000
+        }
+      },
+      "ExcludedNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^mock-[a-z0-9-]{1,48}$",
+            "minLength": 6,
+            "maxLength": 53
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "RevenuePreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "grossCents",
+          "ownerCents",
+          "skygridCents",
+          "billedCents"
+        ],
+        "properties": {
+          "grossCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ownerCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skygridCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "billedCents": {
+            "type": "integer",
+            "minimum": 0,
+            "enum": [
+              0
+            ]
+          }
+        },
+        "description": "Illustrative split only. SKYGRID receives 350 basis points rounded down to whole cents and the owner receives the remainder. Capacity rent and billing are disabled."
+      },
+      "PlanningReceipt": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "format",
+          "version",
+          "sha256",
+          "signed",
+          "proof"
+        ],
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "aura.pnpk"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "enum": [
+              "0.1.0"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "minLength": 64,
+            "maxLength": 64
+          },
+          "signed": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "proof": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "description": "Unsigned PNPK evidence for this simulation. The checksum carries no execution authority. Additional evidence fields may be present."
+      },
+      "PlanResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "selected",
+          "standby",
+          "reason",
+          "requested",
+          "excluded",
+          "quote",
+          "receipt",
+          "allowedToExecute"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PRIMARY",
+              "BACKUP",
+              "HOLD"
+            ]
+          },
+          "selected": {
+            "type": "string",
+            "pattern": "^mock-[a-z0-9-]{1,48}$",
+            "minLength": 6,
+            "maxLength": 53,
+            "nullable": true
+          },
+          "standby": {
+            "type": "string",
+            "pattern": "^mock-[a-z0-9-]{1,48}$",
+            "minLength": 6,
+            "maxLength": 53,
+            "nullable": true
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requested": {
+            "$ref": "#/components/schemas/Resources"
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExcludedNode"
+            }
+          },
+          "quote": {
+            "$ref": "#/components/schemas/RevenuePreview"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/PlanningReceipt"
+          },
+          "allowedToExecute": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        },
+        "description": "Illustrative planning result. A hold is a valid outcome. Example evidence is synthetic and cannot authorize a lease or failover.",
+        "example": {
+          "status": "BACKUP",
+          "selected": "mock-server-01",
+          "standby": "mock-server-02",
+          "reason": "primary_down",
+          "requested": {
+            "threads": 6,
+            "ramMiB": 10240,
+            "storageGB": 25,
+            "gpus": 0
+          },
+          "excluded": [
+            {
+              "id": "mock-device-01",
+              "reason": "primary_down"
+            },
+            {
+              "id": "mock-device-02",
+              "reason": "consent_revoked"
+            }
+          ],
+          "quote": {
+            "grossCents": 10000,
+            "ownerCents": 9650,
+            "skygridCents": 350,
+            "billedCents": 0
+          },
+          "receipt": {
+            "format": "aura.pnpk",
+            "version": "0.1.0",
+            "signed": false,
+            "proof": {
+              "example": true,
+              "status": "BACKUP",
+              "selected": "mock-server-01",
+              "allowedToExecute": false
+            },
+            "sha256": "90bc229627a81d49fb12c1f71d35613ef813a9e1bc28189d2b676c001a28682e"
+          },
+          "allowedToExecute": false
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "example": {
+          "error": "invalid_request"
+        }
+      },
+      "MarketAsset": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "category",
+          "unit",
+          "reserveCents",
+          "rights",
+          "quality"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^mock-[a-z0-9-]{1,48}$",
+            "minLength": 6,
+            "maxLength": 53
+          },
+          "label": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "reserveCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rights": {
+            "type": "boolean",
+            "description": "Simulated permission to use this fixture."
+          },
+          "quality": {
+            "type": "number"
+          }
+        }
+      },
+      "Markets": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assets",
+          "ethUsdCents",
+          "mode"
+        ],
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketAsset"
+            }
+          },
+          "ethUsdCents": {
+            "type": "integer",
+            "minimum": 0,
+            "enum": [
+              250000
+            ],
+            "description": "Fixed test value in USD cents per ETH. This fixture never uses a live market price."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "simulation"
+            ]
+          }
+        },
+        "description": "Local sample inventory for previewing a simulated valuation. The example shows a single synthetic item.",
+        "example": {
+          "assets": [
+            {
+              "id": "mock-weather",
+              "label": "Synthetic weather sample",
+              "category": "weather",
+              "unit": "sample",
+              "reserveCents": 900,
+              "rights": true,
+              "quality": 98
+            }
+          ],
+          "ethUsdCents": 250000,
+          "mode": "simulation"
+        }
+      },
+      "TranslateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "mode",
+          "scenario"
+        ],
+        "properties": {
+          "asset": {
+            "type": "string",
+            "pattern": "^mock-[a-z0-9-]{1,48}$",
+            "minLength": 6,
+            "maxLength": 53
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "simulate"
+            ]
+          },
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "stale",
+              "no_bid",
+              "below_floor"
+            ]
+          }
+        },
+        "description": "Only fixture identifiers and simulation controls are accepted.",
+        "example": {
+          "asset": "mock-weather",
+          "mode": "preview",
+          "scenario": "normal"
+        }
+      },
+      "EligibleBid": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "buyer",
+          "priceCents"
+        ],
+        "properties": {
+          "buyer": {
+            "type": "string"
+          },
+          "priceCents": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "TranslateResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "reason",
+          "buyer",
+          "grossCents",
+          "ownerCents",
+          "skygridCents",
+          "estimatedWei",
+          "credits",
+          "compared",
+          "realizedCents",
+          "eligibleBids",
+          "receipt"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUOTED",
+              "SIMULATED",
+              "HOLD"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "buyer": {
+            "type": "string",
+            "nullable": true
+          },
+          "grossCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ownerCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skygridCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "estimatedWei": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[0-9]+$",
+            "description": "Illustrative whole wei as decimal digits, or null when held."
+          },
+          "credits": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Simulated units only. This service issues no tokens."
+          },
+          "compared": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "realizedCents": {
+            "type": "integer",
+            "minimum": 0,
+            "enum": [
+              0
+            ]
+          },
+          "eligibleBids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EligibleBid"
+            }
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/PlanningReceipt"
+          }
+        },
+        "description": "Synthetic comparison with zero realized revenue and no execution authority. The sample is an abbreviated receipt.",
+        "example": {
+          "status": "QUOTED",
+          "reason": "best_eligible_bid",
+          "buyer": "mock-buyer-east",
+          "grossCents": 1200,
+          "ownerCents": 1158,
+          "skygridCents": 42,
+          "estimatedWei": "4632000000000000",
+          "credits": 0,
+          "compared": 2,
+          "realizedCents": 0,
+          "eligibleBids": [
+            {
+              "buyer": "mock-buyer-east",
+              "priceCents": 1200
+            },
+            {
+              "buyer": "mock-buyer-west",
+              "priceCents": 1050
+            }
+          ],
+          "receipt": {
+            "format": "aura.pnpk",
+            "version": "0.1.0",
+            "signed": false,
+            "proof": {
+              "example": true,
+              "status": "QUOTED",
+              "realizedCents": 0
+            },
+            "sha256": "d1a1a47cca7dc91a96871a3a51743a76719df65d73fbf8a3368251514a735304"
+          }
+        }
+      }
+    }
+  }
+}
