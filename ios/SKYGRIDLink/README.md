@@ -33,7 +33,7 @@ Leave the host blank for local testing. To exchange a real receipt, use a single
 
 ## Stops and errors
 
-- The app keeps up to 128 results in memory and clears unselected results after 60 seconds. The Bluetooth connection attempt times out after 15 seconds. Disconnect, backgrounding or a radio reset clears the session and cancels pending work. Link loss cancels pending work and starts one 15-second foreground reconnect attempt to the same selected accessory. Failure or timeout clears the session. A request already delivered cannot be recalled.
+- The app keeps up to 128 results in memory and clears unselected results after 60 seconds. The Bluetooth connection attempt times out after 15 seconds. Disconnect, backgrounding or a radio reset clears the session and cancels pending work. Link loss cancels pending work and starts one 15-second foreground reconnect attempt to the same selected accessory. Failure, timeout, a second drop, or an inactive scene after selection clears the session. A new scan and approval are required. A request already delivered cannot be recalled.
 - If access was denied, allow the app in **Settings → Privacy & Security → Bluetooth**. If you see **View only**, the advertisement did not explicitly indicate connectability.
 - A failed or missing acknowledgement leaves delivery unconfirmed. Check the pilot host, dedicated key, clocks and [PNPK policy](../../bridge/skygrid-emergency-onramp.pnpk). After policy changes, review and update the LF-normalized digest in `Core/LinkReport.swift`. A mismatch blocks acceptance.
 - The request uses an ephemeral session with a five-second resource timeout, no redirects and no queue or automatic application retries. A valid response needs HTTP 202, the gateway security marker and an authenticated acknowledgement for the exact payload and nonce. Use one receiver instance because replay protection is held in process memory.
@@ -56,6 +56,8 @@ On a Mac, run `bash ios/SKYGRIDLink/verify.sh` to test, generate and build the s
 | Scan with a known accessory and a nonconnectable beacon | Each appears once when advertising. Only the connectable one offers review. |
 | Cancel selection or disconnect while connecting | No new connection or receipt appears after a delayed callback. |
 | Connect, then interrupt the accessory link while the app stays open | The app tries the selected accessory once, reports the outcome and clears the session after failure or timeout. |
+| Restore the accessory after one drop, then drop it again | No second retry. Scan and approve again. |
+| Open Control Center during reconnect or send review | Session and inputs clear. No automatic resume or resend. |
 | Connect, turn off Bluetooth, then background the app | No background auto-reconnect. The next session starts empty. |
 | Send to an approved pilot and repeat with a wrong pilot key | A valid check shows a receipt. A wrong key never produces a verified state. |
 | Disconnect while sending | The session clears and a late receipt cannot be assigned to another accessory. |

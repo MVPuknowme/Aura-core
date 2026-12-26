@@ -15,8 +15,17 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
     private var deadline: Task<Void, Never>?
     private var delivery: Task<Void, Never>?
 
+    private var sceneActive = false
+
+    func updateActivity(_ active: Bool) {
+        sceneActive = active
+        if !active, link.selected != nil {
+            stop("Session ended. Scan again to reconnect.")
+        }
+    }
+
     func scan() {
-        guard link.selected == nil else { return }
+        guard sceneActive, link.selected == nil else { return }
         stop()
         link.start()
         note = "Waiting for Bluetooth permission…"
@@ -47,7 +56,7 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
     }
 
     func connect(_ device: NearbyDevice, scan: UUID) {
-        guard let manager, manager.state == .poweredOn, let target = found[device.id],
+        guard sceneActive, let manager, manager.state == .poweredOn, let target = found[device.id],
               link.authorize(device, scan: scan) else { return }
         manager.stopScan()
         active = target
@@ -58,7 +67,7 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
     }
 
     func sendOnce(secret: String, scan: UUID) {
-        guard manager?.state == .poweredOn, active?.state == .connected,
+        guard sceneActive, manager?.state == .poweredOn, active?.state == .connected,
               active?.identifier == link.selected?.id,
               let report = LinkReport(host: SKYGRIDClient.host, secret: secret),
               link.beginSharing(scan: scan) else { return }
@@ -139,8 +148,12 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral,
                         error: Error?) {
-        guard manager === central, active === peripheral, central.state == .poweredOn,
-              link.beginReconnect(peripheral.identifier) else { return }
+        guard manager === central, active === peripheral else { return }
+        guard sceneActive, central.state == .poweredOn,
+              link.beginReconnect(peripheral.identifier) else {
+            stop("Connection lost. Scan again to reconnect.")
+            return
+        }
         // A send already delivered cannot be recalled. Cancel local work and
         // invalidate its generation before trying this selected accessory once.
         delivery?.cancel()

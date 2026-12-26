@@ -36,7 +36,7 @@ struct LinkScreen: View {
             .alert(item: $pending) { item in
                 Alert(
                     title: Text("Connect to this accessory?"),
-                    message: Text("\(item.device.name) · \(shortID(item.device))\n\nNames can be imitated. Only connect if you own this accessory or have permission. The app will try once to reconnect this accessory if the connection drops while the app is open. This step stays on your device."),
+                    message: Text("\(item.device.name) · \(shortID(item.device))\n\nNames can be imitated. Only connect if you own this accessory or have permission. This approval allows one automatic retry while the app is active. Switching away ends the connection. This step stays on your device."),
                     primaryButton: .default(Text("I have permission")) {
                         guard scene == .active else { return }
                         radio.connect(item.device, scan: item.id)
@@ -61,7 +61,9 @@ struct LinkScreen: View {
         .privacySensitive()
         .overlay { if scene != .active { Color(uiColor: .systemBackground).ignoresSafeArea() } }
         .onChange(of: link.generation) { _, _ in resetInputs() }
-        .onChange(of: scene) { _, phase in
+        .onChange(of: scene, initial: true) { _, phase in
+            radio.updateActivity(phase == .active)
+            if phase != .active { resetInputs() }
             // System permission prompts may briefly make the scene inactive.
             if phase == .background { clear() }
         }

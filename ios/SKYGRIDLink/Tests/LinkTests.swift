@@ -180,6 +180,24 @@ final class LinkTests: XCTestCase {
         XCTAssertFalse(session.beginReconnect(target.id))
     }
 
+    func testReconnectBudgetResetsOnlyWithFreshApproval() {
+        var session = LinkSession()
+        let target = device()
+        for _ in 0..<2 {
+            session.start()
+            XCTAssertTrue(session.ready())
+            session.discover(target)
+            let scan = session.generation
+            XCTAssertTrue(session.authorize(target, scan: scan))
+            XCTAssertTrue(session.connected(target.id))
+            XCTAssertTrue(session.beginReconnect(target.id))
+            XCTAssertTrue(session.connected(target.id))
+            XCTAssertFalse(session.beginReconnect(target.id))
+            session.clear()
+            XCTAssertFalse(session.authorize(target, scan: scan))
+        }
+    }
+
     func testUntrustedNamesAndUnavailableSignal() {
         XCTAssertEqual(device(name: nil).name, "Unnamed accessory")
         XCTAssertEqual(device(name: "  \n\t\u{202E} ").name, "Unnamed accessory")
