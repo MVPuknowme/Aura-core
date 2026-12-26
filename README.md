@@ -4,6 +4,10 @@
 
 [Run the Windows monitor or open the offline dashboard](network-integrity/README.md). Check Wi-Fi degradation, local firewall status and device counts, then verify the minimized PNPK report. Sharing is off by default. Try the synthetic exercise with `node network-integrity/staging.mjs --smoke`.
 
+## rec-rake recyclermatic money hole
+
+Under **SKYGRID Emergency Data On-Ramp**, this component reads an existing public wallet's native ETH balance on Scroll and Base through a CLI, a protected HTTP endpoint, and AgentKit. See the [setup guide and proposed receipt collection roadmap](docs/rec-rake-recyclermatic-money-hole.md). Receipt capture, OCR, transaction history, deduction/grant review, and the solar/Starlink/old-phone station remain proposed work; this integration provides the wallet-reading foundation.
+
 ## Restore shell script permissions
 
 If a copy or archive lost its execute bits, run these commands from the Aura-Core root on Linux, macOS or WSL with Bash and Python 3. Use a filesystem with POSIX permissions.
