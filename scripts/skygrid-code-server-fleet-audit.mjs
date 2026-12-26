@@ -1,5 +1,5 @@
 /** Read-only health probe for explicitly registered SKYGRID code-server hosts.
- * Does not authenticate to editor sessions or follow redirects. Sleeping hosts are opt-in.
+ * A live probe can wake any selected host. Use --inventory-only to avoid network I/O.
  */
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -110,13 +110,19 @@ async function probeHealth(url, config, fetchImpl, nowMs) {
   }
 }
 
-export async function auditFleet(config, { probeStandby = false, fetchImpl = fetch,
+export async function auditFleet(config, { inventoryOnly = false, probeStandby = false, fetchImpl = fetch,
   nowMs = () => performance.now(), observedAt = () => new Date().toISOString() } = {}) {
   validateFleet(config);
+  if (typeof inventoryOnly !== 'boolean' || (inventoryOnly && probeStandby)) {
+    throw Error('invalid_inventory_mode');
+  }
   const results = [];
   for (const slot of config.slots) {
     const item = { id: slot.id, mode: slot.mode, url: slot.url };
     if (slot.url === null) { results.push({ ...item, status: 'UNVERIFIED' }); continue; }
+    if (inventoryOnly) {
+      results.push({ ...item, status: 'NOT_PROBED' }); continue;
+    }
     if (slot.mode === 'standby' && !probeStandby) {
       results.push({ ...item, status: 'SKIPPED_STANDBY' }); continue;
     }
@@ -131,11 +137,13 @@ export async function auditFleet(config, { probeStandby = false, fetchImpl = fet
       status: !ok ? 'FAIL_CLOSED' : maxDuration > config.latency_warn_ms ? 'DEGRADED' : 'HEALTHY',
       sample_count: samples.length, max_duration_ms: maxDuration, samples });
   }
-  const audit = { schema, observed_at: observedAt(), probe_type: 'unauthenticated_read_only_healthz',
+  const audit = { schema, observed_at: observedAt(),
+    probe_type: inventoryOnly ? 'offline_inventory' : 'unauthenticated_read_only_healthz',
     config_hash: digest(config),
     coverage: { total: results.length, registered: results.filter(s => s.url !== null).length,
       probed: results.filter(s => s.samples).length },
-    results, decision: results.some(s => s.status === 'FAIL_CLOSED') ? 'FAIL_CLOSED' :
+    results, decision: inventoryOnly ? 'INVENTORY_ONLY' :
+      results.some(s => s.status === 'FAIL_CLOSED') ? 'FAIL_CLOSED' :
       results.some(s => s.status === 'DEGRADED') ? 'FLEET_DEGRADED' :
       results.every(s => s.status === 'HEALTHY') ? 'FLEET_PASS' : 'FLEET_PARTIAL_UNVERIFIED' };
   return { ...audit, receipt_hash: digest(audit) };
@@ -148,13 +156,14 @@ export function exitCodeForReceipt(receipt, { allowPartial = false } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  if (args.some(a => !['--probe-standby', '--allow-partial'].includes(a))) {
-    console.error('Usage: node scripts/skygrid-code-server-fleet-audit.mjs [--probe-standby] [--allow-partial]');
+  const inventoryOnly = args.includes('--inventory-only');
+  if (inventoryOnly ? args.length !== 1 : args.some(a => !['--probe-standby', '--allow-partial'].includes(a))) {
+    console.error('Usage: node scripts/skygrid-code-server-fleet-audit.mjs --inventory-only | [--probe-standby] [--allow-partial]');
     process.exitCode = 2;
   } else {
     try {
       const config = JSON.parse(await readFile(new URL('../config/skygrid-code-server-fleet.json', import.meta.url), 'utf8'));
-      const receipt = await auditFleet(config, { probeStandby: args.includes('--probe-standby') });
+      const receipt = await auditFleet(config, { inventoryOnly, probeStandby: args.includes('--probe-standby') });
       console.log(JSON.stringify(receipt, null, 2));
       process.exitCode = exitCodeForReceipt(receipt, { allowPartial: args.includes('--allow-partial') });
     } catch {

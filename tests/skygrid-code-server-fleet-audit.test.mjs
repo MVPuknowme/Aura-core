@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { auditFleet, exitCodeForReceipt, validateFleet } from '../scripts/skygrid-code-server-fleet-audit.mjs';
 
 const fixture = {
@@ -15,6 +17,34 @@ const fixture = {
 };
 const healthy = (status = 'alive') => Response.json({ status, lastHeartbeat: 0 });
 const oneSample = { ...fixture, sample_count: 1 };
+
+test('offline registration cannot prove fleet health or wake an editor', async () => {
+  let calls = 0;
+  const opts = { inventoryOnly: true, fetchImpl: () => { calls++; throw Error('network disabled'); } };
+  const receipt = await auditFleet(fixture, opts);
+  assert.equal(receipt.probe_type, 'offline_inventory');
+  assert.equal(receipt.decision, 'INVENTORY_ONLY');
+  assert.deepEqual(receipt.coverage, { total: 5, registered: 2, probed: 0 });
+  assert.deepEqual(receipt.results.map(r => r.status),
+    ['UNVERIFIED', 'NOT_PROBED', 'NOT_PROBED', 'UNVERIFIED', 'UNVERIFIED']);
+  assert.equal(exitCodeForReceipt(receipt, { allowPartial: true }), 1);
+  await assert.rejects(auditFleet(fixture, { ...opts, probeStandby: true }), /invalid_inventory_mode/);
+  await assert.rejects(auditFleet({ ...fixture, slots: [] }, opts), /fleet_slots/);
+  assert.equal(calls, 0);
+});
+
+test('offline CLI reports a hold and rejects mixed options before any probe', () => {
+  const script = fileURLToPath(new URL('../scripts/skygrid-code-server-fleet-audit.mjs', import.meta.url));
+  const guard = 'data:text/javascript,' + encodeURIComponent('globalThis.fetch = () => process.exit(90)');
+  const run = (...args) => spawnSync(process.execPath, ['--import', guard, script, ...args],
+    { encoding: 'utf8', timeout: 5000 });
+  const result = run('--inventory-only');
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(JSON.parse(result.stdout).decision, 'INVENTORY_ONLY');
+  for (const flag of ['--probe-standby', '--allow-partial', '--inventory-only']) {
+    assert.equal(run(flag, '--inventory-only').status, 2);
+  }
+});
 
 test('default checks only registered active hosts and incomplete fleet exits nonzero', async () => {
   const urls = [];

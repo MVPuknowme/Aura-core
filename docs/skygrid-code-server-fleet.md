@@ -38,8 +38,22 @@ verifiers `5a148c7f-496b-4d16-aeb0-552484c4e0a1`,
 
 ## Run a bounded check
 
+For Aura-Core Helm release planning, start with the offline inventory. This
+validates the local registry without contacting any server. Registered slots
+show `NOT_PROBED`. The command deliberately exits 1 because health remains
+unknown. Use this flag alone. It cannot establish a release route, available
+build space, a signed capacity offer or permission to start a service.
+
 ```powershell
-# Default: registered active host 02 only.
+node scripts/skygrid-code-server-fleet-audit.mjs --inventory-only
+```
+
+Live checks can wake sleeping editors, including slot 02. A slot's configured
+mode describes which checks select it. Check current service state and the
+product's start notice before running a live probe.
+
+```powershell
+# The default makes live requests to registered slot 02.
 node scripts/skygrid-code-server-fleet-audit.mjs
 
 # Include every registered numbered host, including sleeping 03.
@@ -72,6 +86,7 @@ and [activity heartbeat](https://github.com/coder/code-server/blob/v4.139.1/src/
 
 | Decision | Meaning | Default process exit |
 | --- | --- | --- |
+| `INVENTORY_ONLY` | Local configuration validated with zero probes and no health approval | 1 |
 | `FLEET_PASS` | Every one of the five registered slots returned valid health responses within the latency threshold | 0 |
 | `FLEET_PARTIAL_UNVERIFIED` | Tested hosts passed, but one or more slots are unknown or skipped | 1 |
 | `FLEET_DEGRADED` | At least one valid response exceeded the configured latency threshold | 1 |
