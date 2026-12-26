@@ -1,0 +1,45 @@
+name: SpeakResearch
+options:
+  bundleIdPrefix: net.skygrid
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: targeted
+packages:
+  SpeakResearchCore:
+    path: .
+targets:
+  SpeakResearch:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: SpeakResearchCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.skygrid.SpeakResearch
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Speak Research
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Discover advertising Bluetooth Low Energy devices only when you tap Scan, and connect only the device you explicitly select. This research app does not read thoughts or subscribe to sensor data."
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+    scheme:
+      testTargets:
+        - SpeakResearchUITests
+  SpeakResearchUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: SpeakResearch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.skygrid.SpeakResearchUITests
+        GENERATE_INFOPLIST_FILE: YES

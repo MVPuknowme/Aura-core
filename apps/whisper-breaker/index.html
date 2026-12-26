@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="A local workspace for deliberate incident intake, bounded review, and an unverified authority request.">
+  <title>Whisper Breaker — Incident workspace</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to incident workspace</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Whisper Breaker home">
+      <span class="brand-symbol" aria-hidden="true"><span></span></span>
+      <span>Whisper Breaker<small>Incident workspace</small></span>
+    </a>
+    <div class="topbar-actions" aria-label="Window controls">
+      <button class="stop-button" type="button" id="stop-window" aria-label="Stop review window"><span aria-hidden="true">■</span> Stop</button>
+      <button class="revoke-button" type="button" id="revoke-window" aria-label="Revoke local request">Revoke</button>
+    </div>
+  </header>
+
+  <main id="main" class="page-shell">
+    <nav class="page-nav" aria-label="Workspace navigation">
+      <a href="../"><span aria-hidden="true">←</span> Research workspaces</a>
+      <button id="theme-toggle" class="theme-button" type="button" aria-label="Switch color theme">Change theme <span aria-hidden="true">◐</span></button>
+    </nav>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span class="small-square" aria-hidden="true"></span> Emergency intake · Local preparation</p>
+        <h1 id="page-title">A clear record,<br><em>when time matters.</em></h1>
+        <p class="hero-description">When threats or intimidation make it unsafe for someone to speak, you can record what you witnessed and what someone chose to share. The draft stays here for local review.</p>
+      </div>
+      <div class="hero-note">
+        <span class="note-symbol" aria-hidden="true">↳</span>
+        <p>Only the information you enter.<br><strong>No active inputs. No connected devices.</strong></p>
+      </div>
+    </section>
+
+    <div class="workspace-notice"><span class="status-dot" aria-hidden="true"></span><p>This workspace does not contact responders or submit requests. Your entries stay in this page’s memory until you clear or leave it.</p></div>
+    <noscript><p class="noscript-message">JavaScript is required for the local review window. No incident is being processed.</p></noscript>
+    <p id="status-message" class="status-message" role="status" aria-live="polite" aria-atomic="true">Ready for deliberate incident entry. The review window is not started.</p>
+
+    <div class="workspace-layout">
+      <div class="main-column">
+        <form id="incident-form" class="intake-card" autocomplete="off">
+          <fieldset id="intake-fields" class="intake-fields">
+            <legend class="sr-only">Incident intake</legend>
+            <section class="form-section" aria-labelledby="incident-heading">
+              <div class="section-heading"><span class="step-number">01</span><div><p class="eyebrow">Establish the record</p><h2 id="incident-heading">What happened?</h2></div></div>
+              <p class="section-description">Use the minimum necessary detail. Keep direct observations and information from others separate.</p>
+              <label for="incident-description">Incident description <span class="required-label">Required</span></label>
+              <textarea id="incident-description" name="incidentDescription" rows="3" maxlength="2000" required placeholder="Describe the incident and why review is needed." aria-describedby="incident-description-help"></textarea>
+              <p id="incident-description-help" class="field-help">Up to 2,000 characters. Avoid unnecessary personal identifiers.</p>
+              <div class="field-grid evidence-grid">
+                <div class="evidence-field observed-field"><label for="observed-facts"><span class="evidence-dot" aria-hidden="true"></span> Observed facts</label><textarea id="observed-facts" name="observedFacts" rows="4" maxlength="4000" placeholder="What did you directly observe or document?" aria-describedby="observed-help"></textarea><p id="observed-help" class="field-help">Operator supplied; not independently verified here.</p></div>
+                <div class="evidence-field reported-field"><label for="unverified-reports"><span class="evidence-dot" aria-hidden="true"></span> Unverified reports</label><textarea id="unverified-reports" name="unverifiedReports" rows="4" maxlength="4000" placeholder="What was reported, by which source, and what remains uncertain?" aria-describedby="reports-help"></textarea><p id="reports-help" class="field-help">Keep attribution and uncertainty visible.</p></div>
+              </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="scope-heading">
+              <div class="section-heading"><span class="step-number">02</span><div><p class="eyebrow">Bound the request</p><h2 id="scope-heading">Purpose &amp; scope</h2></div></div>
+              <label for="purpose">Specific purpose <span class="required-label">Required</span></label>
+              <textarea id="purpose" name="purpose" rows="2" maxlength="2000" required placeholder="What exact question or decision needs review?"></textarea>
+              <label for="source-description">Proposed information source <span class="required-label">Required</span></label>
+              <textarea id="source-description" name="sourceDescription" rows="2" maxlength="1000" required placeholder="Describe the intended source and how it would be obtained." aria-describedby="source-help"></textarea>
+              <p id="source-help" class="field-help">Describing a source does not connect to or access it.</p>
+              <label for="requested-actions">Requested actions and limits <span class="required-label">Required</span></label>
+              <textarea id="requested-actions" name="requestedActions" rows="2" maxlength="2000" required placeholder="Describe the proposed action, affected scope, and stopping conditions."></textarea>
+            </section>
+
+            <section class="form-section" aria-labelledby="basis-heading">
+              <div class="section-heading"><span class="step-number">03</span><div><p class="eyebrow">Prepare for independent review</p><h2 id="basis-heading">Basis &amp; review window</h2></div></div>
+              <div class="field-grid">
+                <div><label for="operator-role">Reported operator role</label><select id="operator-role" name="operatorRole"><option value="other">Other / not specified</option><option value="police">Police</option><option value="bureau">Bureau / agency</option><option value="responder">Emergency responder</option></select></div>
+                <div><label for="consent-status">Reported consent status</label><select id="consent-status" name="consentStatus"><option value="unknown">Unknown</option><option value="not-given">Consent not given</option><option value="not-requested">Consent not requested</option><option value="reported-given">Consent reported as given</option></select></div>
+              </div>
+              <label for="consent-description">Consent context <span class="optional-label">Optional</span></label>
+              <textarea id="consent-description" name="consentDescription" rows="2" maxlength="1000" placeholder="Record any relevant consent context and its source."></textarea>
+              <label for="legal-basis">Claimed authority or legal basis <span class="optional-label">Optional</span></label>
+              <textarea id="legal-basis" name="legalBasis" rows="2" maxlength="2000" placeholder="Describe the asserted basis, scope, and review reference, if known." aria-describedby="basis-help"></textarea>
+              <p id="basis-help" class="field-help">These are operator statements. A role, emergency assessment, or claimed basis does not authorize access.</p>
+              <label class="checkbox-label" for="emergency-declared"><input type="checkbox" id="emergency-declared" name="emergencyDeclared" required><span>I am reporting an emergency.<small>Required for this emergency-only review. This assessment does not grant access.</small></span></label>
+              <div class="duration-row"><div><label for="duration-minutes">Local review window</label><p id="window-help" class="field-help">Maximum 15 minutes. The window cannot be extended.</p></div><select id="duration-minutes" name="durationMinutes" aria-describedby="window-help"><option value="1">1 minute</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></div>
+              <div class="start-row"><button type="submit" id="start-window" class="primary-button">Start local review window <span aria-hidden="true">↗</span></button><p>Opens local review only. <br>Protected actions remain unavailable.</p></div>
+            </section>
+          </fieldset>
+        </form>
+
+        <section id="draft-review" class="review-card" hidden aria-labelledby="review-heading">
+          <div class="review-heading-row"><div><p class="eyebrow">Prepared on this page</p><h2 id="review-heading" tabindex="-1">Draft authority request</h2></div><span class="pill unverified-pill">Unverified</span></div>
+          <p class="section-description">Review the operator-entered record below. It has not been submitted, verified, or approved. No requested action is enabled.</p>
+          <dl id="review-fields" class="review-fields"></dl>
+        </section>
+      </div>
+
+      <aside class="side-column" aria-label="Review controls and activity">
+        <section class="window-card" aria-labelledby="window-heading">
+          <div class="card-heading"><h2 id="window-heading">Review window</h2><span id="case-status" class="window-state">Not started</span></div>
+          <div class="timer" role="timer" aria-label="Time remaining" aria-live="off"><output id="remaining-time">00:00</output><span>MINUTES : SECONDS</span></div>
+          <div class="timer-track" aria-hidden="true"><progress id="timer-progress" max="100" value="0"></progress></div>
+          <p id="window-description">Complete the intake to begin a bounded local review.</p>
+          <div class="window-footer"><span class="status-dot" aria-hidden="true"></span><span>Stop and Revoke are always available above.</span></div>
+        </section>
+
+        <section class="authority-card" aria-labelledby="authority-heading">
+          <div class="card-heading"><h2 id="authority-heading">Authority review</h2><span class="pill">Not connected</span></div>
+          <p>No trusted review service is connected. You can prepare a request locally; it cannot be approved or submitted here.</p>
+          <ul class="capability-list" aria-label="Unavailable capabilities"><li><span>Private input capture</span><span>Unavailable</span></li><li><span>Inference</span><span>Unavailable</span></li><li><span>Case content export</span><span>Unavailable</span></li><li><span>Device control</span><span>Unavailable</span></li></ul>
+          <button id="draft-authority-request" class="secondary-button" type="button" disabled>Prepare request review <span aria-hidden="true">→</span></button>
+          <p class="field-help">Available during an active local review window.</p>
+        </section>
+
+        <section class="activity-card" aria-labelledby="activity-heading">
+          <div class="card-heading"><h2 id="activity-heading">Local activity</h2><span id="activity-count" class="activity-count">0</span></div>
+          <ol id="activity-list" class="activity-list"><li class="empty-activity">No activity recorded.</li></ol>
+          <button id="export-metadata" class="text-button" type="button" disabled><span aria-hidden="true">↓</span> Download activity metadata</button>
+          <p class="field-help">Times and activity labels only. No incident text. This unsigned record is not proof of authorization.</p>
+        </section>
+
+        <section class="clear-card" aria-label="Clear local data"><button id="clear-workspace" class="clear-button" type="button">Clear this workspace <span aria-hidden="true">↺</span></button><p class="field-help">Deletes this page’s entries, draft, and activity. Start a new incident only after clearing.</p></section>
+      </aside>
+    </div>
+
+    <footer class="page-footer"><p>Whisper Breaker <span aria-hidden="true">/</span> Local incident preparation</p><p>No microphone, Bluetooth, or acoustic input.</p></footer>
+  </main>
+</body>
+</html>
