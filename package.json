@@ -6,6 +6,8 @@
         "node": "24.x"
     },
     "scripts": {
+        "atm:diagnose": "node scripts/skygrid-atm.mjs diagnose",
+        "atm:test": "node --test tests/skygrid-atm.test.mjs",
         "monitor:demo": "node network-integrity/cli.mjs --demo --serve",
         "monitor:windows": "node network-integrity/cli.mjs --windows --open",
         "monitor:test": "node --test network-integrity/*.test.mjs",
@@ -17,6 +19,8 @@
         "operator:artifact-test": "node --test tests/skygrid-operator-artifact.test.mjs",
         "operator:startup-check": "node scripts/skygrid-operator-startup-check.mjs",
         "operator:preflight": "node scripts/skygrid-operator-preflight.mjs",
+        "pnpk:u2:test": "python -B tools/pnpk-u2/run_tests.py",
+        "pnpk:v4:test": "python -B -m unittest discover -s tools/pnpk-u2 -p test_evidence_v4.py",
         "pnpk:validate": "node scripts/validate-pnpk.mjs",
         "pnpk:postbuild": "node scripts/run-pnpk-postbuild.mjs",
         "pnpk:postbuild-test": "node --test tests/pnpk-postbuild.test.mjs",
@@ -33,7 +37,7 @@
         "training:verify-receipts": "node scripts/verify-skygrid-training-receipts.mjs",
         "training:all": "pnpm run training:drill && pnpm run training:fail-closed",
         "skygrid:training": "node --import ./scripts/skygrid-training-signed-fetch.mjs scripts/skygrid-training-drill.mjs",
-        "build": "node --test tests/skygrid-watch-only-wallet.test.mjs tests/skygrid-watch-only-api.test.mjs tests/skygrid-watch-only-agentkit.test.mjs && node --test tests/unsloth-backend.test.mjs tests/unsloth-worker.test.mjs network-integrity/*.test.mjs tests/skygrid-operator-mode.test.mjs tests/skygrid-operator-artifact.test.mjs tests/skygrid-opensea-preflight.test.mjs tests/transc.MVPuknowme.test.mjs tests/skygrid-synchronous-preflight.test.mjs tests/skygrid-partner-candidates.test.mjs tests/social-url-policy.test.mjs tests/base-account-pay-adapter.test.mjs tests/pnpk-settlement-execution-grant.test.mjs tests/aura-super-intelligence.test.mjs tests/thorium-router.test.mjs tests/skygrid-validator-economics.test.mjs tests/philanthropy-readiness.test.mjs tests/autodrill-regional-lease-fabric.test.mjs tests/pnpk-production-relight-preflight.test.mjs && node scripts/test-runtime-security.mjs && node scripts/test-aerodrome-wallet-rpc.mjs && node scripts/test-dual-lane-wallet-rpc.mjs && node scripts/test-local-wallet-routing.mjs && node scripts/skygrid-build.mjs",
+        "build": "node --test tests/skygrid-watch-only-wallet.test.mjs tests/skygrid-watch-only-api.test.mjs tests/skygrid-watch-only-agentkit.test.mjs tests/skygrid-watch-only-helm.test.mjs && node --test tests/skygrid-atm.test.mjs tests/unsloth-backend.test.mjs tests/unsloth-worker.test.mjs network-integrity/*.test.mjs tests/skygrid-operator-mode.test.mjs tests/skygrid-operator-artifact.test.mjs tests/skygrid-opensea-preflight.test.mjs tests/transc.MVPuknowme.test.mjs tests/skygrid-synchronous-preflight.test.mjs tests/skygrid-partner-candidates.test.mjs tests/social-url-policy.test.mjs tests/base-account-pay-adapter.test.mjs tests/pnpk-settlement-execution-grant.test.mjs tests/aura-super-intelligence.test.mjs tests/thorium-router.test.mjs tests/skygrid-validator-economics.test.mjs tests/philanthropy-readiness.test.mjs tests/autodrill-regional-lease-fabric.test.mjs tests/pnpk-production-relight-preflight.test.mjs && node scripts/test-runtime-security.mjs && node scripts/test-aerodrome-wallet-rpc.mjs && node scripts/test-dual-lane-wallet-rpc.mjs && node scripts/test-local-wallet-routing.mjs && node scripts/skygrid-build.mjs",
         "postbuild": "node scripts/run-pnpk-postbuild.mjs",
         "npm:env:check": "node scripts/check-npm-env-config.mjs",
         "npm:env:test": "node --test tests/npm-env-config.test.mjs",
@@ -95,7 +99,7 @@
         "pnpk:production-relight:test": "node --test tests/pnpk-production-relight-preflight.test.mjs",
         "privacy:test": "node --test tests/privacy-gate.test.mjs tests/privacy-boundary.test.mjs tests/pnpk-postbuild.test.mjs tests/private-receipt-delivery.test.mjs",
         "wallet:watch-only:read": "node scripts/skygrid-wallet-read.mjs",
-        "wallet:watch-only:test": "node --test tests/skygrid-watch-only-wallet.test.mjs tests/skygrid-watch-only-api.test.mjs tests/skygrid-watch-only-agentkit.test.mjs"
+        "wallet:watch-only:test": "node --test tests/skygrid-watch-only-wallet.test.mjs tests/skygrid-watch-only-api.test.mjs tests/skygrid-watch-only-agentkit.test.mjs tests/skygrid-watch-only-helm.test.mjs"
     },
     "dependencies": {
         "@allbridge/bridge-core-sdk": "^3.34.0",

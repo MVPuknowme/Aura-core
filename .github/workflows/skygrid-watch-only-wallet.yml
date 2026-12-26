@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - "lib/skygrid-watch-only-wallet.mjs"
+      - "lib/autodrill-helm.mjs"
+      - "scripts/skygrid-helm-plan.mjs"
+      - "api/skygrid/helm.js"
+      - "build-pads/local/build-pad-01.local.json"
       - "api/wallet/watch-only.mjs"
       - "src/agentkit/create-skygrid-watch-only-agentkit.mjs"
       - "scripts/skygrid-wallet-read.mjs"
@@ -17,6 +21,10 @@ on:
     branches: [MVPuknowme]
     paths:
       - "lib/skygrid-watch-only-wallet.mjs"
+      - "lib/autodrill-helm.mjs"
+      - "scripts/skygrid-helm-plan.mjs"
+      - "api/skygrid/helm.js"
+      - "build-pads/local/build-pad-01.local.json"
       - "api/wallet/watch-only.mjs"
       - "src/agentkit/create-skygrid-watch-only-agentkit.mjs"
       - "scripts/skygrid-wallet-read.mjs"

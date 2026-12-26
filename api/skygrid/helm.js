@@ -1,4 +1,4 @@
-const VERSION = '1.3.11-helm-route-repair';
+const VERSION = '1.3.12-helm-advisory';
 
 const SAFE_COMMANDS = new Set(['status']);
 
@@ -20,7 +20,7 @@ export default function handler(req, res) {
     });
   }
 
-  const command = typeof req.query?.command === 'string' ? req.query.command : 'status';
+  const command = req.query?.command === undefined ? 'status' : req.query.command;
 
   if (!SAFE_COMMANDS.has(command)) {
     return res.status(400).json({
@@ -43,6 +43,12 @@ export default function handler(req, res) {
     runtime: 'skygrid-api',
     version: VERSION,
     advisory_only: true,
+    build_pad: {
+      stages: ['operator', 'network_and_ether', 'watch_only_wallet', 'autodrill'],
+      status: 'HOLD',
+      reason: 'local_signed_plan_required',
+      activation_allowed: false
+    },
     payment_execution: false,
     device_activation: false,
     production_failover: false,

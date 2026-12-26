@@ -16,12 +16,14 @@ COPY lib/network-integrity.mjs lib/social-url-policy.mjs \
      lib/pnpk-production-relight-executor.mjs \
      ./lib/
 COPY api/aerodrome/wallet.mjs ./api/aerodrome/
+COPY api/skygrid/helm.js ./api/skygrid/
+COPY lib/autodrill-helm.mjs lib/autodrill-lease-use.mjs lib/autodrill-regional-lease-fabric.mjs ./lib/
 COPY api/wallet/dual-lane.mjs api/wallet/watch-only.mjs ./api/wallet/
 COPY src/agentkit/create-skygrid-watch-only-agentkit.mjs ./src/agentkit/
 COPY bridge/skygrid-emergency-onramp.pnpk ./bridge/
 COPY cloudflare/skygrid-edge-worker/src/capacity-lease.js cloudflare/skygrid-edge-worker/src/lease-page.js ./cloudflare/skygrid-edge-worker/src/
 COPY scripts/skygrid-local-runtime-router.mjs scripts/skygrid-local-runtime-server.mjs scripts/skygrid-operator-runner.mjs scripts/skygrid-operator-startup-check.mjs ./scripts/
-COPY scripts/skygrid-wallet-read.mjs ./scripts/
+COPY scripts/skygrid-wallet-read.mjs scripts/skygrid-helm-plan.mjs ./scripts/
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \

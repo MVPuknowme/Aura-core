@@ -1,4 +1,17 @@
-﻿$LogPath = "C:\Windows\System32\LogFiles\Firewall\pfirewall.log"
+﻿param([switch]$AtmDiagnostics)
+
+# Optional offline ATM checks. Do not interpret firewall log records as payments.
+if ($AtmDiagnostics) {
+  if (!(Get-Command node -ErrorAction SilentlyContinue)) {
+    Write-Error 'Node 24 is required for ATM diagnostics.'
+    exit 1
+  }
+  $AtmCli = Join-Path $PSScriptRoot 'skygrid-atm.mjs'
+  & node $AtmCli diagnose
+  exit $LASTEXITCODE
+}
+
+$LogPath = "C:\Windows\System32\LogFiles\Firewall\pfirewall.log"
 $OutDir = "E:\Aura-core\.skygrid\firewall"
 $Stamp = Get-Date -Format "yyyy-MM-dd-HHmmss"
 $OutCsv = Join-Path $OutDir "remote-firewall-sources-$Stamp.csv"
