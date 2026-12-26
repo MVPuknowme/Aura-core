@@ -1,0 +1,11 @@
+/evidence/
+/vendor/
+/sdk/
+/inbox/
+/receipts/
+/.capacity-validation-artifacts/
+*.pnpk
+*.key
+*.pem
+.env*
+__pycache__/

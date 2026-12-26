@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Data credits &amp; ETH quotes · SKYGRID</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/markets.css">
+  <script defer src="/markets.js"></script>
+</head>
+<body class="market">
+  <header class="mast">
+    <div class="frame mast-inner">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>SKYGRID</div>
+      <span class="pilot">Local simulation</span>
+    </div>
+  </header>
+  <main class="frame">
+    <nav class="lab-tabs" aria-label="SKYGRID labs">
+      <a href="/">Lease &amp; failover</a>
+      <a href="/markets.html" aria-current="page">Data credits &amp; ETH</a>
+    </nav>
+    <div class="lead">
+      <h1>Data credits &amp; ETH quotes</h1>
+      <p>Compare sample reports with simulated bids. No live sales, wallet transfers or account changes.</p>
+    </div>
+    <noscript>Enable JavaScript to preview the local market.</noscript>
+    <p id="error" role="alert" hidden></p>
+    <div class="market-grid">
+      <section class="panel report" aria-labelledby="report-title">
+        <div class="heading">
+          <h2 id="report-title">Sample report</h2>
+          <span id="count" class="subtle"></span>
+        </div>
+        <fieldset id="selection" disabled>
+          <label class="subtle" for="asset">Report to match</label>
+          <select id="asset" name="asset"></select>
+          <div id="report-meta">
+            <div><span>Minimum bid</span><strong id="reserve">—</strong></div>
+            <div><span>Quality score</span><strong id="quality">—</strong></div>
+            <div><span>Usage rights</span><strong id="rights">—</strong></div>
+          </div>
+          <p id="unit" class="subtle"></p>
+          <fieldset class="section">
+            <legend>Market condition</legend>
+            <div id="scenarios" class="choices">
+              <label><input type="radio" name="scenario" value="normal" checked><span>Normal</span></label>
+              <label><input type="radio" name="scenario" value="stale"><span>Stale data</span></label>
+              <label><input type="radio" name="scenario" value="no_bid"><span>No bids</span></label>
+              <label><input type="radio" name="scenario" value="below_floor"><span>Below floor</span></label>
+            </div>
+          </fieldset>
+          <button id="refresh" type="button">Refresh preview</button>
+        </fieldset>
+      </section>
+
+      <section class="panel decision" id="decision" aria-labelledby="quote-title">
+        <div aria-live="polite" aria-atomic="true">
+          <div class="heading">
+            <h2 id="quote-title">Match preview</h2>
+            <span id="status" class="tag">Checking</span>
+          </div>
+          <div class="conversion">
+            <div><span class="subtle" id="credit-label">Report credits</span><strong id="credits">—</strong></div>
+            <div><span class="subtle">Owner estimate in ETH</span><strong id="eth">—</strong></div>
+          </div>
+          <p id="rate" class="subtle"></p>
+          <p id="reason">Checking sample bids…</p>
+          <dl>
+            <div><dt>Matched buyer</dt><dd id="buyer">—</dd></div>
+            <div><dt>Gross bid</dt><dd id="bid">—</dd></div>
+            <div><dt>Owner · 96.5%</dt><dd id="owner">—</dd></div>
+            <div><dt>SKYGRID · 3.5%</dt><dd id="fee">—</dd></div>
+            <div class="billed"><dt>Realized revenue</dt><dd id="realized">—</dd></div>
+          </dl>
+        </div>
+        <p class="subtle terms" id="terms">One credit represents access to one local report. Each sample can settle once per server session. The ETH estimate is illustrative.</p>
+        <button id="simulate" type="button" aria-describedby="terms" disabled>Simulate automatic match &amp; settlement</button>
+      </section>
+
+      <section class="panel bids" aria-labelledby="bids-title">
+        <div class="heading">
+          <h2 id="bids-title">Eligible bids</h2>
+          <span class="subtle" id="compared"></span>
+        </div>
+        <table id="bid-table" hidden>
+          <thead><tr><th scope="col">Simulated buyer</th><th scope="col">USD bid</th></tr></thead>
+          <tbody id="bids"></tbody>
+        </table>
+        <p id="empty" class="subtle">Checking eligibility…</p>
+      </section>
+
+      <section class="panel evidence" aria-labelledby="proof-title">
+        <div class="heading">
+          <h2 id="proof-title">PNPK receipt</h2>
+          <span class="subtle">Unsigned</span>
+        </div>
+        <p class="digest">SHA-256 <code id="hash">—</code></p>
+        <button id="download" type="button" disabled>Download receipt</button>
+      </section>
+    </div>
+    <footer>SKYGRID Emergency Data On-Ramp <span>·</span> Test fixtures only</footer>
+  </main>
+</body>
+</html>

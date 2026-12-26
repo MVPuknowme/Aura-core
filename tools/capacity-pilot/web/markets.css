@@ -1,0 +1,65 @@
+.lab-tabs {
+  display: inline-flex; align-items: stretch; margin-top: 1.25rem; gap: .25rem;
+  max-width: 100%; background: #0d1a2a; border: 1px solid var(--rim); padding: 4px; border-radius: 12px;
+}
+.lab-tabs a {
+  color: var(--blue); text-decoration: none; font-weight: 650; font-size: .93rem; text-align: center;
+  display: grid; place-items: center; min-height: 42px; padding: .45rem 1.1rem; border-radius: 8px;
+}
+.lab-tabs a:hover { background: #1a344a; }
+.lab-tabs a[aria-current] { color: var(--mint); background: #143936; }
+.lab-tabs + .lead { margin-top: 1.2rem; }
+.lab-tabs a:focus-visible, #asset:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
+.market-grid {
+  display: grid; gap: 1rem 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "report route" "bids route" "bids evidence" ". evidence";
+  grid-template-rows: auto auto auto 1fr;
+  align-items: start;
+}
+.market .report { grid-area: report; }
+.market .bids { grid-area: bids; }
+#asset {
+  display: block; width: 100%; margin: .4rem 0 1rem; padding: .7rem; color: var(--ink);
+  font: inherit; font-size: 16px; border: 1px solid #486176; border-radius: 8px; background: #081724;
+}
+#report-meta, .conversion {
+  display: grid; gap: .6rem; grid-template-columns: repeat(3, minmax(0,1fr));
+}
+#report-meta div { display: flex; flex-direction: column; justify-content: space-between; }
+#report-meta span { color: var(--muted); font-size: .85rem; }
+#report-meta strong, .conversion strong { display: block; margin-top: .25rem; font-variant-numeric: tabular-nums; font-weight: 650; }
+#rights[data-rights="false"] { color: var(--gold); }
+#unit { margin-top: .8rem; overflow-wrap: anywhere; }
+#refresh, #simulate { display: block; width: 100%; margin-top: 1rem; }
+#refresh { background: transparent; color: var(--blue); border: 1px solid #486176; }
+#refresh:hover:enabled { background: #193149; }
+.conversion {
+  grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr);
+  padding: 1rem; border-radius: 10px; background: #0a1927;
+}
+.conversion strong { color: var(--accent); font-size: clamp(1.25rem,2vw,1.6rem); overflow-wrap: anywhere; }
+.market #rate { margin-top: .65rem; }
+.market #reason { color: var(--ink); }
+.market dl { margin-top: 1rem; }
+.market dt { flex-shrink: 0; }
+.market dd { text-align: right; overflow-wrap: anywhere; }
+.market .terms { margin-top: 1rem; }
+.market .decision[data-state="SIMULATED"] { --accent: var(--blue); }
+.market table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+.market th, .market td { text-align: left; padding: .65rem 0; border-bottom: 1px solid var(--rim); overflow-wrap: anywhere; }
+.market th { color: var(--muted); font-weight: 500; }
+.market tr:last-child td { border-bottom: 0; }
+.market th:last-child, .market td:last-child { text-align: right; white-space: nowrap; padding-left: .7rem; font-variant-numeric: tabular-nums; }
+.market tr.chosen { color: var(--mint); font-weight: 650; }
+@media (max-width: 850px) {
+  .market-grid { grid-template-columns: minmax(0,1fr); grid-template-areas: "report" "route" "bids" "evidence"; }
+}
+@media (max-width: 500px) {
+  .lab-tabs { width: 100%; }
+  .lab-tabs a { flex: 1; padding: .35rem; font-size: .86rem; }
+  .market #scenarios { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .market .conversion { padding: .85rem; }
+  .market #report-meta { gap: .4rem; }
+}
