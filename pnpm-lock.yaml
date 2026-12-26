@@ -4,6 +4,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+packageExtensionsChecksum: sha256-21+T9mcYK6gvxTKgAcy+vwgixQJfEVZRcf7u+HYFsvc=
+
 importers:
 
   .:
@@ -4545,6 +4547,7 @@ snapshots:
   '@coinbase/coinbase-sdk@0.20.0(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@6.0.6)(zod@3.25.76)':
     dependencies:
       '@scure/bip32': 1.7.0
+      '@scure/bip39': 1.6.0
       abitype: 1.2.4(typescript@5.9.3)(zod@3.25.76)
       axios: 1.18.1
       axios-mock-adapter: 1.22.0(axios@1.18.1)

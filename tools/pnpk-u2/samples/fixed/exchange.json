@@ -1,0 +1,14 @@
+{
+  "id": "9792777de7bb162428ac16a647ae6353",
+  "createdAt": "2026-12-23T18:00:00.000Z",
+  "expiresAt": "2026-12-23T18:02:00.000Z",
+  "sender": "lab.sender",
+  "receiver": "lab.receiver",
+  "senderKey": "sha256:deb4cce91d7155a7c765c7ad1927f03d64264b3f0abd3c76c0e17c74a38896d0",
+  "receiverKey": "sha256:86cf043cd1468df1c99ec763015a4112ffaa8b78a0305f885f49acd8266b4a69",
+  "transactionHash": "sha256:4bba94d2a6a9ec40bec32c47a875d7a13aa8a68f78c5b5b0dbfa99fba79ee181",
+  "policyHash": "sha256:40eed4dbbdba5b1d0e895717edbb3d658732c12f5ed6d4eb16809baf6ab1323c",
+  "runtimeHash": "sha256:6610c0e2faf5da53e57f6b5a56fb53df549fb27d13dcc394e5dd0049f418d5bb",
+  "receiptHash": "sha256:3ef170e4b13a033d76d4b3d3c69c68b3b32b06ef19d2c8b3789d040498af9e16",
+  "jsonHash": "sha256:94f7bb823dec9002793274ec47037a8df3333fb25a6debaedbf437be7f1883ed"
+}

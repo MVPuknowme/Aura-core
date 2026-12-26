@@ -1,0 +1,56 @@
+# Replaces an unresolved starter action that pointed at a third-party demo.
+# These checks exercise local fixtures only. They produce no external scan or SARIF.
+name: Offline API security and PNPK verification
+
+on:
+  push:
+    branches: [MVPuknowme]
+  pull_request:
+    branches: [MVPuknowme]
+  schedule:
+    - cron: '29 23 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-boundaries:
+    name: API, transport and Worker policy tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check authentication, policy, provider and execution boundaries
+        run: |
+          node --test tests/pnpk-transaction-api.test.mjs \
+            tests/pnpk-transaction-rpc.test.mjs \
+            tests/pnpk-transaction-cli.test.mjs \
+            tests/facebook-messenger-payment-route.test.mjs
+
+  pnpk-u2:
+    name: Offline PNPK u=2 and transaction tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned test dependencies
+        run: |
+          python -m pip install --only-binary=:all: -r tools/pnpk-u2/requirements.txt
+      - name: Run synthetic checks with sockets disabled
+        run: python -B tools/pnpk-u2/offline_linux.py

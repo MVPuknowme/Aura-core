@@ -1,6 +1,6 @@
 # Thorium — PAD-1
 
-Thorium PAD-1 is SKYGRID-protocol's open-asset exchange-routing layer.
+Thorium pad-1 is SKYGRID-protocol's 1st asset exchange-routing layer then eth/eips
 
 ## Meaning of "no token limit"
 
@@ -42,7 +42,7 @@ There is no hard-coded token-count or chain-count limit in PAD-1.
 
 - `src/exchange/thorium-router.mjs`
 - `tests/thorium-router.test.mjs`
-- `config/thorium-pad1.v1.json`
+- `config/thorium-pad1.v1.eth.satoshi`
 
 ## Current execution boundary
 

@@ -1,0 +1,40 @@
+{
+  "schema": "pnpk.transaction-preflight.v1",
+  "service": "SKYGRID Emergency Data On-Ramp",
+  "mode": "controlled_pilot",
+  "sentinel": "fail_closed",
+  "created_at": "2026-12-23T18:00:00.000Z",
+  "expires_at": "2026-12-23T18:02:00.000Z",
+  "decision": "PREFLIGHT_PASSED",
+  "execution_allowed": false,
+  "wallet_signing_allowed": false,
+  "transaction_broadcast_allowed": false,
+  "failures": [],
+  "observed": {},
+  "coverage": "native EOA transfers; pinned ERC20 direct transfer/approve; no arbitrary contracts, NFT, permit, proxy assurance or gas/fee prediction",
+  "limitations": [
+    "Simulation is a snapshot, not a safety guarantee.",
+    "Unobserved token behavior may remain outside coverage.",
+    "Receipt hash is a checksum, not an operator signature or authorization.",
+    "RPC provider receives public addresses and unsigned calldata."
+  ],
+  "transaction_hash": "sha256:4bba94d2a6a9ec40bec32c47a875d7a13aa8a68f78c5b5b0dbfa99fba79ee181",
+  "policy_hash": "sha256:40eed4dbbdba5b1d0e895717edbb3d658732c12f5ed6d4eb16809baf6ab1323c",
+  "intent": {
+    "kind": "native_transfer",
+    "recipient": "0x2222222222222222222222222222222222222222",
+    "amount": "5"
+  },
+  "block": {
+    "number": "0x10",
+    "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "timestamp": "0x6b2c0c20"
+  },
+  "simulation": {
+    "method": "eth_simulateV1",
+    "validation": false,
+    "state_overrides": false,
+    "gas_used": "0x5208"
+  },
+  "receipt_hash": "sha256:3ef170e4b13a033d76d4b3d3c69c68b3b32b06ef19d2c8b3789d040498af9e16"
+}
