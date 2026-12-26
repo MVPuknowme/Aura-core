@@ -31,6 +31,7 @@ struct LinkSession {
     private(set) var devices: [NearbyDevice] = []
     private(set) var selected: NearbyDevice?
     private(set) var sharing = Sharing.local
+    private var reconnectUsed = false
     static let limit = 128
 
     mutating func start() {
@@ -72,6 +73,17 @@ struct LinkSession {
     mutating func connected(_ id: UUID) -> Bool {
         guard phase == .connecting, selected?.id == id else { return false }
         phase = .connected
+        return true
+    }
+
+    /// One foreground reconnect is allowed only for the currently selected,
+    /// already connected accessory. Invalidate in-flight sharing and alerts.
+    mutating func beginReconnect(_ id: UUID) -> Bool {
+        guard phase == .connected, selected?.id == id, !reconnectUsed else { return false }
+        reconnectUsed = true
+        generation = UUID()
+        sharing = .local
+        phase = .connecting
         return true
     }
 
