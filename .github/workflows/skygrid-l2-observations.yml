@@ -1,0 +1,41 @@
+name: SKYGRID L2 observation tests
+
+on:
+  pull_request:
+    paths:
+      - 'config/skygrid-l2-observers.mjs'
+      - 'lib/skygrid-l2-*.mjs'
+      - 'scripts/skygrid-l2-observations.mjs'
+      - 'tests/skygrid-l2-*.test.mjs'
+      - 'schemas/skygrid-l2-observation.schema.json'
+      - 'bridge/skygrid-emergency-onramp.pnpk'
+      - 'package.json'
+      - 'docs/skygrid-l2-observations.md'
+      - '.github/workflows/skygrid-l2-observations.yml'
+  push:
+    branches: [MVPuknowme]
+    paths:
+      - 'config/skygrid-l2-observers.mjs'
+      - 'lib/skygrid-l2-*.mjs'
+      - 'scripts/skygrid-l2-observations.mjs'
+      - 'tests/skygrid-l2-*.test.mjs'
+      - 'schemas/skygrid-l2-observation.schema.json'
+      - 'bridge/skygrid-emergency-onramp.pnpk'
+      - 'package.json'
+      - 'docs/skygrid-l2-observations.md'
+      - '.github/workflows/skygrid-l2-observations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node --test tests/skygrid-l2-*.test.mjs

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SKYGRID L2 endpoint observation v1",
+  "description": "Receipt structure only. A schema-valid receipt is not authenticated or independently verified chain evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "service", "mode", "started_at", "observed_at", "expires_at", "collector", "chain", "source", "preflight", "identity", "status", "head", "head_age_seconds", "head_freshness", "head_consistency", "sync", "finality", "settlement", "consensus_participation", "rewards", "authority", "failures", "limitations", "receipt_hash"],
+  "properties": {
+    "schema": { "const": "skygrid.l2-observation.v1" },
+    "service": { "const": "SKYGRID Emergency Data On-Ramp" },
+    "mode": { "const": "controlled_pilot" },
+    "started_at": { "$ref": "#/$defs/time" },
+    "observed_at": { "$ref": "#/$defs/time" },
+    "expires_at": { "$ref": "#/$defs/time" },
+    "collector": {
+      "type": "object", "additionalProperties": false, "required": ["source_hash"],
+      "properties": { "source_hash": { "$ref": "#/$defs/digest" } }
+    },
+    "chain": {
+      "type": "object", "additionalProperties": false, "required": ["key", "name", "expected_id", "caip2"],
+      "properties": {
+        "key": { "enum": ["arbitrum", "scroll", "megaeth"] },
+        "name": { "enum": ["Arbitrum One", "Scroll", "MegaETH"] },
+        "expected_id": { "enum": ["42161", "534352", "4326"] },
+        "caip2": { "enum": ["eip155:42161", "eip155:534352", "eip155:4326"] }
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["reference", "kind", "role", "ownership"],
+      "properties": {
+        "reference": { "type": ["string", "null"], "pattern": "^[a-z][a-z0-9_-]{0,63}$" },
+        "kind": { "const": "rpc_endpoint" }, "role": { "const": "rpc_observer" }, "ownership": { "const": "not_verified" }
+      }
+    },
+    "preflight": {
+      "type": "object", "additionalProperties": false, "required": ["status", "policy_hash", "scope", "execution_grant_issued"],
+      "properties": {
+        "status": { "enum": ["blocked", "passed"] },
+        "policy_hash": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "scope": { "const": "read_only_rpc_observation" }, "execution_grant_issued": { "const": false }
+      }
+    },
+    "identity": {
+      "type": "object", "additionalProperties": false, "required": ["status", "reported_id", "rechecked"],
+      "properties": {
+        "status": { "enum": ["not_observed", "matched", "mismatch", "changed"] },
+        "reported_id": { "anyOf": [{ "$ref": "#/$defs/decimal" }, { "type": "null" }] }, "rechecked": { "type": "boolean" }
+      }
+    },
+    "status": { "enum": ["blocked", "unavailable", "observed", "degraded"] },
+    "head": { "$ref": "#/$defs/blockObservation" },
+    "head_age_seconds": { "type": ["integer", "null"], "minimum": 0 },
+    "head_freshness": { "enum": ["unknown", "fresh", "stale"] },
+    "head_consistency": { "enum": ["not_checked", "unchanged", "unconfirmed"] },
+    "sync": { "$ref": "#/$defs/syncObservation" },
+    "finality": {
+      "type": "object", "additionalProperties": false, "required": ["model", "safe", "finalized", "consistency", "consistency_scope", "assurance"],
+      "properties": {
+        "model": { "enum": ["arbitrum_batch_data_finality", "scroll_validity_proof_settlement", "megaeth_evm_block_tags"] },
+        "safe": { "$ref": "#/$defs/blockObservation" }, "finalized": { "$ref": "#/$defs/blockObservation" },
+        "consistency": { "enum": ["not_checked", "consistent", "inconsistent"] },
+        "consistency_scope": { "const": "reported_block_fields_only" }, "assurance": { "const": "provider_reported_only" }
+      }
+    },
+    "settlement": {
+      "type": "object", "additionalProperties": false, "required": ["status", "l1_transaction", "proof"],
+      "properties": { "status": { "const": "not_verified" }, "l1_transaction": { "type": "null" }, "proof": { "type": "null" } }
+    },
+    "consensus_participation": {
+      "type": "object", "additionalProperties": false, "required": ["status"],
+      "properties": { "status": { "const": "not_verified" } }
+    },
+    "rewards": {
+      "type": "object", "additionalProperties": false, "required": ["status", "amount", "asset", "provenance"],
+      "properties": { "status": { "const": "not_observed" }, "amount": { "type": "null" }, "asset": { "type": "null" }, "provenance": { "type": "null" } }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false, "required": ["wallet_signing", "transaction_broadcast", "asset_movement", "payment_execution", "provisioning", "production_switching"],
+      "properties": {
+        "wallet_signing": { "const": false }, "transaction_broadcast": { "const": false }, "asset_movement": { "const": false },
+        "payment_execution": { "const": false }, "provisioning": { "const": false }, "production_switching": { "const": false }
+      }
+    },
+    "failures": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" } },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "receipt_hash": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "time": { "type": "string", "format": "date-time" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "decimal": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$", "maxLength": 78 },
+    "block": {
+      "type": "object", "additionalProperties": false, "required": ["number", "number_hex", "hash", "parent_hash", "timestamp"],
+      "properties": {
+        "number": { "$ref": "#/$defs/decimal" },
+        "number_hex": { "type": "string", "pattern": "^0x(0|[1-9a-f][0-9a-f]{0,63})$" },
+        "hash": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+        "parent_hash": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" }, "timestamp": { "$ref": "#/$defs/time" }
+      }
+    },
+    "emptyObservation": {
+      "type": "object", "additionalProperties": false, "required": ["status", "observed_at", "value", "reason"],
+      "properties": {
+        "status": { "enum": ["not_observed", "unavailable", "unsupported", "error"] },
+        "observed_at": { "anyOf": [{ "$ref": "#/$defs/time" }, { "type": "null" }] }, "value": { "type": "null" },
+        "reason": { "type": ["string", "null"], "pattern": "^[a-z][a-z0-9_]*$" }
+      }
+    },
+    "blockObservation": {
+      "oneOf": [{ "$ref": "#/$defs/emptyObservation" }, {
+        "type": "object", "additionalProperties": false, "required": ["status", "observed_at", "value", "reason"],
+        "properties": {
+          "status": { "const": "observed" }, "observed_at": { "$ref": "#/$defs/time" },
+          "value": { "$ref": "#/$defs/block" }, "reason": { "type": "null" }
+        }
+      }]
+    },
+    "syncValue": {
+      "type": "object", "additionalProperties": false, "required": ["syncing", "starting_block", "current_block", "highest_block", "lag_blocks"],
+      "properties": {
+        "syncing": { "type": "boolean" },
+        "starting_block": { "anyOf": [{ "$ref": "#/$defs/decimal" }, { "type": "null" }] },
+        "current_block": { "anyOf": [{ "$ref": "#/$defs/decimal" }, { "type": "null" }] },
+        "highest_block": { "anyOf": [{ "$ref": "#/$defs/decimal" }, { "type": "null" }] },
+        "lag_blocks": { "anyOf": [{ "$ref": "#/$defs/decimal" }, { "type": "null" }] }
+      }
+    },
+    "syncObservation": {
+      "oneOf": [{ "$ref": "#/$defs/emptyObservation" }, {
+        "type": "object", "additionalProperties": false, "required": ["status", "observed_at", "value", "reason"],
+        "properties": {
+          "status": { "const": "observed" }, "observed_at": { "$ref": "#/$defs/time" },
+          "value": { "$ref": "#/$defs/syncValue" }, "reason": { "type": "null" }
+        }
+      }]
+    }
+  }
+}
