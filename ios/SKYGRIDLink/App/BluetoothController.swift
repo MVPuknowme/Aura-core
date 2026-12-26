@@ -52,7 +52,7 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
         manager.stopScan()
         active = target
         found.removeAll()
-        note = "Connecting to this iPhone…"
+        note = "Connecting to this device…"
         schedule(15, phase: .connecting) { $0.stop("Connection timed out. Scan again to retry.") }
         manager.connect(target, options: nil)
     }
@@ -102,7 +102,7 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
         case .unauthorized:
             stop("Allow Bluetooth in Settings → Privacy & Security → Bluetooth, then scan again.")
         case .unsupported:
-            stop("Bluetooth is unavailable. Try a physical iPhone.")
+            stop("Bluetooth is unavailable. Try a physical iPhone or iPad.")
         case .unknown where link.phase == .preparing:
             break
         default:
@@ -128,7 +128,7 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
         guard manager === central, active === peripheral, central.state == .poweredOn,
               link.connected(peripheral.identifier) else { return }
         deadline?.cancel()
-        note = "Connected to this iPhone."
+        note = "Connected to this device."
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral,
@@ -139,7 +139,14 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral,
                         error: Error?) {
-        guard manager === central, active === peripheral else { return }
-        stop("The accessory disconnected. Scan again to reconnect.")
+        guard manager === central, active === peripheral, central.state == .poweredOn,
+              link.beginReconnect(peripheral.identifier) else { return }
+        // A send already delivered cannot be recalled. Cancel local work and
+        // invalidate its generation before trying this selected accessory once.
+        delivery?.cancel()
+        delivery = nil
+        note = "Connection lost. Trying once to reconnect…"
+        schedule(15, phase: .connecting) { $0.stop("Reconnect timed out. Scan again to retry.") }
+        central.connect(peripheral, options: nil)
     }
 }

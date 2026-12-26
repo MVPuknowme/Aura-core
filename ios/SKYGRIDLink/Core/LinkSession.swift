@@ -75,6 +75,16 @@ struct LinkSession {
         return true
     }
 
+    /// One foreground reconnect is allowed only for the currently selected,
+    /// already connected accessory. Invalidate in-flight sharing and alerts.
+    mutating func beginReconnect(_ id: UUID) -> Bool {
+        guard phase == .connected, selected?.id == id else { return false }
+        generation = UUID()
+        sharing = .local
+        phase = .connecting
+        return true
+    }
+
     mutating func beginSharing(scan: UUID) -> Bool {
         guard scan == generation, phase == .connected, sharing == .local else { return false }
         sharing = .sending

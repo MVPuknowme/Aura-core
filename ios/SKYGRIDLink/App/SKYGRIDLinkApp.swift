@@ -36,7 +36,7 @@ struct LinkScreen: View {
             .alert(item: $pending) { item in
                 Alert(
                     title: Text("Connect to this accessory?"),
-                    message: Text("\(item.device.name) · \(shortID(item.device))\n\nNames can be imitated. Only connect if you own this accessory or have permission. This step stays on your iPhone."),
+                    message: Text("\(item.device.name) · \(shortID(item.device))\n\nNames can be imitated. Only connect if you own this accessory or have permission. The app will try once to reconnect this accessory if the connection drops while the app is open. This step stays on your device."),
                     primaryButton: .default(Text("I have permission")) {
                         guard scene == .active else { return }
                         radio.connect(item.device, scan: item.id)
@@ -86,7 +86,7 @@ struct LinkScreen: View {
             .padding(.vertical, 8)
         } footer: {
             Text(link.selected == nil
-                 ? "Only advertising accessories appear. Scanning stays on this iPhone. Leaving the app clears the session."
+                 ? "Only advertising accessories appear. Scanning stays on this device. Leaving the app clears the session."
                  : "Disconnecting stops this app’s link and clears its results. A check already sent can’t be recalled.")
         }
     }
