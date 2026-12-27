@@ -4,6 +4,50 @@ Aura Work Agent connects Discord to an OpenAI Agents SDK runtime with narrowly s
 
 The Discord server invite is for people. Bots cannot accept normal server invitations; the bot must be installed through the Discord Developer Portal using its application install link.
 
+## Accuracy configuration and comparison
+
+Set `OPENAI_MODEL` to an exact model ID available to the API project that owns
+the existing key. The previous example used `gpt-6.0-astra`, the saved shell
+selected `gpt-6.3-astra`, and the app silently selected `gpt-5.4-mini` when the
+variable was absent. These source values do not verify a deployed model or
+establish API availability for either Astra ID.
+
+The app now requires an explicit model, requests `high` reasoning by default,
+and disables automatic context truncation. `OPENAI_REASONING_EFFORT` accepts
+`high`, `xhigh`, or `max`; the provider must support the selected effort. Missing
+configuration and provider errors stop the request rather than selecting a
+smaller model or reducing reasoning. Configuration is read for each invocation.
+High reasoning can increase latency and cost; correctness still needs testing.
+The Kotlin MCP SDK's `speedPriority` and `intelligencePriority` fields are not
+used by this app's direct OpenAI Agents SDK request path.
+
+Offline request verification (no API credentials or external actions):
+
+```powershell
+node --experimental-strip-types --test tests/accuracy-config.test.mjs tests/benchmark.test.mjs
+```
+
+Live comparison using the existing key in your ignored local environment file:
+
+```powershell
+node --env-file=.env.local --experimental-strip-types scripts/benchmark-accuracy.mjs --output accuracy-results.json
+```
+
+The benchmark checks that the selected model is listed for the project, then
+runs the same five synthetic tasks three times per setting, alternating phase
+order. It uses the same model, prompts, output format and token budget; the
+baseline leaves reasoning unset as the original app did, and the changed
+request specifies reasoning and context preservation. It has no tools and
+cannot perform GitHub or network-routing actions. It records exact-answer
+scores, provider-returned model IDs, latency and usage. It never retries with a
+different model or lower effort. Transport or configuration failures block the
+comparison; incomplete model answers score as failures. Missing credentials
+cause exit code 2 and zero calls.
+This is a model-only comparison against a source-reconstructed baseline; it
+does not prove deployed behavior, an older model's performance, or broad
+accuracy improvements. Offline test responses are fixed transport fixtures
+and must never be counted as live accuracy measurements.
+
 ## Capabilities
 
 - `/aura` — general operational assistance

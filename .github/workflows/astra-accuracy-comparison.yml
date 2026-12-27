@@ -1,0 +1,58 @@
+name: Astra Accuracy Comparison
+
+# The repair branch gets one live comparison when this file is introduced.
+# Other branches and future app changes do not automatically spend API credits.
+on:
+  push:
+    branches:
+      - fix/astra-accuracy-20261226
+    paths:
+      - .github/workflows/astra-accuracy-comparison.yml
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Exact model ID verified for the existing OpenAI project
+        required: true
+        default: gpt-6.3-astra
+      repeats:
+        description: Repetitions per task and setting (1–10)
+        required: true
+        default: '3'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/aura-work-agent
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Compare identical synthetic tasks using the existing project key
+        id: comparison
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ inputs.model || 'gpt-6.3-astra' }}
+          OPENAI_REASONING_EFFORT: high
+          COMPARISON_REPEATS: ${{ inputs.repeats || '3' }}
+        run: node --experimental-strip-types scripts/benchmark-accuracy.mjs --repeats "$COMPARISON_REPEATS" --output accuracy-results.json
+      - name: Save comparison evidence, including blocked results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: astra-accuracy-results
+          path: apps/aura-work-agent/accuracy-results.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Require a completed comparison
+        if: steps.comparison.outcome != 'success'
+        run: exit 2
