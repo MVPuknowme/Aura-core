@@ -1,0 +1,328 @@
+TAP version 13
+# Subtest: ranks eligible lanes, preserves mainnet observation and quote operations
+ok 1 - ranks eligible lanes, preserves mainnet observation and quote operations
+  ---
+  duration_ms: 16.852505
+  type: 'test'
+  ...
+# Subtest: emergency state true prevents selection
+ok 2 - emergency state true prevents selection
+  ---
+  duration_ms: 2.41414
+  type: 'test'
+  ...
+# Subtest: emergency state undefined prevents selection
+ok 3 - emergency state undefined prevents selection
+  ---
+  duration_ms: 1.127536
+  type: 'test'
+  ...
+# Subtest: emergency state false prevents selection
+ok 4 - emergency state false prevents selection
+  ---
+  duration_ms: 1.652578
+  type: 'test'
+  ...
+# Subtest: emergency state null prevents selection
+ok 5 - emergency state null prevents selection
+  ---
+  duration_ms: 3.315049
+  type: 'test'
+  ...
+# Subtest: denies sign
+ok 6 - denies sign
+  ---
+  duration_ms: 1.125871
+  type: 'test'
+  ...
+# Subtest: denies transfer
+ok 7 - denies transfer
+  ---
+  duration_ms: 1.209023
+  type: 'test'
+  ...
+# Subtest: denies bridge
+ok 8 - denies bridge
+  ---
+  duration_ms: 0.836412
+  type: 'test'
+  ...
+# Subtest: denies activate
+ok 9 - denies activate
+  ---
+  duration_ms: 0.902058
+  type: 'test'
+  ...
+# Subtest: denies pay
+ok 10 - denies pay
+  ---
+  duration_ms: 0.946376
+  type: 'test'
+  ...
+# Subtest: missing ACK, repeated role, u mismatch and self-issued pins fail closed
+ok 11 - missing ACK, repeated role, u mismatch and self-issued pins fail closed
+  ---
+  duration_ms: 3.221299
+  type: 'test'
+  ...
+# Subtest: distinct party IDs and distinct pinned keys are both required
+ok 12 - distinct party IDs and distinct pinned keys are both required
+  ---
+  duration_ms: 5.256978
+  type: 'test'
+  ...
+# Subtest: tampered body, policy, signature and expiry fail closed
+ok 13 - tampered body, policy, signature and expiry fail closed
+  ---
+  duration_ms: 2.76666
+  type: 'test'
+  ...
+# Subtest: future and overlong requests fail closed even with valid test attestations
+ok 14 - future and overlong requests fail closed even with valid test attestations
+  ---
+  duration_ms: 1.508773
+  type: 'test'
+  ...
+# Subtest: unapproved and unknown lanes cannot enter the draft
+ok 15 - unapproved and unknown lanes cannot enter the draft
+  ---
+  duration_ms: 2.268879
+  type: 'test'
+  ...
+# Subtest: equipment requires fresh row-bound local proof, opt-in and off-switch
+ok 16 - equipment requires fresh row-bound local proof, opt-in and off-switch
+  ---
+  duration_ms: 4.643517
+  type: 'test'
+  ...
+# Subtest: duplicate IDs and malformed objects return HOLD
+ok 17 - duplicate IDs and malformed objects return HOLD
+  ---
+  duration_ms: 1.65203
+  type: 'test'
+  ...
+# Subtest: CLI adapter uses guarded selector and ignores manifest trust claims
+ok 18 - CLI adapter uses guarded selector and ignores manifest trust claims
+  ---
+  duration_ms: 1.920413
+  type: 'test'
+  ...
+# Subtest: output checksum reconstructs and input objects remain unchanged
+ok 19 - output checksum reconstructs and input objects remain unchanged
+  ---
+  duration_ms: 2.512093
+  type: 'test'
+  ...
+# Subtest: selects one best policy-compliant shared-capacity offer per region
+ok 20 - selects one best policy-compliant shared-capacity offer per region
+  ---
+  duration_ms: 3.886601
+  type: 'test'
+  ...
+# Subtest: fails candidates closed when PNPK or owner agreement is missing
+ok 21 - fails candidates closed when PNPK or owner agreement is missing
+  ---
+  duration_ms: 0.904444
+  type: 'test'
+  ...
+# Subtest: rejects hourly-rent economics and incorrect revenue shares
+ok 22 - rejects hourly-rent economics and incorrect revenue shares
+  ---
+  duration_ms: 0.811629
+  type: 'test'
+  ...
+# Subtest: keeps social-return governance separate from lease selection
+ok 23 - keeps social-return governance separate from lease selection
+  ---
+  duration_ms: 0.702527
+  type: 'test'
+  ...
+# Subtest: native transfer passes policy with no execution authority
+ok 24 - native transfer passes policy with no execution authority
+  ---
+  duration_ms: 5.770104
+  type: 'test'
+  ...
+# Subtest: ERC20 transfer verifies exact owner balance change
+ok 25 - ERC20 transfer verifies exact owner balance change
+  ---
+  duration_ms: 1.509889
+  type: 'test'
+  ...
+# Subtest: finite approval verifies resulting allowance
+ok 26 - finite approval verifies resulting allowance
+  ---
+  duration_ms: 2.127486
+  type: 'test'
+  ...
+# Subtest: blocks unknown native recipient
+ok 27 - blocks unknown native recipient
+  ---
+  duration_ms: 1.494893
+  type: 'test'
+  ...
+# Subtest: blocks native amount over limit
+ok 28 - blocks native amount over limit
+  ---
+  duration_ms: 0.420246
+  type: 'test'
+  ...
+# Subtest: blocks unlimited approval
+ok 29 - blocks unlimited approval
+  ---
+  duration_ms: 0.55917
+  type: 'test'
+  ...
+# Subtest: blocks unexpected balance drain
+ok 30 - blocks unexpected balance drain
+  ---
+  duration_ms: 0.509981
+  type: 'test'
+  ...
+# Subtest: blocks recipient undercredited
+ok 31 - blocks recipient undercredited
+  ---
+  duration_ms: 3.250328
+  type: 'test'
+  ...
+# Subtest: blocks native transfer evidence missing
+ok 32 - blocks native transfer evidence missing
+  ---
+  duration_ms: 0.54728
+  type: 'test'
+  ...
+# Subtest: blocks unexpected allowance
+ok 33 - blocks unexpected allowance
+  ---
+  duration_ms: 0.892046
+  type: 'test'
+  ...
+# Subtest: blocks approval drains owner balance
+ok 34 - blocks approval drains owner balance
+  ---
+  duration_ms: 0.742541
+  type: 'test'
+  ...
+# Subtest: blocks approval event missing
+ok 35 - blocks approval event missing
+  ---
+  duration_ms: 0.43847
+  type: 'test'
+  ...
+# Subtest: blocks unexpected transfer event
+ok 36 - blocks unexpected transfer event
+  ---
+  duration_ms: 0.69999
+  type: 'test'
+  ...
+# Subtest: blocks contract sender
+ok 37 - blocks contract sender
+  ---
+  duration_ms: 0.4165
+  type: 'test'
+  ...
+# Subtest: blocks token bytecode changed
+ok 38 - blocks token bytecode changed
+  ---
+  duration_ms: 0.743914
+  type: 'test'
+  ...
+# Subtest: blocks unapproved spender
+ok 39 - blocks unapproved spender
+  ---
+  duration_ms: 1.176773
+  type: 'test'
+  ...
+# Subtest: blocks nonzero approval replacement
+ok 40 - blocks nonzero approval replacement
+  ---
+  duration_ms: 0.555211
+  type: 'test'
+  ...
+# Subtest: blocks wrong chain
+ok 41 - blocks wrong chain
+  ---
+  duration_ms: 0.454648
+  type: 'test'
+  ...
+# Subtest: blocks reverted simulation
+ok 42 - blocks reverted simulation
+  ---
+  duration_ms: 0.632058
+  type: 'test'
+  ...
+# Subtest: blocks malformed simulation
+ok 43 - blocks malformed simulation
+  ---
+  duration_ms: 0.803037
+  type: 'test'
+  ...
+# Subtest: blocks stale block
+ok 44 - blocks stale block
+  ---
+  duration_ms: 0.434504
+  type: 'test'
+  ...
+# Subtest: blocks block reorganization
+ok 45 - blocks block reorganization
+  ---
+  duration_ms: 0.772727
+  type: 'test'
+  ...
+# Subtest: blocks receipt expires during simulation
+ok 46 - blocks receipt expires during simulation
+  ---
+  duration_ms: 0.648511
+  type: 'test'
+  ...
+# Subtest: blocks provider failure
+ok 47 - blocks provider failure
+  ---
+  duration_ms: 0.482911
+  type: 'test'
+  ...
+# Subtest: blocks unknown calldata
+ok 48 - blocks unknown calldata
+  ---
+  duration_ms: 0.465622
+  type: 'test'
+  ...
+# Subtest: blocks extra transaction fields
+ok 49 - blocks extra transaction fields
+  ---
+  duration_ms: 0.199794
+  type: 'test'
+  ...
+# Subtest: blocks missing code pin
+ok 50 - blocks missing code pin
+  ---
+  duration_ms: 0.213006
+  type: 'test'
+  ...
+# Subtest: blocks unsafe policy
+ok 51 - blocks unsafe policy
+  ---
+  duration_ms: 0.427274
+  type: 'test'
+  ...
+# Subtest: blocks missing policy
+ok 52 - blocks missing policy
+  ---
+  duration_ms: 0.167651
+  type: 'test'
+  ...
+# Subtest: receipt rejects changed transaction, policy, expiration and tampering
+ok 53 - receipt rejects changed transaction, policy, expiration and tampering
+  ---
+  duration_ms: 0.833058
+  type: 'test'
+  ...
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 313.268918
