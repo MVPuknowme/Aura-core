@@ -1,10 +1,18 @@
 import { spawnSync } from "node:child_process";
 
+if (!/^24\.\d+\.\d+$/.test(process.versions.node)) {
+  console.error("SKYGRID operator preflight requires Node 24.x.");
+  process.exit(1);
+}
+
 const production = process.argv.includes("--production");
 // The eight operator checks have no need for release evidence.
-const childEnv = { ...process.env };
-delete childEnv.SKYGRID_RELEASE_EVIDENCE;
-delete childEnv.SKYGRID_RELEASE_TRUST;
+let childEnv = process.env;
+if (process.env.SKYGRID_RELEASE_EVIDENCE !== undefined || process.env.SKYGRID_RELEASE_TRUST !== undefined) {
+  childEnv = { ...process.env };
+  delete childEnv.SKYGRID_RELEASE_EVIDENCE;
+  delete childEnv.SKYGRID_RELEASE_TRUST;
+}
 
 const gates = [
   {
@@ -12,7 +20,8 @@ const gates = [
     args: [
       "--test",
       "tests/skygrid-operator-mode.test.mjs",
-      "tests/skygrid-operator-artifact.test.mjs"
+      "tests/skygrid-operator-artifact.test.mjs",
+      "tests/skygrid-operator-preflight.test.mjs"
     ]
   },
   { name: "runtime_security", args: ["scripts/test-runtime-security.mjs"] },
