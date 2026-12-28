@@ -1,0 +1,51 @@
+name: Aura-Core offline API checks
+
+on:
+  push:
+    branches: [MVPuknowme]
+  pull_request:
+    branches: [MVPuknowme]
+  schedule:
+    - cron: '20 1 * * 6'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-api:
+    name: Offline lease, route, wallet and transaction API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run synthetic API tests with sockets disabled
+        run: |
+          python3 -B - <<'PY'
+          import errno
+          import os
+          import runpy
+          import socket
+
+          # The PNPK filter survives exec and applies to the Node test children.
+          runpy.run_path('tools/pnpk-u2/offline_linux.py')['deny_network']()
+          try:
+              with socket.socket():
+                  raise SystemExit('Offline isolation failed')
+          except PermissionError as exc:
+              if exc.errno != errno.EPERM:
+                  raise
+          print('Socket creation blocked. Running offline API checks.', flush=True)
+          os.execvp('node', [
+              'node', '--test', '--test-reporter=tap',
+              'tests/autodrill-lease-api.test.mjs',
+              'tests/skygrid-global-route-matrix-api.test.mjs',
+              'tests/skygrid-watch-only-api.test.mjs',
+              'tests/pnpk-transaction-api.test.mjs',
+          ])
+          PY

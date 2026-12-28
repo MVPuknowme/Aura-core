@@ -29,6 +29,7 @@ jobs:
           package-manager-cache: false
       - name: Check authentication, policy, provider and execution boundaries
         run: |
+          node --test tests/autodrill-non-emergency-capacity.test.mjs
           node --test tests/pnpk-transaction-api.test.mjs \
             tests/pnpk-transaction-rpc.test.mjs \
             tests/pnpk-transaction-cli.test.mjs \
@@ -54,3 +55,4 @@ jobs:
           python -m pip install --only-binary=:all: -r tools/pnpk-u2/requirements.txt
       - name: Run synthetic checks with sockets disabled
         run: python -B tools/pnpk-u2/offline_linux.py
+
