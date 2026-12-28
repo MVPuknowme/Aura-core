@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const report = JSON.parse(readFileSync(process.env.REPORT_PATH, 'utf8'));
+assert.equal(process.env.GATE_OUTCOME, 'failure');
+assert.equal(process.env.REPORT_OUTCOME, 'failure');
+assert.equal(report.schema, 'skygrid.preflight-artifact-log.v1');
+assert.equal(report.report_kind, 'synthetic_failure_fixture');
+assert.equal(report.status, 'reported_failure');
+assert.equal(report.production_readiness, 'HOLD');
+assert.equal(report.execution_allowed, false);
+assert.equal(report.deployment_allowed, false);
+assert.equal(report.wallet_signing_allowed, false);
+assert.equal(report.node24_verified, true);
+assert.equal(report.context.github_repository, process.env.GITHUB_REPOSITORY);
+assert.equal(report.context.checkout_sha, process.env.GITHUB_SHA);
+assert.equal(report.context.run_id, process.env.GITHUB_RUN_ID);
+assert.equal(report.context.run_attempt, process.env.GITHUB_RUN_ATTEMPT);
+assert.equal(report.context.job, 'artifact-failure-retention');
+assert.equal(report.steps.find(step => step.id === 'simulated_gate')?.outcome, 'failure');
+console.log('Synthetic failed-gate evidence retained; production readiness stays HOLD.');
