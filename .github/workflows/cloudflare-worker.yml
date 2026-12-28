@@ -37,6 +37,15 @@ jobs:
       - name: Verify fail-closed Worker policy
         run: node --test tests/facebook-messenger-payment-route.test.mjs
 
+      - name: Install pinned operator dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Require all eight operator checks, PNPK u=2 and one final production signature
+        env:
+          SKYGRID_RELEASE_TRUST: ${{ vars.SKYGRID_RELEASE_TRUST }}
+          SKYGRID_RELEASE_EVIDENCE: ${{ secrets.SKYGRID_RELEASE_EVIDENCE }}
+        run: node scripts/skygrid-operator-preflight.mjs --production
+
       - name: Validate Cloudflare authentication
         shell: bash
         env:

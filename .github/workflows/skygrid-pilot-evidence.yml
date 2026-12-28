@@ -37,6 +37,21 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Test connection reliability and gate 9 with synthetic evidence
+        run: node --test tests/skygrid-connection-reliability.test.cjs tests/skygrid-production-gate.test.mjs
+
+      - name: Check operator gates and confirm unsigned production stays on hold
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if node scripts/skygrid-operator-preflight.mjs --production > "$RUNNER_TEMP/operator.log"; then
+            echo "Unsigned production preflight unexpectedly passed"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/operator.log"
+          grep -Fq '"gate":9,"decision":"HOLD","reason":"missing_or_malformed_input"' "$RUNNER_TEMP/operator.log"
+
       - name: Controlled-pilot preflight
         run: |
           pnpm run pnpk:validate
