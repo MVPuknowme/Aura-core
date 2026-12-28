@@ -1,0 +1,44 @@
+{
+  "format": "aura.pnpk",
+  "version": "0.1.0",
+  "name": "SKYGRID Protocol (skygrid-protocol.net) digital ATM approval rehearsal",
+  "purpose": "Check the SKYGRID Emergency Data On-Ramp test-only Stripe USD route, u=2 and separate owner Gate 9.",
+  "created_at": "2026-12-28T09:11:26+00:00",
+  "created_by": "Aura-Core offline ATM tests",
+  "mode": "local",
+  "openai_required": false,
+  "raw_shell_execution": false,
+  "wallet_mode": "read-only",
+  "permitted_actions": [
+    "review_test_inputs",
+    "verify_test_attestations",
+    "compare_test_posting",
+    "record_local_test_proof"
+  ],
+  "blocked_actions": [
+    "raw_shell",
+    "push",
+    "deploy",
+    "wallet_sign",
+    "wallet_send",
+    "secret_print",
+    "payment_execution",
+    "transaction_broadcast",
+    "provider_mutation",
+    "production_signing"
+  ],
+  "inputs": [
+    "86d5f3a84e011fc63634d40138f8edf466f2b29e",
+    "Synthetic provider observations and ephemeral test keys only"
+  ],
+  "expected_outputs": [
+    "24 offline tests pass",
+    "u=2 and separate owner signature required in rehearsal",
+    "Production HOLD"
+  ],
+  "proof_files": [
+    "artifacts/pnpk/proofs/atm-stripe-settlement-rehearsal.json"
+  ],
+  "proof_sha256": "2dd3a95e8f80692730bbbef4d57882755c309ea315ff2337ea9d1ea3bed1ba37",
+  "checkpoint_recommendation": "Review the operator-only rehearsal and runtime policy. Establish independent provider and bank evidence, scoped grants, separate enrollments and reconciliation controls before any production change."
+}
