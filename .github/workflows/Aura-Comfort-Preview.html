@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta id="chromeColor" name="theme-color" content="#241f1b">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Aura · Audio Comfort</title>
+<style>
+:root{color-scheme:dark;--bg:#241f1b;--ink:#faf1df;--muted:#cfbfa9;--accent:#bbd09a;--line:#504638;--dim:#342e27;--warn:#f4ab86;--on-warn:#412011;--on-accent:#202916;--focus:#f0b078;--switch:#564d40;--switch-edge:#a79883;--disabled:#c0b198;scroll-padding-block-end:calc(134px + env(safe-area-inset-bottom));font:17px/1.45 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);accent-color:var(--accent)}
+:root[data-scheme="day"]{color-scheme:light;--bg:#f8f2e6;--ink:#30291f;--muted:#665947;--accent:#415c37;--line:#cfc4ac;--dim:#eae2d0;--warn:#efbea0;--on-warn:#542512;--on-accent:#fffcf3;--focus:#994524;--switch:#827864;--switch-edge:#796e5b;--disabled:#685f51;}
+*{box-sizing:border-box}
+body{max-width:540px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+h1,h2,p,small,output{margin:0}
+h1{font-size:clamp(29px,8.8vw,36px);letter-spacing:-.045em;line-height:1.12;margin:2px 0 7px}
+h2,.label,.toggle{font-weight:550;font-size:1rem}
+p,small,summary{font-size:.86rem;color:var(--muted);line-height:1.5}
+small{display:block;font-weight:400}
+.topline,.appearance{display:flex;gap:8px;align-items:center}
+.topline{justify-content:space-between;flex-wrap:wrap}
+.appearance{font-size:.8rem;color:var(--muted);font-weight:500}
+#appearance{min-height:44px;padding:6px 9px;color:var(--accent);background:transparent;border:0}
+header{padding-bottom:12px;border-bottom:1px solid var(--line)}
+header small{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:.72rem;letter-spacing:.15em;font-weight:700}
+section{padding:12px 0;border-bottom:1px solid var(--line)}
+section:first-of-type{padding:6px 0}
+.toggle,.pair,.run{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.toggle{padding:6px 0;cursor:pointer}
+.toggle>input{flex-shrink:0;width:44px;height:26px;cursor:pointer;margin:0}
+@supports (appearance:none){
+ .toggle>input{appearance:none;background:var(--switch);border-radius:25px;padding:3px;border:1px solid var(--switch-edge)}
+ .toggle>input:before{content:"";display:block;border-radius:50%;height:18px;width:18px;background:#fff}
+ .toggle>input:checked{background:var(--accent);border-color:var(--accent)}
+ .toggle>input:checked:before{background:var(--on-accent);transform:translateX(18px)}
+}
+fieldset{padding:0;margin:0;min-width:0;border:0}
+legend{padding:0;font-weight:550}
+.choices{display:grid;grid-template-columns:minmax(55px,.6fr) minmax(0,1.45fr) minmax(0,1fr);background:var(--dim);padding:4px;gap:3px;border-radius:13px;margin:10px 0 9px}
+.choices label{position:relative;display:flex;cursor:pointer}
+.choices input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choices span{font-size:.88rem;font-weight:550;flex:1;text-align:center;display:grid;place-items:center;min-height:44px;line-height:1.15;padding:6px 4px;border-radius:10px}
+.choices input:checked+span{background:var(--accent);color:var(--on-accent)}
+.choices input:disabled+span{color:var(--disabled)}
+input:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,.choices input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+input[type=range]{width:100%;min-height:44px;display:block;margin:0;cursor:pointer;accent-color:var(--accent)}
+.label{display:flex;justify-content:space-between;gap:10px;padding-top:2px}
+output,#time{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+#explain{min-height:2.95em}
+#presets{display:flex;gap:9px;margin-bottom:10px}
+#presets button{flex:1;font-size:.88rem;background:var(--dim);color:var(--accent);padding:6px 10px;min-height:44px}
+#presets button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+button,select{font:inherit;font-weight:600;padding:9px 14px;min-height:46px;line-height:1.25;border-radius:12px;color:var(--ink);cursor:pointer;border:1px solid var(--line);touch-action:manipulation}
+select{background:var(--dim);font-size:16px}
+button:disabled,select:disabled{opacity:.56;cursor:default}
+#start{background:var(--accent);color:var(--on-accent);border-color:transparent}
+#stop{background:var(--warn);color:var(--on-warn);border-color:transparent}
+#stop:disabled,#start:disabled{background:transparent;border-color:var(--switch-edge);color:var(--muted);opacity:.82}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.controls button{min-height:52px}
+details{padding-bottom:8px}
+summary{cursor:pointer;line-height:1.35;padding:14px 0;font-weight:550}
+details p{margin-bottom:10px}
+#calculator{border-bottom:1px solid var(--line);padding-bottom:0}
+#calculator[open]{padding-bottom:14px}
+#calculator summary{color:var(--ink);font-size:1rem}
+#calculator .pair{min-height:44px;flex-wrap:wrap;gap:4px 8px;font-weight:550}
+.model-value{display:flex;align-items:center;gap:7px;color:var(--accent);font-variant-numeric:tabular-nums}
+.model-value input{font:inherit;font-size:16px;min-height:44px;background:var(--dim);color:var(--ink);border:1px solid var(--switch-edge);width:8.8em;border-radius:10px;text-align:right;padding:6px 8px}
+.model-value input[aria-invalid=true]{border-color:var(--focus)}
+.bounds{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums;gap:8px;flex-wrap:wrap;margin:-5px 0 12px}
+#calculator .result{border-top:1px solid var(--line);padding-top:10px;font-size:.94rem}
+#amplitude{font-size:1.1rem}
+#calculator .reading{min-height:34px;font-size:.94rem}
+#calculator .reading output{font-variant-numeric:tabular-nums}
+#exportCsv{width:100%;margin:10px 0 14px;color:var(--accent);background:var(--dim);border-color:var(--accent)}
+#calculator .link{padding-top:12px;border-top:1px solid var(--line)}
+.toggle>input:disabled{opacity:.6;cursor:default}
+#toneLimit{margin-top:8px;font-weight:550;color:var(--ink)}
+#csvNote:empty{display:none}
+#csvNote{margin-bottom:10px}
+#calculator .external{padding:0 0 8px}
+#externalStatus{color:var(--accent);font-weight:550}
+#calculator .limit{display:flex;gap:4px 10px;flex-wrap:wrap;justify-content:space-between;font-size:.83rem;line-height:1.4;margin:-4px 0 12px}
+#calculator .limit strong,#toneRangeState{color:var(--accent);font-weight:600}
+#calculator .limit span{font-weight:500}
+.marked{position:relative}
+.marked .marker{position:absolute;inset:0 8px;pointer-events:none}
+/* Highlight log(400)/log(350000) through log(480)/log(350000).
+   Outline beneath the track stays visible with the thumb over it. */
+.marker::after{content:"";position:absolute;top:calc(50% - 9px);height:18px;left:46.934128%;width:1.428216%;min-width:5px;background:var(--focus);box-shadow:0 0 0 1px var(--bg);border-radius:3px}
+#useTone{width:100%;color:var(--accent);background:var(--dim);border-color:var(--accent);margin:0 0 14px}
+#useTone:disabled{border-color:var(--switch-edge);color:var(--muted);opacity:.85}
+#copyStatus:not(:empty){margin:-6px 0 12px}
+footer{position:sticky;bottom:0;background:var(--bg);padding:10px 0 max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:2}
+.run{min-height:32px;margin-bottom:6px}
+#state{color:var(--ink);font-weight:500}
+#time{font-size:1.13rem;line-height:1}
+@media(max-width:355px){body{padding-left:14px;padding-right:14px}.choices span{font-size:.8rem}}
+@media(max-height:480px){footer{padding:4px 0 5px}.run{min-height:25px;margin-bottom:4px}.controls button{min-height:44px}}
+@media (forced-colors:active){.toggle>input{appearance:auto}.choices input:checked+span{outline:solid 2px SelectedItem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="topline">
+    <small><svg aria-hidden="true" width="28" height="24" viewBox="0 0 28 24" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M2 11v2m6-6v10m6-15v20m6-15v10m6-6v2"/></svg>AURA</small>
+    <label class="appearance" for="appearance">Appearance
+      <select id="appearance">
+        <option value="night">Night</option>
+        <option value="day">Day</option>
+        <option value="system" selected>System</option>
+      </select>
+    </label>
+  </div>
+  <h1>Audio Comfort</h1>
+  <p>Start with your phone volume low. Stay seated and stop if uncomfortable.</p>
+</header>
+<section aria-label="Audio sources">
+  <label class="toggle"><span>Gentle noise<small>Pink noise, 80–2,500 Hz</small></span><input type="checkbox" role="switch" id="noise" checked></label>
+  <label class="toggle"><span>Stereo tones<small>200 Hz left · 206 Hz right</small></span><input type="checkbox" role="switch" id="tones"></label>
+</section>
+<section>
+  <fieldset aria-describedby="explain">
+    <legend>400–480 Hz</legend>
+    <div class="choices">
+      <label><input name="mode" type="radio" id="off" value="off" checked><span>Off</span></label>
+      <label><input name="mode" type="radio" id="soften" value="soften"><span>Soften noise</span></label>
+      <label><input name="mode" type="radio" id="tone" value="tone"><span>Add tone</span></label>
+    </div>
+  </fieldset>
+  <div id="frequencyBlock">
+    <label for="hz" class="label">Frequency <output id="hzText" for="hz">400 Hz</output></label>
+    <input id="hz" type="range" min="400" max="480" step="1" value="400" aria-describedby="explain">
+    <div id="presets">
+      <button type="button" data-hz="432" aria-pressed="false">432 Hz</button>
+      <button type="button" data-hz="440" aria-pressed="false">440 Hz</button>
+    </div>
+  </div>
+  <small id="explain">Set the frequency now. Choose Soften noise or Add tone to hear the change.</small>
+</section>
+<section aria-label="Playback settings">
+  <label for="level" class="label">Level <output id="levelText" for="level">10%</output></label>
+  <input id="level" type="range" min="0" max="100" step="1" value="10">
+  <label class="pair" for="duration">Session
+    <select id="duration">
+      <option value="60">1 minute</option>
+      <option value="180">3 minutes</option>
+      <option value="300">5 minutes</option>
+    </select>
+  </label>
+</section>
+<details id="calculator">
+  <summary>Signal test</summary>
+  <label class="toggle external">
+    <span>External output<small id="externalStatus" role="status">Off</small></span>
+    <input id="externalOutput" type="checkbox" role="switch" aria-label="External output" aria-describedby="externalStatus externalInfo" autocomplete="off">
+  </label>
+  <p id="externalInfo">This browser preview simulates the request. It has no instrument driver and sends no radio signals. Switch off or tap Stop to cancel.</p>
+  <p>Each digital channel starts at −60 dBFS peak. Drag the logarithmic sliders or type whole numbers.</p>
+  <div class="pair">
+    <label for="modelMHz">Megahertz</label>
+    <span class="model-value">
+      <input id="modelMHz" type="number" inputmode="numeric" autocomplete="off" min="1" max="10000000" step="1" value="1" aria-describedby="mhzBounds"> MHz
+    </span>
+  </div>
+  <input id="modelMHzSlider" type="range" min="0" max="1" step="any" value="0" autocomplete="off" aria-label="Megahertz, logarithmic scale" aria-describedby="mhzBounds mhzLimit">
+  <div class="bounds" id="mhzBounds"><span>1 MHz</span><span>10,000,000 MHz</span></div>
+  <p class="limit" id="mhzLimit"><strong>Phone output unavailable · instrument required</strong></p>
+  <div class="pair">
+    <label for="modelHz">Hertz</label>
+    <span class="model-value">
+      <input id="modelHz" type="number" inputmode="numeric" autocomplete="off" min="1" max="350000" step="1" value="400" aria-describedby="hzBounds"> Hz
+    </span>
+  </div>
+  <div class="marked">
+    <input id="modelHzSlider" type="range" min="0" max="1" step="any" value="0" autocomplete="off" aria-label="Hertz, logarithmic scale" aria-describedby="hzBounds phoneLimit">
+    <span class="marker" aria-hidden="true"></span>
+  </div>
+  <div class="bounds" id="hzBounds"><span>1 Hz</span><span>350,000 Hz</span></div>
+  <p class="limit" id="phoneLimit"><strong>App tone · 400–480 Hz</strong><span id="toneRangeState" role="status">In range</span></p>
+  <button id="useTone" type="button" aria-describedby="phoneLimit">Use for tone</button>
+  <small id="copyStatus" role="status"></small>
+  <div class="pair">
+    <label for="modelDb">Test gain</label>
+    <output id="dbValue" for="modelDb">0 dB</output>
+  </div>
+  <input id="modelDb" type="range" min="-200" max="50" step="1" value="0" autocomplete="off" aria-describedby="dbBounds dbLimit">
+  <div class="bounds" id="dbBounds"><span>−200 dB</span><span>+50 dB</span></div>
+  <p class="limit" id="dbLimit"><strong>Linked tone · maximum peak −40 dBFS at 100% Level</strong><span>The slider sets relative gain. It does not set phone volume.</span></p>
+  <div class="pair result">
+    <label for="amplitude">Relative amplitude</label>
+    <output id="amplitude" for="modelDb">×1</output>
+  </div>
+  <div class="pair reading">
+    <label for="digitalPeak">Output peak</label>
+    <output id="digitalPeak" for="modelDb">−60 dBFS</output>
+  </div>
+  <div class="pair reading">
+    <label for="digitalRms">Output RMS</label>
+    <output id="digitalRms" for="modelDb">0.000707107</output>
+  </div>
+  <small>Both sine waves have the same peak and RMS. Each has 256 samples over four cycles, with its own time scale. These are digital levels, not loudness at your ear.</small>
+  <button id="exportCsv" type="button">Export CSV</button>
+  <small id="csvNote" role="status"></small>
+  <label class="toggle link">
+    <span>Apply gain to audible tone</span>
+    <input type="checkbox" role="switch" id="applyTone" aria-describedby="toneHint toneLimit" autocomplete="off" disabled>
+  </label>
+  <small id="toneHint">Select Add tone above. Switch this on while stopped to apply test gain to the 400–480 Hz tone only.</small>
+  <small id="toneLimit">Keep device volume low. Never turn it up to hear a faint signal.</small>
+</details>
+<details>
+  <summary>Listening tips &amp; privacy</summary>
+  <p>Choose your audio output in Control Center before starting. The left and right tones need stereo headphones with Mono Audio off. Keep away from traffic and leave the page visible.</p>
+  <p>Soften noise affects only the pink noise generated here. Add tone plays one pitch in both ears. Neither mode filters calls, other apps or room sound.</p>
+  <p>This is a comfort experiment with no established healing effect. After listening, notice whether you feel better, the same or worse. If comfortable, compare a separate session with gentle noise alone at the same level and duration.</p>
+  <p>Sound stays on this device. Only your appearance choice is saved automatically, if local storage is available. Export CSV saves the two digital test channels. The page uses no microphone and sends no data.</p>
+</details>
+<noscript>Open this file in a browser that supports JavaScript and Web Audio.</noscript>
+</main>
+<footer>
+  <div class="run"><p id="state" role="status">Ready</p><span id="time" role="timer" aria-label="Time remaining">1:00</span></div>
+  <div class="controls"><button id="start" type="button" disabled>Start</button><button id="stop" type="button" disabled>Stop</button></div>
+</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const themeKey = 'aura.audioComfort.appearance';
+const systemTheme = window.matchMedia?.('(prefers-color-scheme: dark)');
+function applyAppearance(){
+  const choice = $('appearance').value;
+  const night = choice === 'night' || (choice === 'system' && !!systemTheme?.matches);
+  document.documentElement.dataset.scheme = night ? 'night' : 'day';
+  $('chromeColor').content = night ? '#241f1b' : '#f8f2e6';
+}
+function restoreAppearance(){
+  try {
+    const saved = window.localStorage.getItem(themeKey);
+    if (['system','day','night'].includes(saved)) $('appearance').value = saved;
+  } catch {} // Private and file previews may not allow browser storage.
+  applyAppearance();
+}
+$('appearance').addEventListener('change', () => {
+  applyAppearance();
+  try { window.localStorage.setItem(themeKey, $('appearance').value); } catch {}
+});
+if (systemTheme?.addEventListener) systemTheme.addEventListener('change', applyAppearance);
+else systemTheme?.addListener?.(applyAppearance);
+restoreAppearance();
+let current = null;
+let externalRequested = false;
+function requestExternal(enabled){
+  externalRequested = enabled && !document.hidden;
+  $('externalOutput').checked = externalRequested;
+  $('externalStatus').textContent = externalRequested ? 'On · Waiting for instrument' : 'Off';
+}
+$('externalOutput').addEventListener('change', () => {
+  requestExternal($('externalOutput').checked);
+  controls(current ? undefined : warning() || 'Ready');
+});
+requestExternal(false);
+const test = {modelMHz:1, modelHz:400, db:0};
+let applied = false;
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+const frequency = () => Math.min(480, Math.max(400, Number($('hz').value)));
+const duration = () => [60, 180, 300].includes(Number($('duration').value)) ? Number($('duration').value) : 60;
+const level = () => Math.min(100, Math.max(0, Number($('level').value))) / 100 * .12;
+const format = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+// Only the existing audible oscillator has this opt-in gain path.
+// The normal mix scales its amplitude by 0.12 times the user's Level.
+const appliedGain = () => Math.pow(10, (-90 + test.db) / 20) / .12;
+function syncLink(){
+  const locked = !!current?.applied;
+  if (locked) $('tone').checked = true;
+  if (!current && mode() !== 'tone') applied = false;
+  $('applyTone').checked = applied;
+  $('applyTone').disabled = !!current || mode() !== 'tone';
+  $('off').disabled = locked;
+  $('soften').disabled = locked || !$('noise').checked;
+  $('toneHint').textContent = applied
+    ? 'Gain affects only the ' + frequency() + ' Hz tone. Its peak at 100% Level is ' + (test.db - 90) + ' dBFS. Stop playback to unlink.'
+    : current ? 'Stop playback, then select Add tone to link the gain.'
+    : 'Select Add tone above. Switch this on while stopped to apply test gain to the 400–480 Hz tone only.';
+}
+$('applyTone').addEventListener('change', () => {
+  if (!current && mode() === 'tone') applied = $('applyTone').checked;
+  syncLink();
+});
+function warning(){
+  if (!level()) return 'Raise the level slightly to start.';
+  if (!$('noise').checked && !$('tones').checked && mode() !== 'tone') return 'Choose a sound to start.';
+  return '';
+}
+function controls(note){
+  syncLink();
+  $('start').disabled = !!current || !!warning() || document.hidden;
+  $('stop').disabled = !current && !externalRequested;
+  $('duration').disabled = !!current;
+  if (!current) $('time').textContent = format(duration());
+  if (externalRequested && !current) $('state').textContent = 'Waiting for instrument';
+  else if (note !== undefined) $('state').textContent = note;
+}
+function stop(note = 'Stopped.'){
+  const s = current;
+  current = null;
+  requestExternal(false);
+  if (s) {
+    clearTimeout(s.watchdog);
+    clearInterval(s.ticker);
+    s.ctx.onstatechange = null;
+    // Disconnect before closing. A late resume or ended callback cannot restart playback.
+    if (s.master) s.master.disconnect();
+    if (s.ctx.state !== 'closed') s.ctx.close().catch(() => {});
+  }
+  controls(note);
+}
+function update(pitchOnly = false){
+  const noise = $('noise').checked;
+  if (!noise && $('soften').checked) $('off').checked = true;
+  syncLink();
+  const m = mode(), hz = frequency();
+  $('hzText').textContent = hz + ' Hz';
+  $('hz').setAttribute('aria-valuetext', hz + ' hertz');
+  $('levelText').textContent = $('level').value + '%';
+  $('level').setAttribute('aria-valuetext', $('levelText').textContent);
+  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.hz) === hz)));
+  $('explain').textContent = m === 'soften'
+    ? 'Reduces the noise around ' + hz + ' Hz by 6 dB at the center. The stereo tones stay unchanged.'
+    : m === 'tone' ? 'Adds a quiet ' + hz + ' Hz sine tone equally to the left and right channels.'
+    : noise ? 'Set the frequency now. Choose Soften noise or Add tone to hear the change.'
+    : 'Set the frequency now. Choose Add tone to hear it, or turn on gentle noise to soften it.';
+  const s = current, issue = warning();
+  if (!s) return controls(issue || 'Ready');
+  if (issue) return stop('Stopped. ' + issue);
+  if (!s.master) return;
+  const now = s.ctx.currentTime;
+  const smooth = (param, target, tau = .075) => param.setTargetAtTime(target, now, tau);
+  smooth(s.eq.frequency, hz, .03);
+  smooth(s.sine.frequency, hz, .03);
+  if (pitchOnly === true) return;
+  smooth(s.master.gain, level(), .15);
+  smooth(s.noiseGain.gain, noise ? .45 : 0);
+  smooth(s.stereoGain.gain, $('tones').checked ? .15 : 0);
+  smooth(s.toneGain.gain, m === 'tone' ? (s.applied ? appliedGain() : .1) : 0);
+  smooth(s.eq.gain, m === 'soften' ? -6 : 0);
+}
+function noiseBuffer(ctx){
+  // Preserve the original tapered, normalized 20-second pink-noise loop.
+  const n = Math.floor(ctx.sampleRate * 20);
+  const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,peak=0;
+  for (let i=0;i<n;i++) {
+    const w = Math.random()*2-1;
+    b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852;
+    b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016898;
+    const fade = Math.min(1, i/(ctx.sampleRate*.25), (n-1-i)/(ctx.sampleRate*.25));
+    data[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*fade;
+    b6=w*.115926;
+    peak=Math.max(peak,Math.abs(data[i]));
+  }
+  for(let i=0;i<n;i++) data[i] /= peak || 1;
+  return buffer;
+}
+function build(s){
+  const ctx = s.ctx;
+  function gain(dest) {
+    const node = ctx.createGain();
+    node.gain.value = 0;
+    node.connect(dest);
+    return node;
+  }
+  s.master = gain(ctx.destination);
+  s.noiseGain = gain(s.master);
+  s.stereoGain = gain(s.master);
+  s.toneGain = gain(s.master);
+
+  const source = ctx.createBufferSource();
+  source.buffer = noiseBuffer(ctx);
+  source.loop = true;
+  const high = ctx.createBiquadFilter();
+  high.type = 'highpass'; high.frequency.value = 80;
+  const low = ctx.createBiquadFilter();
+  low.type = 'lowpass'; low.frequency.value = 2500;
+  s.eq = ctx.createBiquadFilter();
+  s.eq.type = 'peaking'; s.eq.Q.value = 2; s.eq.frequency.value = frequency(); s.eq.gain.value = 0;
+  source.connect(high); high.connect(low); low.connect(s.eq); s.eq.connect(s.noiseGain);
+
+  const pair = ctx.createChannelMerger(2);
+  pair.connect(s.stereoGain);
+  const stereo = [200, 206].map((pitch, index) => {
+    const osc = ctx.createOscillator();
+    osc.frequency.value = pitch;
+    osc.connect(pair, 0, index);
+    return osc;
+  });
+  s.sine = ctx.createOscillator();
+  s.sine.type = 'sine';
+  s.sine.frequency.value = frequency();
+  s.sine.connect(s.toneGain); // Mono signal is upmixed equally into the stereo master.
+  const startAt = ctx.currentTime;
+  const endAt = startAt + s.duration;
+  s.end = performance.now() + s.duration * 1000;
+  const complete = () => { if (s === current) stop('Session complete. How do you feel?'); };
+  source.onended = complete;
+  for (const node of [source, ...stereo, s.sine]) {
+    node.start(startAt);
+    node.stop(endAt); // Hard audio-clock cutoff even if script timers run late.
+  }
+  update();
+  controls('Playing');
+  s.ticker = setInterval(() => {
+    if (current !== s) return;
+    const left = Math.ceil((s.end - performance.now())/1000);
+    if (left <= 0) complete();
+    else $('time').textContent = format(left);
+  }, 200);
+}
+async function start(){
+  if (current || document.hidden || warning()) return;
+  let s;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return controls('Web Audio unavailable. Try a full browser.');
+    syncLink();
+    s = {ctx:new AudioContextClass(), duration:duration(), applied};
+    current = s;
+    controls('Starting…');
+    s.watchdog = setTimeout(() => { if (current === s) stop('Audio could not start. Try a full browser.'); }, 5000);
+    s.ctx.onstatechange = () => {
+      if (current === s && s.ctx.state !== 'running' && (s.master || s.ctx.state !== 'suspended'))
+        stop('Audio interrupted. Tap Start when ready.');
+    };
+    await s.ctx.resume();
+    if (s !== current) return;
+    clearTimeout(s.watchdog);
+    if (document.hidden || s.ctx.state !== 'running') return stop('Audio unavailable. Tap Start when ready.');
+    build(s);
+  } catch (e) {
+    if (!s || s === current) stop('Audio could not start. Try a full browser.');
+  }
+}
+document.querySelectorAll('#presets button').forEach(b => b.addEventListener('click', () => {
+  $('hz').value = b.dataset.hz;
+  update();
+}));
+$('start').addEventListener('click', start);
+$('stop').addEventListener('click', () => stop());
+// The two model frequency controls never write to Web Audio.
+['noise','tones','off','soften','tone','hz','level','duration'].forEach(id => {
+  const el = $(id);
+  el.addEventListener(el.type === 'range' ? 'input' : 'change', update);
+});
+function checkPhoneTone(){
+  const hz = Number($('modelHz').value);
+  return Number.isInteger(hz) && hz >= 400 && hz <= 480 && hz === test.modelHz;
+}
+function showPhoneLimit(){
+  const allowed = checkPhoneTone();
+  $('useTone').disabled = !allowed;
+  $('toneRangeState').textContent = allowed ? 'In range' : 'Outside phone tone range';
+  $('copyStatus').textContent = '';
+}
+$('useTone').addEventListener('click', () => {
+  if (!checkPhoneTone()) return;
+  $('hz').value = String(test.modelHz);
+  update(true);
+  $('copyStatus').textContent = 'Copied ' + test.modelHz + ' Hz to Frequency. Playback mode unchanged.';
+});
+function bindLogScale(id, max, initial, unit){
+  const field = $(id), rail = $(id + 'Slider');
+  let last = initial;
+  function setValue(raw, writing = false){
+    const parsed = String(raw).trim() === '' ? NaN : Number(raw);
+    const valid = Number.isInteger(parsed) && parsed >= 1 && parsed <= max;
+    if (writing && !valid) {
+      field.setAttribute('aria-invalid', 'true');
+      if (id === 'modelHz') showPhoneLimit();
+      return;
+    }
+    last = Number.isFinite(parsed) ? Math.min(max, Math.max(1, Math.round(parsed))) : last;
+    if (!writing) field.value = String(last);
+    field.setAttribute('aria-invalid', 'false');
+    rail.value = String(Math.log(last) / Math.log(max));
+    rail.setAttribute('aria-valuetext', last.toLocaleString('en-US') + ' ' + unit);
+    test[id] = last;
+    if (id === 'modelHz') showPhoneLimit();
+    updateSamples();
+  }
+  field.addEventListener('input', () => setValue(field.value, true));
+  field.addEventListener('change', () => setValue(field.value));
+  field.addEventListener('blur', () => setValue(field.value));
+  field.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); field.blur(); }
+    if (event.key === 'Escape') { event.preventDefault(); setValue(last); }
+  });
+  rail.addEventListener('input', () => {
+    const position = Number(rail.value);
+    setValue(Number.isFinite(position) ? Math.pow(max, Math.min(1, Math.max(0, position))) : last);
+  });
+  rail.addEventListener('keydown', event => {
+    const step = event.shiftKey ? 10 : 1;
+    const actions = {ArrowLeft:last-step, ArrowDown:last-step, ArrowRight:last+step,
+      ArrowUp:last+step, Home:1, End:max, PageUp:last*10, PageDown:last/10};
+    if (Object.hasOwn(actions, event.key)) {
+      event.preventDefault();
+      setValue(actions[event.key]);
+    }
+  });
+  setValue(initial);
+}
+// Offline math only. Each channel has 64 samples per period, so changing
+// its frequency changes the time axis and leaves its peak and RMS unchanged.
+function samples(channel, frequencyHz, gainDb){
+  const multiplier = Math.pow(10, gainDb / 20);
+  const rows = [];
+  let sum = 0, peak = 0;
+  for (let n = 0; n < 256; n++) {
+    const seconds = n / (64 * frequencyHz);
+    const input = .001 * Math.sin(2 * Math.PI * frequencyHz * seconds);
+    const output = input * multiplier;
+    rows.push([channel,frequencyHz,gainDb,n,seconds,input,output]);
+    peak = Math.max(peak, Math.abs(output));
+    sum += output * output;
+  }
+  return {rows, peak, rms:Math.sqrt(sum / rows.length)};
+}
+function updateSamples(){
+  test.mhz = samples('MHz', test.modelMHz * 1e6, test.db);
+  test.hz = samples('Hz', test.modelHz, test.db);
+  const peakDb = 20 * Math.log10(Math.max(test.mhz.peak, test.hz.peak));
+  const rms = Math.hypot(test.mhz.rms, test.hz.rms) / Math.SQRT2;
+  $('digitalPeak').textContent = Math.round(peakDb) + ' dBFS';
+  $('digitalRms').textContent = rms < .0001 ? rms.toExponential(5) : rms.toPrecision(6);
+  $('csvNote').textContent = '';
+}
+function makeCsv(){
+  const rows = [...test.mhz.rows, ...test.hz.rows];
+  return 'channel,frequency_hz,gain_db,index,time_s,input,output\r\n' +
+    rows.map(row => row.join(',')).join('\r\n') + '\r\n';
+}
+$('exportCsv').addEventListener('click', () => {
+  // Normalize incomplete keyboard edits before capturing both channels.
+  $('modelMHz').blur();
+  $('modelHz').blur();
+  let url, link;
+  try {
+    url = URL.createObjectURL(new Blob([makeCsv()], {type:'text/csv;charset=utf-8'}));
+    link = document.createElement('a');
+    link.href = url;
+    link.download = 'Aura-Signal-Test.csv';
+    document.body.appendChild(link);
+    link.click();
+    $('csvNote').textContent = 'Prepared 512 rows. Check your browser downloads.';
+  } catch {
+    $('csvNote').textContent = 'Could not export here. Open the file in a full browser.';
+  } finally {
+    link?.remove();
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+});
+bindLogScale('modelMHz', 10000000, 1, 'megahertz');
+bindLogScale('modelHz', 350000, 400, 'hertz');
+function updateRatio(){
+  const input = $('modelDb'), raw = Number(input.value);
+  const db = Number.isFinite(raw) ? Math.max(-200, Math.min(50, Math.round(raw))) : 0;
+  input.value = String(db);
+  input.setAttribute('aria-valuetext', db + ' decibels');
+  const ratio = Math.pow(10, db / 20);
+  test.db = db;
+  $('dbValue').textContent = (db > 0 ? '+' : '') + db + ' dB';
+  $('amplitude').textContent = '×' + (ratio < 0.001 ? ratio.toExponential(2) :
+    String(Number(ratio.toFixed(ratio < 1 ? 5 : 3))));
+  updateSamples();
+  syncLink();
+  if (current?.applied && current.master) {
+    current.toneGain.gain.setTargetAtTime(appliedGain(), current.ctx.currentTime, .075);
+  }
+}
+$('modelDb').addEventListener('input', updateRatio);
+updateRatio();
+function hide(){
+  if (current || externalRequested) stop('Page hidden. All output stopped.');
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); else controls(); });
+window.addEventListener('pagehide', hide);
+window.addEventListener('pageshow', () => {
+  requestExternal(false);
+  restoreAppearance();
+  if (!current) update();
+});
+update();
+</script>
+</body>
+</html>
