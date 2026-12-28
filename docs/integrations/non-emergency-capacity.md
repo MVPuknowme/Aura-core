@@ -20,12 +20,59 @@ The CLI reads an optional local JSON context from `SKYGRID_ETH_CAPACITY_CONTEXT`
 Keep this file under operator control, separate from the submitting manifest.
 Without context, the sample manifest produces HOLD. No approvals are fabricated.
 
-Context includes `emergencyActive` (must be exactly false), `policy` with
-`schema: skygrid.non-emergency-capacity-policy.v1` and `allowed_lanes`, and
-`parties.sender` / `parties.receiver`, each containing `id` and a pinned Ed25519
-public PEM `publicKey`. The library also accepts an operator-supplied `clock`.
-An upstream authoritative emergency-state reader must refresh the local context;
-this offline selector does not probe emergency state or attest freshness of that reader.
+The operator must provide both `emergencyActive: false` and one
+`emergencyEvidence` observation. A legacy flag alone yields HOLD. The local
+`policy` must include `schema: skygrid.non-emergency-capacity-policy.v1`,
+`allowed_lanes` and a pinned `emergency_source`. The source is part of the
+policy hash, so old ACKs without that pin cannot be reused. Each of
+`parties.sender` and `parties.receiver` supplies an `id` and pinned Ed25519
+public PEM `publicKey`.
+
+For example, this **synthetic fragment** omits pins for the two parties and
+cannot authorize a review by itself.
+
+```json
+{
+  "emergencyActive": false,
+  "emergencyEvidence": {
+    "source": "dispatch-test",
+    "verified": true,
+    "active": false,
+    "at": 1790000000000,
+    "until": 1790000030000
+  },
+  "policy": {
+    "schema": "skygrid.non-emergency-capacity-policy.v1",
+    "allowed_lanes": ["base"],
+    "emergency_source": "dispatch-test"
+  }
+}
+```
+
+Use exactly those five observation fields. The source ID must match the pin
+and contain 1–80 ASCII letters, digits, dots, underscores or hyphens.
+`verified` must be true and both activity indicators must be false. Either
+active signal takes priority. Missing, malformed, contradictory, unverified,
+future or expired evidence yields HOLD with no recommendations or drafts.
+The observation and expiry are nonnegative safe integer Unix milliseconds.
+Require `at <= now < until` and `0 < until - at <= 120000`. The maximum
+matches the request and equipment-proof limits. Shorter windows are valid.
+Only the library's trusted clock or system time determines freshness.
+
+The selector checks before reading the request and again before returning
+rankings. A changed observation, clock rollback, expired request or expired
+equipment proof during review discards partial results. The selector checksum
+covers the observation digest, observation time, expiry and final check time.
+For REVIEW_ONLY plans, `review_valid_until` is the earliest expiry of the
+observation, request and any included equipment proofs. Discard the plan at
+that instant or whenever an emergency arises. Re-evaluate for every review.
+
+The trusted upstream reader must authenticate the source, reconcile any
+conflicts and supply the original observation time. Never refresh timestamps
+on cached state. The CLI reads one operator-controlled file snapshot per run.
+It cannot authenticate a feed, observe later file changes or prevent an
+operator from falsifying the file. The ACKs bind the request and source
+policy. They do not attest the live observation.
 
 The `pnpk` object requires numeric `u: 2` and exactly two `acks` with `payload`
 and Base64 `signature`. Each payload includes `schema: skygrid.capacity-ack.v1`,
@@ -61,13 +108,19 @@ signed PNPK attestation. No Airtable, Linear or Postman upload occurs at runtime
 
 ## Offline validation
 
-Run with Node 24 and no dependency install:
+The no-signing subset runs on Node 24 without a dependency install.
 
 ```sh
-node --test tests/autodrill-non-emergency-capacity.test.mjs tests/autodrill-regional-lease-fabric.test.mjs tests/pnpk-transaction-preflight.test.mjs
+node --test --test-name-pattern='^freshness ' tests/autodrill-non-emergency-capacity.test.mjs
+node --test tests/autodrill-regional-lease-fabric.test.mjs tests/pnpk-transaction-preflight.test.mjs
 ```
 
-The TAP evidence is in `artifacts/pnpk/proofs/MVP-75-offline-tests.tap` and its
-provenance is in `MVP-75-validation.json`. The run uses local fixtures only and
-performs no provider calls, wallet signing, transaction broadcasting or device activation.
-GitHub CI and production deployment are separate, unverified outcomes.
+The full selector suite also generates disposable Ed25519 test credentials
+and signs synthetic ACKs. It covers successful review and mid-review changes.
+
+```sh
+node --test tests/autodrill-non-emergency-capacity.test.mjs
+```
+
+The original MVP-75 TAP and validation JSON predate the freshness gate.
+They only document the earlier run.
