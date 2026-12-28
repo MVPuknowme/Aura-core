@@ -1,0 +1,29 @@
+{
+  "issue": "MVP-75",
+  "source_commit": "72b26a07124ed13ccf1f31cee91b2eab63991a0d",
+  "source_method": "GitHub connector snapshot; full git clone unavailable due to certificate error",
+  "node": "v24.24.0",
+  "command": "node --test --test-reporter=tap tests/autodrill-non-emergency-capacity.test.mjs tests/autodrill-regional-lease-fabric.test.mjs tests/pnpk-transaction-preflight.test.mjs",
+  "exit_code": 0,
+  "tests": 53,
+  "passed": 53,
+  "failed": 0,
+  "skipped": 0,
+  "scope": "Synthetic offline selector and regional/transaction regression tests; no live providers",
+  "execution_allowed": false,
+  "github_ci": "UNVERIFIED",
+  "deployment": "NOT_PERFORMED",
+  "files": {
+    "lib/autodrill-non-emergency-capacity.mjs": "858b8d0e914170c8d56e050c95240aa403a72f10f5fb84996c414fcb62238e43",
+    "scripts/skygrid-ethereum-collection-draft.mjs": "cc47327204b4f7c0ba7cdd4cd022252aaaadfd0a9d18cd0fbdcf7058d65751c0",
+    "tests/autodrill-non-emergency-capacity.test.mjs": "04ef588d4fc60d6aa218deb67766487e5076620dcdec8af2c8222680018b9486",
+    ".github/workflows/ethicalcheck.yml": "920e0644cdb8403565312dfdffa2b333c239c33f4c331d213228acfc53614093",
+    "docs/integrations/non-emergency-capacity.md": "4b6fd3c3380b46898cecc6bb437149be7f7ace61a8bd01abdea9d51acd7d1194",
+    "artifacts/pnpk/proofs/MVP-75-offline-tests.tap": "65691edfbd72a844aee8eb4c168fa10f9d0b20d72d1bf35ca89cbd055b696a03"
+  },
+  "limitations": [
+    "New capacity ACK profile is distinct from transaction XML u=2 lab; XML lab unchanged and not run in this check.",
+    "Local operator must supply authoritative emergency state, pinned parties, policy and verified equipment proofs.",
+    "No real-world value, revenue or device readiness is established."
+  ]
+}
