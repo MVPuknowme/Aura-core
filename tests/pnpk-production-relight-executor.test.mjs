@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import test from "node:test";
 
 import { executeProductionRelight } from "../lib/pnpk-production-relight-executor.mjs";
 
-function approvedPreflight(overrides = {}) {
+const BLOCKER = "relight_executor_authority_integration_required";
+
+function approvedPreflight() {
   return {
     schema: "pnpk.production-network-relight-preflight.v1",
     route_id: "skygrid:route:west-anchor",
@@ -15,118 +18,78 @@ function approvedPreflight(overrides = {}) {
       route_id: "skygrid:route:west-anchor",
       grant_id: "grant-001",
       expires_at: "2026-10-01T15:40:00.000Z"
-    },
-    ...overrides
+    }
   };
 }
 
-test("executes only an authenticated exact-bound relight and requires post-health proof", async () => {
-  const calls = [];
-  const fetchImpl = async (url, options = {}) => {
-    calls.push({ url, options });
-    if (options.method === "POST") {
-      return {
-        ok: true,
-        status: 202,
-        async json() {
-          return { accepted: true, operation_id: "relight-op-1" };
-        }
-      };
-    }
-    return {
-      ok: true,
-      status: 200,
-      async json() {
-        return { ok: true, route: "/health.json" };
-      }
-    };
-  };
+function checksum(receipt) {
+  const { receipt_hash: _ignored, ...unsigned } = receipt;
+  return "sha256:" + createHash("sha256").update(JSON.stringify(unsigned)).digest("hex");
+}
 
-  const out = await executeProductionRelight({
+const cases = [
+  ["forged approval booleans", () => approvedPreflight()],
+  ["precomputed receipt checksum", () => {
+    const receipt = approvedPreflight();
+    receipt.receipt_hash = checksum(receipt);
+    return receipt;
+  }],
+  ["expired approval", () => {
+    const receipt = approvedPreflight();
+    receipt.authorization.expires_at = "2026-10-01T15:29:00.000Z";
+    return receipt;
+  }],
+  ["tampered route", () => ({ ...approvedPreflight(), route_id: "route:other" })],
+  ["tampered grant", () => ({ ...approvedPreflight(), activation_grant_id: "grant:other" })],
+  ["tampered expiry", () => {
+    const receipt = approvedPreflight();
+    receipt.authorization.expires_at = "2099-01-01T00:00:00.000Z";
+    return receipt;
+  }],
+  ["tampered receipt hash", () => ({ ...approvedPreflight(), receipt_hash: "sha256:tampered" })],
+  ["missing preflight", () => undefined]
+];
+
+for (const [name, makeReceipt] of cases) {
+  test("unsupported relight execution holds " + name + " without network effects", async () => {
+    const calls = [];
+    const fetchImpl = async (...args) => {
+      calls.push(args);
+      return { ok: true, status: 200, async json() { return { ok: true }; } };
+    };
+    await assert.rejects(executeProductionRelight({
+      routeId: "skygrid:route:west-anchor",
+      preflight: makeReceipt(),
+      executorUrl: "https://executor.example.invalid/relight",
+      healthUrl: "https://health.example.invalid/health.json",
+      now: new Date("2026-10-01T15:31:00.000Z"),
+      fetchImpl
+    }), { message: BLOCKER });
+    assert.equal(calls.length, 0);
+  });
+}
+
+test("repeated and concurrent approvals cannot consume or execute a route", async () => {
+  let calls = 0;
+  const input = {
     routeId: "skygrid:route:west-anchor",
     preflight: approvedPreflight(),
-    executorUrl: "https://executor.skygrid-protocol.net/relight",
-    healthUrl: "https://api.skygrid-protocol.net/health.json",
-    executorToken: "test-token",
+    executorUrl: "https://executor.example.invalid/relight",
+    healthUrl: "https://health.example.invalid/health.json",
     now: new Date("2026-10-01T15:31:00.000Z"),
-    fetchImpl
-  });
-
-  assert.equal(out.decision, "RELIGHT_COMPLETED");
-  assert.equal(out.post_health_ok, true);
-  assert.equal(calls.length, 2);
-  assert.equal(calls[0].options.method, "POST");
-  assert.equal(calls[1].options.method, "GET");
-  assert.match(out.post_receipt_hash, /^sha256:[0-9a-f]{64}$/);
+    fetchImpl: async () => { calls += 1; throw new Error("unexpected network effect"); }
+  };
+  const results = await Promise.allSettled(
+    Array.from({ length: 4 }, () => executeProductionRelight(input))
+  );
+  for (const result of results) {
+    assert.equal(result.status, "rejected");
+    assert.equal(result.reason.message, BLOCKER);
+  }
+  await assert.rejects(executeProductionRelight(input), { message: BLOCKER });
+  assert.equal(calls, 0);
 });
 
-test("fails closed for route mismatch, expired preflight, or non-HTTPS executor", async () => {
-  const neverFetch = async () => {
-    throw new Error("fetch_should_not_run");
-  };
-
-  await assert.rejects(
-    executeProductionRelight({
-      routeId: "skygrid:route:other",
-      preflight: approvedPreflight(),
-      executorUrl: "https://executor.skygrid-protocol.net/relight",
-      healthUrl: "https://api.skygrid-protocol.net/health.json",
-      now: new Date("2026-10-01T15:31:00.000Z"),
-      fetchImpl: neverFetch
-    }),
-    /relight_executor_route_mismatch/
-  );
-
-  await assert.rejects(
-    executeProductionRelight({
-      routeId: "skygrid:route:west-anchor",
-      preflight: approvedPreflight(),
-      executorUrl: "https://executor.skygrid-protocol.net/relight",
-      healthUrl: "https://api.skygrid-protocol.net/health.json",
-      now: new Date("2026-10-01T15:41:00.000Z"),
-      fetchImpl: neverFetch
-    }),
-    /relight_executor_preflight_expired/
-  );
-
-  await assert.rejects(
-    executeProductionRelight({
-      routeId: "skygrid:route:west-anchor",
-      preflight: approvedPreflight(),
-      executorUrl: "http://executor.invalid/relight",
-      healthUrl: "https://api.skygrid-protocol.net/health.json",
-      now: new Date("2026-10-01T15:31:00.000Z"),
-      fetchImpl: neverFetch
-    }),
-    /relight_executor_https_required/
-  );
-});
-
-test("returns rollback required when post-relight health proof fails", async () => {
-  const fetchImpl = async (_url, options = {}) => {
-    if (options.method === "POST") {
-      return {
-        ok: true,
-        status: 202,
-        async json() { return { accepted: true, operation_id: "relight-op-2" }; }
-      };
-    }
-    return {
-      ok: false,
-      status: 503,
-      async json() { return { ok: false }; }
-    };
-  };
-
-  const out = await executeProductionRelight({
-    routeId: "skygrid:route:west-anchor",
-    preflight: approvedPreflight(),
-    executorUrl: "https://executor.skygrid-protocol.net/relight",
-    healthUrl: "https://api.skygrid-protocol.net/health.json",
-    now: new Date("2026-10-01T15:31:00.000Z"),
-    fetchImpl
-  });
-
-  assert.equal(out.decision, "ROLLBACK_REQUIRED");
-  assert.equal(out.post_health_ok, false);
+test("missing execution arguments fail closed", async () => {
+  await assert.rejects(executeProductionRelight(), { message: BLOCKER });
 });
