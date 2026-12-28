@@ -12,7 +12,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:accuracy-config": "node --experimental-strip-types --test tests/accuracy-config.test.mjs tests/benchmark.test.mjs",
+    "test:accuracy-config": "node --experimental-strip-types --test tests/accuracy-config.test.mjs tests/benchmark.test.mjs tests/benchmark-errors.test.mjs",
     "benchmark:accuracy": "node --experimental-strip-types scripts/benchmark-accuracy.mjs",
     "register:commands": "node scripts/register-commands.mjs"
   },
