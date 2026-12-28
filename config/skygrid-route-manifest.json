@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.1.0",
+  "source_of_truth": "github",
+  "service": "SKYGRID Emergency Data On-Ramp",
+  "mode": "controlled_pilot",
+  "sentinel": "fail_closed",
+  "policy": {
+    "device_activation": false,
+    "production_failover": false,
+    "private_data_movement": false,
+    "wallet_signing": false,
+    "transaction_broadcast": false
+  },
+  "runtimes": {
+    "skygrid_api": {
+      "owner": "api/runtime.mjs",
+      "role": "provider-neutral public runtime, dashboard, advisory route decisioning"
+    },
+    "cloudflare_worker": {
+      "owner": "src/worker.js",
+      "role": "edge health, status, intake acknowledgement"
+    },
+    "postman": {
+      "owner": "postman/skygrid-autodrill.collection.json",
+      "role": "route proof, auto-drill checks, contract validation"
+    },
+    "aws": {
+      "owner": "environment variables and protected AWS runtime",
+      "role": "future persistence, validation, and production failover backbone"
+    }
+  },
+  "routes": [
+    { "id": "home", "method": "GET", "path": "/", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "health_json", "method": "GET", "path": "/health.json", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "dispatch", "method": "GET", "path": "/dispatch", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "incidents", "method": "GET", "path": "/incidents", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "settings", "method": "GET", "path": "/settings", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "highway", "method": "GET", "path": "/highway", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "scenarios", "method": "GET", "path": "/scenarios", "owner": "skygrid_api", "proof_owner": "postman", "required": false, "status": "implemented" },
+    { "id": "rates", "method": "GET", "path": "/rates", "owner": "skygrid_api", "proof_owner": "postman", "required": false, "status": "implemented" },
+    { "id": "base", "method": "GET", "path": "/base", "owner": "skygrid_api", "proof_owner": "postman", "required": false, "status": "implemented" },
+    { "id": "pay", "method": "GET", "path": "/pay", "owner": "skygrid_api", "proof_owner": "postman", "required": false, "status": "implemented" },
+    { "id": "dashboard_command_center", "method": "GET", "path": "/dashboard/command-center", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "dashboard_validation_panel", "method": "GET", "path": "/dashboard/validation-panel", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "dashboard_deployment_review", "method": "GET", "path": "/dashboard/deployment-review", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "dashboard_receipts", "method": "GET", "path": "/dashboard/receipts", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "skygrid_status", "method": "GET", "path": "/api/skygrid/status", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "skygrid_intake", "method": "POST", "path": "/api/skygrid/intake", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "opensea_collection_preflight", "method": "GET", "path": "/api/skygrid/opensea-preflight", "owner": "skygrid_api", "proof_owner": "node_test", "required": false, "status": "implemented_fail_closed_identity_pin" },
+    { "id": "etherscan_read_only", "method": "GET", "path": "/api/skygrid/etherscan-read", "owner": "skygrid_api", "proof_owner": "node_test", "required": false, "status": "implemented_fail_closed_allowlisted_reads" },
+    { "id": "aura_core_decide", "method": "POST", "path": "/api/aura-core/decide", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "agent_signals", "method": "POST", "path": "/api/agent/signals", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "highway_status", "method": "GET", "path": "/api/highway/status", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "highway_flasks", "method": "GET", "path": "/api/highway/flasks", "owner": "skygrid_api", "proof_owner": "postman", "required": false, "status": "implemented" },
+    { "id": "highway_postman", "method": "GET", "path": "/api/highway/postman", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "pay_quote", "method": "GET", "path": "/api/pay/quote", "sample_path": "/api/pay/quote?amount=25", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "sponsors_link", "method": "GET", "path": "/api/sponsors/link", "owner": "skygrid_api_and_cloudflare", "proof_owner": "postman", "required": false, "status": "implemented_in_file_route_and_worker" },
+    { "id": "facebook_messenger_payment_contact", "method": "GET", "path": "/api/payments/messenger", "owner": "skygrid_api_and_cloudflare", "proof_owner": "postman", "required": false, "status": "implemented_in_file_route_and_worker_fail_closed" },
+    { "id": "stripe_device_link_legacy", "method": "GET", "path": "/api/stripe/device-link", "owner": "skygrid_api_and_cloudflare", "proof_owner": "postman", "required": false, "status": "legacy_compatibility" },
+    { "id": "autodrill_latest", "method": "GET", "path": "/api/autodrill/latest", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented" },
+    { "id": "build_pad_quote", "method": "POST", "path": "/api/build-pad/quote", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented_quote_only" },
+    { "id": "capacity_lease_page", "method": "GET", "path": "/lease", "owner": "skygrid_api", "proof_owner": "github_actions", "required": false, "status": "implemented" },
+    { "id": "node_lease_intake", "method": "POST", "path": "/api/node-lease/intake", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented_capacity_preflight" },
+    { "id": "node_lease_preflight", "method": "POST", "path": "/api/node-lease/preflight", "owner": "skygrid_api", "proof_owner": "github_actions", "required": false, "status": "implemented" },
+    { "id": "node_lease_agreements", "method": "POST", "path": "/api/node-lease/agreements", "owner": "skygrid_api", "proof_owner": "github_actions", "required": false, "status": "implemented_owner_acceptance_only" },
+    { "id": "failover_status", "method": "GET", "path": "/api/failover/status", "owner": "skygrid_api", "proof_owner": "postman", "required": true, "status": "implemented_blocked_until_readiness" }
+  ],
+  "launch_ladder": [
+    "auto_drill_proof",
+    "build_pad_quote",
+    "node_lease_intake",
+    "dashboard",
+    "aws_persistence",
+    "partner_pilot",
+    "manual_failover",
+    "limited_production_failover",
+    "full_automated_failover"
+  ]
+}

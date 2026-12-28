@@ -1,0 +1,90 @@
+.vercel/
+node_modules/
+*.log
+.env
+.env.*
+.wrangler/
+.dev.vars
+.DS_Store
+
+# macOS / Xcode app bundles
+*.app/
+**/*.app/
+.DS_Store
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+.vercel
+.env*
+
+# SKYGRID local proof packets - may contain machine/network metadata
+.skygrid/proofs/
+.skygrid/ethereum-collection-drafts/
+.skygrid/
+
+# SKYGRID local runtime process state
+.skygrid-runtime.pid
+.skygrid-runtime.log
+.skygrid-runtime-error.log
+
+.env.local
+desktop-gpt/.runtime/
+desktop-gpt/logs/
+desktop-gpt/.env.local
+desktop-gpt/*.backup.*.cjs
+mock-body.json
+Aura/Logs/
+Aura/State/
+!Aura/State/.gitkeep
+Aura/Inbox/*
+!Aura/Inbox/.gitkeep
+!Aura/Inbox/Unsorted/
+Aura/Inbox/Unsorted/*
+!Aura/Inbox/Unsorted/.gitkeep
+artifacts/receipts/filing-validation-report.md
+
+# PNPK post-build receipt is generated per run and may include local interface names
+artifacts/pnpk/proofs/postbuild-latest.json
+
+# Aura local PC telemetry - keep private/local
+artifacts/iot/
+
+# Aura AWS CloudShell local handoff artifacts
+artifacts/aws/cloudshell/
+
+# Aura local/generated support artifacts
+artifacts/support/
+
+# Apple Wallet Veteran Status pilot local secrets/certificates
+wallet/veteran-status/server/.env
+wallet/veteran-status/server/.env.*
+wallet/veteran-status/server/certs/*
+!wallet/veteran-status/server/certs/README.md
+wallet/veteran-status/server/**/*.p12
+wallet/veteran-status/server/**/*.key
+wallet/veteran-status/server/**/*.pem
+wallet/veteran-status/server/**/*.cer
+wallet/veteran-status/server/**/*.certSigningRequest
+cloudflare/skygrid-edge-worker/.tmp/
+cloudflare/skygrid-edge-worker/dist/
+
+# SKYGRID privacy-by-default evidence boundary
+skygrid-evidence/
+private-evidence/
+**/private-evidence/
+sensitive-evidence/
+**/sensitive-evidence/
+certs/
+secrets/
+credentials/
+*.pfx
+*.key
+*.pem
+*.p12
+*.cer
+*.crt
+*.der
+*.certSigningRequest
+debug/
+tmp/

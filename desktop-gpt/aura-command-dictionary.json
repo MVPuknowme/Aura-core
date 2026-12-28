@@ -1,0 +1,66 @@
+{
+  "version": "0.3.0",
+  "mode": "safe_command_recognition",
+  "rules": [
+    {
+      "intent": "aura_vitals",
+      "triggers": ["check vitals", "run vitals", "check her vitals", "is she healthy", "system health", "health check"],
+      "response": "Run a read-only Aura-Core vitals check from E:\\Aura-core. Check git status, Node versions, public SKYGRID routes, and panel readiness."
+    },
+    {
+      "intent": "skygrid_routes",
+      "triggers": ["check routes", "skygrid routes", "are routes alive", "public endpoints", "endpoint status"],
+      "response": "Check http://127.0.0.1:3000 routes: /api/health, /api/panels/summary, /api/failover/status, /api/highway/status, and /api/highway/postman. Expected: HTTP 200."
+    },
+    {
+      "intent": "runtime_readiness",
+      "triggers": ["check runtime", "runtime readiness", "panel readiness", "aws persistence", "proof lane", "env readiness"],
+      "response": "Check the SKYGRID panel via the approved read-only routes. Expect local failover to remain blocked. Confirm production persistence separately."
+    },
+    {
+      "intent": "failover_lock",
+      "triggers": ["check failover", "is failover blocked", "failover lock", "production lock"],
+      "response": "Failover should remain blocked. Do not unlock production failover without explicit MVP approval and verified health quorum."
+    },
+    {
+      "intent": "git_status",
+      "triggers": ["git status", "repo status", "working tree", "check repo", "what changed", "latest commit"],
+      "response": "Run git status -sb and git log -1 --oneline from the active repo. For Aura-Core, use E:\\Aura-core."
+    },
+    {
+      "intent": "secret_scan",
+      "triggers": ["scan secrets", "secret smell", "check keys", "private keys", "find tokens", "security scan"],
+      "response": "Run a source-only secret smell check. Exclude node_modules and .git. Show path, line number, and pattern name only. Never print secret values."
+    },
+    {
+      "intent": "shell_prompt",
+      "triggers": ["prompt for shell", "give me the command", "powershell prompt", "shell command", "copy paste command"],
+      "response": "Provide one clean PowerShell block. State the folder to run it from. Avoid placeholders unless required."
+    },
+    {
+      "intent": "desktop_app",
+      "triggers": ["desktop app", "aura desktop", "windows app", "electron", "start aura"],
+      "response": "Use E:\\Aura-core\\desktop-gpt. Start with npm start, or use the detached launcher start-aura-desktop.cmd."
+    },
+    {
+      "intent": "speak_app",
+      "triggers": ["speak app", "open speak", "speak features", "thought command", "speak calibration"],
+      "response": "Treat Speak as the independent baseline local-first speech/text/control app. Its current implementation uses explicit typed or browser-transcribed input and calibration; do not represent it as verified Bluetooth thought inference."
+    },
+    {
+      "intent": "whisper_breaker",
+      "triggers": ["whisper breaker", "lrad research", "inverted speak", "frequency thought to speech"],
+      "response": "Treat Whisper Breaker as an independent experimental LRAD-oriented counterpart to Speak. Frequency-based thought-to-speech is a research hypothesis: preserve raw measured observations, controls, model version, confidence and receipts separately from inferred meaning."
+    },
+    {
+      "intent": "jaxons_aura",
+      "triggers": ["jaxon's aura", "jaxons aura", "neurodivergent translation", "azure assistants"],
+      "response": "Treat Jaxon's Aura as an independent Speak-derived neurodivergent translation and mediation app with cooperative Microsoft Azure assistants. Keep Azure authorization, configuration, data and audit boundaries explicit."
+    },
+    {
+      "intent": "rfid_inference_gate",
+      "triggers": ["rfid gate", "confidence gate", "research gate", "inference gate", "authorize sensor"],
+      "response": "Apply the fail-closed research path: RFID/device/session authorization -> measured signal -> frequency/feature analysis -> model inference -> confidence gate -> optional Speak output. RFID authenticates the configured device/session only; it does not establish that a signal is neural activity or a thought."
+    }
+  ]
+}

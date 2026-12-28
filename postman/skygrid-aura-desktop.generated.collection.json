@@ -1,0 +1,194 @@
+{
+  "info": {
+    "name": "SKYGRID Emergency Data On-Ramp - Aura Desktop Generated",
+    "description": "Generated locally by Aura GPT Desktop.\nScope: read-only approved SKYGRID routes.\nGuardrails: no wallet signing, no transaction broadcast, no payment execution, no private data movement, no production failover unlock.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "/api/health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "Aura-GPT-Desktop-Postman-Gen"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:3000/api/health",
+          "protocol": "http",
+          "port": "3000",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
+        },
+        "description": "Read-only SKYGRID Emergency Data On-Ramp route check generated locally by Aura Desktop."
+      },
+      "response": []
+    },
+    {
+      "name": "/api/panels/summary",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "Aura-GPT-Desktop-Postman-Gen"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:3000/api/panels/summary",
+          "protocol": "http",
+          "port": "3000",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "path": [
+            "api",
+            "panels",
+            "summary"
+          ]
+        },
+        "description": "Read-only SKYGRID Emergency Data On-Ramp route check generated locally by Aura Desktop."
+      },
+      "response": []
+    },
+    {
+      "name": "/api/failover/status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "Aura-GPT-Desktop-Postman-Gen"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:3000/api/failover/status",
+          "protocol": "http",
+          "port": "3000",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "path": [
+            "api",
+            "failover",
+            "status"
+          ]
+        },
+        "description": "Read-only SKYGRID Emergency Data On-Ramp route check generated locally by Aura Desktop."
+      },
+      "response": []
+    },
+    {
+      "name": "/api/highway/status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "Aura-GPT-Desktop-Postman-Gen"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:3000/api/highway/status",
+          "protocol": "http",
+          "port": "3000",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "path": [
+            "api",
+            "highway",
+            "status"
+          ]
+        },
+        "description": "Read-only SKYGRID Emergency Data On-Ramp route check generated locally by Aura Desktop."
+      },
+      "response": []
+    },
+    {
+      "name": "/api/highway/postman",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "Aura-GPT-Desktop-Postman-Gen"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:3000/api/highway/postman",
+          "protocol": "http",
+          "port": "3000",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "path": [
+            "api",
+            "highway",
+            "postman"
+          ]
+        },
+        "description": "Read-only SKYGRID Emergency Data On-Ramp route check generated locally by Aura Desktop."
+      },
+      "response": []
+    },
+    {
+      "name": "/api/compat/ios",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "Aura-GPT-Desktop-Postman-Gen"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:3000/api/compat/ios",
+          "protocol": "http",
+          "port": "3000",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "path": [
+            "api",
+            "compat",
+            "ios"
+          ]
+        },
+        "description": "Read-only SKYGRID Emergency Data On-Ramp route check generated locally by Aura Desktop."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:3000"
+    }
+  ]
+}

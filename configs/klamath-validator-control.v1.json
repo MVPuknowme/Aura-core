@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.2",
+  "control_id": "klamath-validator-100pct-v1",
+  "node_id": "klamath-falls-core",
+  "record_id": "rec454piNH86zxcy2",
+  "role": "west_resilience_anchor",
+  "mode": "production_validation_work",
+  "live_execution": true,
+  "availability_target_percent": 100,
+  "timezone": "America/Los_Angeles",
+  "schedule": {
+    "frequency": "hourly",
+    "coverage": "24x7",
+    "on_at": "00:01",
+    "off_at": null,
+    "window_semantics": "Validator proof work is eligible at every hourly checkpoint. There is no daily stop window; PNPK must pass before every validator run."
+  },
+  "pnpk_gate": {
+    "enabled": true,
+    "required_before_validator": true,
+    "fail_closed": true,
+    "path": "bridge/skygrid-emergency-onramp.pnpk",
+    "command": "node scripts/validate-pnpk.mjs",
+    "override_allowed": false,
+    "required_mode": "controlled_pilot",
+    "required_sentinel": "fail_closed",
+    "blocked_authorities": [
+      "payment_execution",
+      "device_activation",
+      "production_failover",
+      "private_data_movement",
+      "wallet_signing",
+      "transaction_broadcast"
+    ]
+  },
+  "validator": {
+    "command": "node scripts/validate-power-mesh-fixture.mjs",
+    "owned_targets_only": true,
+    "requires_pnpk_pass": true,
+    "targets": [
+      "fixtures/skygrid-power-mesh/kfalls-node-001.telemetry.json",
+      "schemas/skygrid-power-mesh-telemetry.schema.json"
+    ]
+  },
+  "trust_interest_protection": {
+    "enabled": true,
+    "purpose": "Preserve trust-designated interests by preventing validator operation from acquiring financial, signing, payout, private-data, or production-failover authority.",
+    "asset_movement_allowed": false,
+    "wallet_signing_allowed": false,
+    "transaction_broadcast_allowed": false,
+    "payment_execution_allowed": false,
+    "revenue_promotion_allowed": false,
+    "private_data_movement_allowed": false,
+    "production_failover_allowed": false,
+    "receipt_required": true
+  },
+  "accounting_guardrails": {
+    "promote_revenue": false,
+    "promote_payout_status": false,
+    "current_financial_status": "Needs Review",
+    "validation_output_is_revenue_evidence": false
+  },
+  "safety": [
+    "PNPK must pass before Klamath validation starts.",
+    "PNPK failures fail closed and block the validator run.",
+    "100% availability target applies to validator proof-work eligibility, not asset or production-failover authority.",
+    "No unauthorized scanning or traffic routing.",
+    "No private user data movement.",
+    "No wallet signing or transaction broadcast.",
+    "No payout execution.",
+    "Log validation proof before any operational promotion.",
+    "Live validation is permitted only on owned/authorized SKYGRID targets after PNPK passes.",
+    "Network relight requires the separate scoped production preflight, signed activation grant, dual approval, health quorum, rollback proof, and receipts."
+  ],
+  "production_validation": {
+    "enabled": true,
+    "owned_targets_only": true,
+    "health_quorum_required": true,
+    "receipt_required": true,
+    "network_relight_preflight_path": "bridge/skygrid-emergency-onramp.pnpk",
+    "network_relight_authority": "separate_scoped_activation_grant_only"
+  }
+}

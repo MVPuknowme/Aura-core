@@ -1,0 +1,697 @@
+{
+  "info": {
+    "name": "SKYGRID Emergency Data On-Ramp — synthetic lease failover",
+    "description": "GET-only synthetic provider capacity responses. Never use as PNPK production authority or real lease consent.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://replace-with-private-mock.mock.pstmn.io"
+    }
+  ],
+  "item": [
+    {
+      "name": "Mock aws provider readiness",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/emergency-failover/providers/aws",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "emergency-failover",
+            "providers",
+            "aws"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "aws-normal",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/aws",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "aws"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"aws\",\n  \"region\": \"mock-us-east-1\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"aws\",\n    \"region\": \"mock-us-east-1\",\n    \"offer_id\": \"mock-aws-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "aws-cellular_down",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/aws",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "aws"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"aws\",\n  \"region\": \"mock-us-east-1\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"aws\",\n    \"region\": \"mock-us-east-1\",\n    \"offer_id\": \"mock-aws-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "aws-aws_down",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/aws",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "aws"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"aws\",\n  \"region\": \"mock-us-east-1\",\n  \"status\": \"down\",\n  \"offer\": null\n}"
+        },
+        {
+          "name": "aws-combined",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/aws",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "aws"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"aws\",\n  \"region\": \"mock-us-east-1\",\n  \"status\": \"down\",\n  \"offer\": null\n}"
+        },
+        {
+          "name": "aws-all_down",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/aws",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "aws"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"aws\",\n  \"region\": \"mock-us-east-1\",\n  \"status\": \"down\",\n  \"offer\": null\n}"
+        },
+        {
+          "name": "aws-no_capacity",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/aws",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "aws"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"aws\",\n  \"region\": \"mock-us-east-1\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"aws\",\n    \"region\": \"mock-us-east-1\",\n    \"offer_id\": \"mock-aws-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": false,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "aws-unknown_primary",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/aws",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "aws"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"aws\",\n  \"region\": \"mock-us-east-1\",\n  \"status\": \"unknown\",\n  \"offer\": null\n}"
+        },
+        {
+          "name": "aws-stale_edge",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/aws",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "aws"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"aws\",\n  \"region\": \"mock-us-east-1\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"aws\",\n    \"region\": \"mock-us-east-1\",\n    \"offer_id\": \"mock-aws-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "aws-unapproved_lease",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/aws",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "aws"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"aws\",\n  \"region\": \"mock-us-east-1\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"aws\",\n    \"region\": \"mock-us-east-1\",\n    \"offer_id\": \"mock-aws-capacity\",\n    \"owner_agreement\": \"synthetic_owner_not_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Mock azure provider readiness",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/emergency-failover/providers/azure",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "emergency-failover",
+            "providers",
+            "azure"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "azure-normal",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/azure",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "azure"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"azure\",\n  \"region\": \"mock-eastus\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"azure\",\n    \"region\": \"mock-eastus\",\n    \"offer_id\": \"mock-azure-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "azure-cellular_down",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/azure",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "azure"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"azure\",\n  \"region\": \"mock-eastus\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"azure\",\n    \"region\": \"mock-eastus\",\n    \"offer_id\": \"mock-azure-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "azure-aws_down",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/azure",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "azure"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"azure\",\n  \"region\": \"mock-eastus\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"azure\",\n    \"region\": \"mock-eastus\",\n    \"offer_id\": \"mock-azure-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "azure-combined",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/azure",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "azure"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"azure\",\n  \"region\": \"mock-eastus\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"azure\",\n    \"region\": \"mock-eastus\",\n    \"offer_id\": \"mock-azure-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "azure-all_down",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/azure",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "azure"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"azure\",\n  \"region\": \"mock-eastus\",\n  \"status\": \"down\",\n  \"offer\": null\n}"
+        },
+        {
+          "name": "azure-no_capacity",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/azure",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "azure"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"azure\",\n  \"region\": \"mock-eastus\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"azure\",\n    \"region\": \"mock-eastus\",\n    \"offer_id\": \"mock-azure-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "azure-unknown_primary",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/azure",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "azure"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"azure\",\n  \"region\": \"mock-eastus\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"azure\",\n    \"region\": \"mock-eastus\",\n    \"offer_id\": \"mock-azure-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "azure-stale_edge",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/azure",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "azure"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"azure\",\n  \"region\": \"mock-eastus\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"azure\",\n    \"region\": \"mock-eastus\",\n    \"offer_id\": \"mock-azure-capacity\",\n    \"owner_agreement\": \"synthetic_owner_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        },
+        {
+          "name": "azure-unapproved_lease",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/emergency-failover/providers/azure",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "emergency-failover",
+                "providers",
+                "azure"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"schema\": \"skygrid.mock-cloud-response.v1\",\n  \"mode\": \"mock_only\",\n  \"provider\": \"azure\",\n  \"region\": \"mock-eastus\",\n  \"status\": \"healthy\",\n  \"offer\": {\n    \"mode\": \"mock_only\",\n    \"provider\": \"azure\",\n    \"region\": \"mock-eastus\",\n    \"offer_id\": \"mock-azure-capacity\",\n    \"owner_agreement\": \"synthetic_owner_not_accepted\",\n    \"available\": true,\n    \"commercial_model\": \"shared_capacity_revenue_share\",\n    \"upfront_capacity_cost_usd\": 0,\n    \"skygrid_fee_bps\": 350,\n    \"capacity_owner_share_bps\": 9650,\n    \"time_tier_hours\": 24,\n    \"health_score\": 99,\n    \"latency_ms\": 45,\n    \"cpu_threads\": 4\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

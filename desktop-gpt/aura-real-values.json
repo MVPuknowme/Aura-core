@@ -1,0 +1,31 @@
+﻿{
+  "version": "0.2.0",
+  "operator": {
+    "name": "Michael Vincent Patrick",
+    "handle": "MVPuknowme",
+    "short_name": "MVP"
+  },
+  "paths": {
+    "aura_core": "E:\\Aura-core",
+    "desktop_gpt": "E:\\Aura-core\\desktop-gpt",
+    "wallet_core": "E:\\aura_wallet_core"
+  },
+  "repos": {
+    "aura_core": "MVPuknowme/Aura-core",
+    "wallet_core": "MVPuknowme/aura_wallet_core"
+  },
+  "skygrid_api": {
+    "public_url": "https://api.skygrid-protocol.net"
+  },
+  "skygrid": {
+    "product_name": "SKYGRID Emergency Data On-Ramp",
+    "routes": [
+      "/api/health",
+      "/api/panels/summary",
+      "/api/failover/status",
+      "/api/highway/status",
+      "/api/highway/postman"
+    ],
+    "safe_failover_state": "blocked"
+  }
+}

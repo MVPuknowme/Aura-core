@@ -1,0 +1,22 @@
+{
+  "mode": "safe_allowlist",
+  "allowed_routes": [
+    "http://127.0.0.1:3000/api/health",
+    "http://127.0.0.1:3000/api/panels/summary",
+    "http://127.0.0.1:3000/api/failover/status",
+    "http://127.0.0.1:3000/api/highway/status",
+    "http://127.0.0.1:3000/api/highway/postman",
+    "http://127.0.0.1:3000/api/compat/ios"
+  ],
+  "blocked_actions": [
+    "raw_powershell_remote",
+    "wallet_signing",
+    "private_key_loading",
+    "seed_phrase_loading",
+    "production_failover_unlock",
+    "payment_execution",
+    "transaction_broadcast",
+    "private_data_movement",
+    "device_activation"
+  ]
+}

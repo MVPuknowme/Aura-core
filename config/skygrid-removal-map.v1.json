@@ -1,0 +1,85 @@
+{
+  "$schema": "https://skygrid-protocol.net/schemas/skygrid-removal-map.v1.json",
+  "schema_version": "1.0.0",
+  "tool": "skygrid-removal-tool",
+  "generated_for": "SKYGRID Emergency Data On-Ramp",
+  "default_mode": "dry-run",
+  "principles": [
+    "fail_closed",
+    "receipt_first",
+    "local_only",
+    "no_cloud_teardown",
+    "no_secret_deletion",
+    "explicit_apply_required"
+  ],
+  "targets": {
+    "vercel-public-runtime-edge": {
+      "description": "Verify Git deployments remain disabled and public rewrites are absent.",
+      "safe_default": true,
+      "operations": [
+        {
+          "type": "assert_text",
+          "path": "vercel.json",
+          "patterns": ["\"deploymentEnabled\": false"]
+        },
+        {
+          "type": "assert_absent_text",
+          "path": "vercel.json",
+          "patterns": ["\"rewrites\"", "\"buildCommand\""]
+        }
+      ]
+    },
+    "vercel-smoke-bypass-secret-edge": {
+      "description": "Verify smoke tests no longer depend on Vercel automation-bypass headers.",
+      "safe_default": true,
+      "operations": [
+        {
+          "type": "assert_absent_text",
+          "path": "scripts/skygrid-ramp-smoke.sh",
+          "patterns": [
+            "VERCEL_AUTOMATION_BYPASS_SECRET",
+            "x-vercel-protection-bypass",
+            "x-vercel-set-bypass-cookie"
+          ]
+        }
+      ]
+    },
+    "remote-public-ci-edge": {
+      "description": "Verify CI route checks stay local/devcontainer-first unless an operator explicitly opts into public domains.",
+      "safe_default": true,
+      "operations": [
+        {
+          "type": "assert_text",
+          "path": ".github/workflows/skygrid-ramp-smoke.yml",
+          "patterns": [
+            "SKYGRID_CHECK_REMOTE_PUBLIC: \"false\""
+          ]
+        },
+        {
+          "type": "assert_text",
+          "path": "scripts/check-skygrid-public-routes.mjs",
+          "patterns": [
+            "SKYGRID public route checker running in local/devcontainer-first mode.",
+            "Remote public domains are skipped unless SKYGRID_CHECK_REMOTE_PUBLIC=true."
+          ]
+        }
+      ]
+    },
+    "app-vercel-config-edge": {
+      "description": "Verify the work agent has no deployment schedule.",
+      "safe_default": true,
+      "operations": [
+        {
+          "type": "assert_text",
+          "path": "apps/aura-work-agent/vercel.json",
+          "patterns": ["\"deploymentEnabled\": false"]
+        },
+        {
+          "type": "assert_absent_text",
+          "path": "apps/aura-work-agent/vercel.json",
+          "patterns": ["\"crons\""]
+        }
+      ]
+    }
+  }
+}

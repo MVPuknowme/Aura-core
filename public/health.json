@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "product": "SKYGRID Emergency Data On-Ramp",
+  "service": "SKYGRID Emergency Data On-Ramp",
+  "status": "online",
+  "mode": "controlled_pilot",
+  "sentinel": "fail_closed",
+  "runtime": "skygrid-static",
+  "payment_execution": false,
+  "device_activation": false,
+  "production_failover": false,
+  "private_data_movement": false,
+  "routes": [
+    "/",
+    "/lease",
+    "/health.json",
+    "/api/health",
+    "/api/skygrid/status",
+    "/api/skygrid/intake",
+    "/api/highway/status",
+    "/api/highway/postman",
+    "/api/pay/quote?amount=25",
+    "/api/autodrill/latest",
+    "/api/node-lease/preflight",
+    "/api/node-lease/agreements",
+    "/api/failover/status"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "service": "SKYGRID Emergency Data On-Ramp",
+  "owned_deployment_domain": "https://aura-sky.skygrid-protocol.net",
+  "canonical_public_front_page": "https://aura-sky.skygrid-protocol.net",
+  "supporting_alias_domain": "https://aurasky.skygrid-protocol.net",
+  "domain_role": "primary_public_landing_page_and_project_hub",
+  "mode": "controlled_pilot",
+  "sentinel": "fail_closed",
+  "route_watch_command": "SKYGRID_BASE_URL=https://aura-sky.skygrid-protocol.net pnpm run aura:selection:watch",
+  "route_verify_command": "SKYGRID_BASE_URL=https://aura-sky.skygrid-protocol.net pnpm run skygrid:verify",
+  "routing_test_command": "SKYGRID_BASE_URL=https://aura-sky.skygrid-protocol.net pnpm run skygrid:test:routing",
+  "required_routes": [
+    "/",
+    "/health.json",
+    "/dispatch",
+    "/scenarios",
+    "/api/skygrid/status",
+    "/api/highway/status",
+    "/api/skygrid/intake"
+  ],
+  "linking_plan": {
+    "front_page": "https://aura-sky.skygrid-protocol.net",
+    "command_center": "/dashboard/command-center",
+    "validation_panel": "/dashboard/validation-panel",
+    "deployment_review": "/dashboard/deployment-review",
+    "receipts": "/dashboard/receipts",
+    "health": "/health.json",
+    "proof_lane": "/api/highway/postman",
+    "autodrill": "/api/autodrill/latest",
+    "failover_status": "/api/failover/status"
+  },
+  "notes": [
+    "Aura-Sky is the public landing page where visitors learn the idea first.",
+    "All other public SKYGRID routes should be linked from the front page or redirected to it when appropriate.",
+    "The aurasky.skygrid-protocol.net alias may redirect to aura-sky.skygrid-protocol.net after it is attached to the same project.",
+    "Route tests should pass with selection_fail_count=0 and endpoint_fail_count=0 once DNS/TLS/binding are complete."
+  ]
+}

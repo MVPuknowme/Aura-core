@@ -1,0 +1,84 @@
+name: Klamath Validator Control
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/klamath-validator-control.yml"
+      - "configs/klamath-validator-control.v1.json"
+      - "bridge/skygrid-emergency-onramp.pnpk"
+      - "lib/skygrid-live-validation.mjs"
+      - "scripts/skygrid-live-validation.mjs"
+      - "scripts/validate-pnpk.mjs"
+      - "tests/skygrid-live-validation.test.mjs"
+  push:
+    branches: ["MVPuknowme"]
+    paths:
+      - ".github/workflows/klamath-validator-control.yml"
+      - "configs/klamath-validator-control.v1.json"
+      - "bridge/skygrid-emergency-onramp.pnpk"
+      - "lib/skygrid-live-validation.mjs"
+      - "scripts/skygrid-live-validation.mjs"
+      - "scripts/validate-pnpk.mjs"
+      - "tests/skygrid-live-validation.test.mjs"
+  schedule:
+    - cron: "1 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Replace an older run in this workflow with the newest run, avoiding stale
+# validations holding the concurrency slot. GitHub keeps concurrency scoped
+# to this group; unrelated workflows are unaffected.
+concurrency:
+  group: klamath-validator-control
+  cancel-in-progress: true
+
+env:
+  CONTROL_TIMEZONE: America/Los_Angeles
+  PNPK_PATH: bridge/skygrid-emergency-onramp.pnpk
+
+jobs:
+  klamath-live-validation:
+    name: Klamath live validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24.x"
+
+      - name: PNPK pre-flight gate
+        id: pnpk
+        run: node scripts/validate-pnpk.mjs
+
+      - name: Unit-test live validation
+        id: validation_unit_tests
+        if: steps.pnpk.outcome == 'success'
+        run: node --test tests/skygrid-live-validation.test.mjs
+
+      - name: Record proof summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Klamath Validator Control"
+            echo "- Node: klamath-falls-core"
+            echo "- Mode: PNPK preflight and unit tests only"
+            echo "- Live endpoint checks: disabled"
+            echo "- Global production failover: false"
+            echo "- Network relight: separate signed PNPK preflight + configured executor only"
+            echo "- Schedule: hourly / 24x7 eligible"
+            echo "- Control timezone: America/Los_Angeles"
+            echo "- Event: ${{ github.event_name }}"
+            echo "- PNPK gate: ${{ steps.pnpk.outcome }}"
+            echo "- Unit tests: ${{ steps.validation_unit_tests.outcome }}"
+            echo "- PNPK semantics: fail_closed"
+            echo "- Revenue/payout promotion: disabled"
+            echo "- UTC timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_STEP_SUMMARY"

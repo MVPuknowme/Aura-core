@@ -1,0 +1,33 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      nodejs: 24
+  build:
+    commands:
+      - |
+        set -eu
+        cd "${CODEBUILD_SRC_DIR:?}"
+        mkdir .capacity-validation-artifacts
+        if [ -f tools/capacity-pilot/ops/buildspec.validation.yml ]; then
+          cd tools/capacity-pilot
+        fi
+        test ! -e evidence
+        test ! -L evidence
+        node -e 'if (process.versions.node.split(".")[0] !== "24") process.exit(1)'
+        node ops/check-ops.mjs
+        node --test tests/*.test.mjs
+        node scripts/drill.mjs --out evidence
+        test -d evidence
+        test ! -L evidence
+        for receipt in evidence/*.pnpk; do
+          test -s "$receipt"
+          test -f "$receipt"
+          test ! -L "$receipt"
+        done
+        mkdir "$CODEBUILD_SRC_DIR/.capacity-validation-artifacts/evidence"
+        cp evidence/*.pnpk "$CODEBUILD_SRC_DIR/.capacity-validation-artifacts/evidence/"
+artifacts:
+  base-directory: .capacity-validation-artifacts
+  files:
+    - 'evidence/*.pnpk'
