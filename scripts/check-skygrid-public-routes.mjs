@@ -6,25 +6,15 @@ const devcontainerBase = process.env.SKYGRID_DEVCONTAINER_PUBLIC_URL || process.
 const extraBase = process.env.SKYGRID_EXTRA_PUBLIC_URL || "";
 
 const checkRemotePublic = process.env.SKYGRID_CHECK_REMOTE_PUBLIC === "true";
-const checkVercel = process.env.SKYGRID_CHECK_VERCEL === "true";
-const checkLegacyAlias = process.env.SKYGRID_CHECK_LEGACY_ALIAS === "true";
 
 const primaryBase = process.env.SKYGRID_PRIMARY_PUBLIC_URL || "https://aurcore.skygrid-protocol.net";
-const canonicalVercelBase = process.env.SKYGRID_CANONICAL_VERCEL_URL || "https://aura-core-home-e539c0b1.vercel.app";
-const mvpVercelBase = process.env.SKYGRID_MVP_VERCEL_URL || "https://aura-core-mvpuknowme-home-e539c0b1.vercel.app";
-const healthyVercelBase = process.env.SKYGRID_VERCEL_PUBLIC_URL || canonicalVercelBase;
-const legacyBase = process.env.SKYGRID_LEGACY_PUBLIC_URL || "https://aura-core.vercel.app";
 const allowPendingDomain = process.env.SKYGRID_ALLOW_PENDING_DOMAIN !== "false";
 
 const bases = unique([
   localBase,
   devcontainerBase,
   extraBase,
-  checkRemotePublic ? primaryBase : "",
-  checkVercel ? healthyVercelBase : "",
-  checkVercel ? canonicalVercelBase : "",
-  checkVercel ? mvpVercelBase : "",
-  checkLegacyAlias ? legacyBase : ""
+  checkRemotePublic ? primaryBase : ""
 ].filter(Boolean).map(stripSlash));
 
 const checks = [
@@ -93,7 +83,6 @@ if (!bases.length) {
 
 console.log("SKYGRID public route checker running in local/devcontainer-first mode.");
 console.log("Remote public domains are skipped unless SKYGRID_CHECK_REMOTE_PUBLIC=true.");
-console.log("Vercel aliases are skipped unless SKYGRID_CHECK_VERCEL=true.");
 
 for (const base of bases) {
   console.log(`\n== SKYGRID public route check: ${base} ==`);

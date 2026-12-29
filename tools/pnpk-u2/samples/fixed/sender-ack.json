@@ -1,0 +1,8 @@
+{
+  "algorithm": "Ed25519",
+  "at": "2026-12-23T18:00:00.000Z",
+  "decision": "ACK",
+  "exchangeHash": "sha256:e33f8b9c29f8693677f5f1c57d7027597f72989912f9327a5ffd40c8955ac1d6",
+  "party": "lab.sender",
+  "signature": "QtpW8hv+J7RLPf7xXKaY4q/CrJDW//+PQs2TRhtf/uMdK7+6rJU7GGDtl/mE16hYKXLMLY2ta80pR/YcCTc5Cg=="
+}

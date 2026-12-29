@@ -13,10 +13,24 @@ on:
       - "scripts/aura-core-ai-ramp-switch.mjs"
       - "scripts/skygrid-partition-router.mjs"
       - "scripts/skygrid-autodrill-sim.mjs"
+      - "lib/unsloth-backend.mjs"
+      - "scripts/skygrid-unsloth-preflight.mjs"
+      - "scripts/skygrid-local-worker-start.mjs"
+      - "tests/unsloth-*.test.mjs"
       - "api/runtime-core.mjs"
       - "api/runtime.mjs"
       - "tests/pnpk-postbuild.test.mjs"
       - "tests/skygrid-capacity-lease.test.mjs"
+      - "lib/pnpk-production-relight-preflight.mjs"
+      - "tests/pnpk-production-relight-preflight.test.mjs"
+      - "tests/pnpk-production-hardening.test.mjs"
+      - "examples/autodrill-healthcheck.pnpk"
+      - "lib/pnpk-production-relight-executor.mjs"
+      - "tests/pnpk-production-relight-executor.test.mjs"
+      - "lib/skygrid-live-validation.mjs"
+      - "scripts/skygrid-live-validation.mjs"
+      - "tests/skygrid-live-validation.test.mjs"
+      - "tests/pnpk-production-runtime.test.mjs"
       - "package.json"
   push:
     branches:
@@ -31,10 +45,24 @@ on:
       - "scripts/aura-core-ai-ramp-switch.mjs"
       - "scripts/skygrid-partition-router.mjs"
       - "scripts/skygrid-autodrill-sim.mjs"
+      - "lib/unsloth-backend.mjs"
+      - "scripts/skygrid-unsloth-preflight.mjs"
+      - "scripts/skygrid-local-worker-start.mjs"
+      - "tests/unsloth-*.test.mjs"
       - "api/runtime-core.mjs"
       - "api/runtime.mjs"
       - "tests/pnpk-postbuild.test.mjs"
       - "tests/skygrid-capacity-lease.test.mjs"
+      - "lib/pnpk-production-relight-preflight.mjs"
+      - "tests/pnpk-production-relight-preflight.test.mjs"
+      - "tests/pnpk-production-hardening.test.mjs"
+      - "examples/autodrill-healthcheck.pnpk"
+      - "lib/pnpk-production-relight-executor.mjs"
+      - "tests/pnpk-production-relight-executor.test.mjs"
+      - "lib/skygrid-live-validation.mjs"
+      - "scripts/skygrid-live-validation.mjs"
+      - "tests/skygrid-live-validation.test.mjs"
+      - "tests/pnpk-production-runtime.test.mjs"
       - "package.json"
 
 permissions:
@@ -53,22 +81,25 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "24"
 
+      - name: Verify Unsloth backend selection and worker isolation
+        run: node --run unsloth:test
+
       - name: Unit-test PNPK adapter
-        run: node --test tests/pnpk-postbuild.test.mjs tests/skygrid-intake-policy-core.test.mjs
+        run: node --test tests/pnpk-postbuild.test.mjs tests/skygrid-intake-policy-core.test.mjs tests/pnpk-production-relight-preflight.test.mjs tests/pnpk-production-hardening.test.mjs tests/pnpk-production-relight-executor.test.mjs tests/pnpk-production-runtime.test.mjs
 
       - name: Run PNPK post-build preflight
         run: node scripts/run-pnpk-postbuild.mjs
 
       - name: Upload hash-bound receipt
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pnpk-postbuild-${{ matrix.os }}
           path: artifacts/pnpk/proofs/postbuild-latest.json

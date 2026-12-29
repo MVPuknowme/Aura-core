@@ -1,0 +1,57 @@
+{
+  "pipeline": {
+    "name": "REPLACE_WITH_VALIDATION_PIPELINE_NAME",
+    "roleArn": "REPLACE_WITH_VALIDATION_PIPELINE_ROLE_ARN",
+    "pipelineType": "V2",
+    "executionMode": "QUEUED",
+    "artifactStore": {
+      "type": "S3",
+      "location": "REPLACE_WITH_PRIVATE_ARTIFACT_BUCKET"
+    },
+    "stages": [
+      {
+        "name": "Source",
+        "actions": [
+          {
+            "name": "ReadReviewedSource",
+            "actionTypeId": {
+              "category": "Source",
+              "owner": "AWS",
+              "provider": "CodeStarSourceConnection",
+              "version": "1"
+            },
+            "configuration": {
+              "ConnectionArn": "REPLACE_WITH_SOURCE_CONNECTION_ARN",
+              "FullRepositoryId": "REPLACE_WITH_OWNER_AND_REPOSITORY",
+              "BranchName": "MVPuknowme",
+              "DetectChanges": "false",
+              "OutputArtifactFormat": "CODE_ZIP"
+            },
+            "outputArtifacts": [{ "name": "ReviewSource" }],
+            "runOrder": 1
+          }
+        ]
+      },
+      {
+        "name": "Validate",
+        "actions": [
+          {
+            "name": "RunSyntheticChecks",
+            "actionTypeId": {
+              "category": "Build",
+              "owner": "AWS",
+              "provider": "CodeBuild",
+              "version": "1"
+            },
+            "configuration": {
+              "ProjectName": "REPLACE_WITH_VALIDATION_ONLY_CODEBUILD_PROJECT"
+            },
+            "inputArtifacts": [{ "name": "ReviewSource" }],
+            "outputArtifacts": [{ "name": "LocalDrillEvidence" }],
+            "runOrder": 1
+          }
+        ]
+      }
+    ]
+  }
+}

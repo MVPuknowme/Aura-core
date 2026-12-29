@@ -19,8 +19,8 @@
       "triggers": ["check her vitals", "check vitals", "run vitals", "health check", "is she healthy"]
     },
     {
-      "canonical": "vercel readiness",
-      "triggers": ["check vercel readiness", "vercel readiness", "panel readiness", "aws persistence", "proof lane"]
+      "canonical": "runtime readiness",
+      "triggers": ["check runtime readiness", "runtime readiness", "panel readiness", "aws persistence", "proof lane"]
     },
     {
       "canonical": "failover lock",

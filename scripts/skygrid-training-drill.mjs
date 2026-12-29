@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const PRODUCT = "SKYGRID Emergency Data On-Ramp";
-const DEFAULT_BASE_URL = "https://aura-core-git-mvpuknowme-home-e539c0b1.vercel.app";
+const DEFAULT_BASE_URL = "http://127.0.0.1:3000";
 const DEFAULT_SCENARIO_FILE = "training/scenarios/skygrid-auto-drill-v1.json";
 const DEFAULT_OUT_DIR = "training/receipts";
 

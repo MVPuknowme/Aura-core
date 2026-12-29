@@ -1,5 +1,5 @@
 function Invoke-AuraPnpkStatus {
-    $root = "E:\Aura-core"
+    $root = "E:\mvpuknowme/aura-core"
     $packages = Join-Path $root "artifacts\pnpk\packages"
     $proofs = Join-Path $root "artifacts\pnpk\proofs"
 

@@ -1,4 +1,4 @@
-﻿const BASE_URL = process.env.BASE_URL || process.argv[2] || "https://aura-core-home-e539c0b1.vercel.app";
+﻿const BASE_URL = process.env.BASE_URL || process.argv[2] || "http://127.0.0.1:3000";
 
 const results = [];
 

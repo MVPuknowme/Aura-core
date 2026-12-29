@@ -34,20 +34,30 @@ test('canonical SKYGRID policy does not allow Vercel as a runtime or ramp', () =
   assert.equal(String(policy.aura_core_ai_switch?.purpose || '').toLowerCase().includes('vercel'), false);
 });
 
-test('top-level Vercel deployment entry points are removed', () => {
-  assert.equal(fs.existsSync(path.join(root, 'vercel.json')), false);
+test('Vercel deployment is disabled and runtime policy remains fail-closed', () => {
+  for (const dir of ['', 'apps/aura-work-agent']) {
+    const config = JSON.parse(fs.readFileSync(path.join(root, dir, 'vercel.json'), 'utf8'));
+    assert.deepEqual(config, { git: { deploymentEnabled: false } });
+  }
   assert.equal(fs.existsSync(path.join(root, 'scripts', 'vercel-build.mjs')), false);
-
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(Object.hasOwn(pkg.scripts || {}, 'operator:vercel-build'), false);
   for (const command of Object.values(pkg.scripts || {})) {
     assert.equal(String(command).includes('--vercel'), false);
+  }
+
+  const manifest = loadManifest();
+  for (const key of ['device_activation', 'production_failover', 'private_data_movement', 'wallet_signing', 'transaction_broadcast']) {
+    assert.equal(manifest.policy?.[key], false, `${key} must remain fail-closed`);
   }
 });
 
 test('active API runtime identities are provider-neutral', () => {
   const activeFiles = [
     'api/health.js',
+    'api/runtime-core.mjs',
+    'api/stripe/device-link.js',
+    'api/skygrid/intake.mjs',
     'api/skygrid/helm.js',
     'api/skygrid/status.js',
     'api/highway/status.js',
@@ -56,8 +66,7 @@ test('active API runtime identities are provider-neutral', () => {
 
   for (const rel of activeFiles) {
     const source = fs.readFileSync(path.join(root, rel), 'utf8').toLowerCase();
-    assert.equal(source.includes('runtime: "vercel-api"'), false, `${rel} still reports vercel-api`);
-    assert.equal(source.includes("runtime: 'vercel-api'"), false, `${rel} still reports vercel-api`);
+    assert.doesNotMatch(source, /runtime:\s*['"]vercel/, rel);
   }
 });
 

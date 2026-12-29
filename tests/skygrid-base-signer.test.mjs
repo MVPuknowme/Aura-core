@@ -6,7 +6,7 @@ async function loadSignerPolicy() {
   try {
     return await import("../config/skygrid-base-signer.mjs");
   } catch {
-    return null;
+    return pull;
   }
 }
 
@@ -28,6 +28,7 @@ test("Base signer policy exists and fails closed when recipient allowlist is emp
   assert.throws(
     () => module.resolveBaseSignerPolicy(
       env({ SKYGRID_BASE_SIGNER_RECIPIENT_ALLOWLIST: "" }),
+      { chainId: 8453, recipient: allowlistedRecipient, amountUsd: 5, humanApproval: true },
       {
         chainId: 8453,
         recipient: allowlistedRecipient,
@@ -41,6 +42,8 @@ test("Base signer policy exists and fails closed when recipient allowlist is emp
 
 test("Base signer policy requires explicit human approval", async () => {
   const { resolveBaseSignerPolicy } = await loadSignerPolicy();
+  assert.throws(
+    () => resolveBaseSignerPolicy(env(), { chainId: 8453, recipient: allowlistedRecipient, amountUsd: 5, humanApproval: false }),
 
   assert.throws(
     () => resolveBaseSignerPolicy(env(), {
@@ -79,6 +82,7 @@ test("Base signer policy rejects unsupported chains and over-cap requests", asyn
 
 test("Base signer policy returns a non-broadcasting approval envelope for an allowed request", async () => {
   const { resolveBaseSignerPolicy } = await loadSignerPolicy();
+
   const result = resolveBaseSignerPolicy(env(), {
     chainId: 8453,
     recipient: allowlistedRecipient,
@@ -104,9 +108,22 @@ test("Base signer adapter is registered without raw-key or transaction-broadcast
   const adapter = await readFile(new URL("../src/action-providers/base-signer.ts", import.meta.url), "utf8");
   const agentkit = await readFile(new URL("../src/agentkit/create-skygrid-agentkit.ts", import.meta.url), "utf8");
 
+  
   assert.match(adapter, /prepare_base_signer_request/);
   assert.match(adapter, /resolveBaseSignerPolicy/);
   assert.doesNotMatch(adapter, /PRIVATE_KEY|eth_sendRawTransaction|sendTransaction\s*\(/);
   assert.match(agentkit, /baseSignerActionProvider/);
   assert.match(agentkit, /baseSignerActionProvider\(\)/);
+});
+
+test("corridor authorization is bound to Taiwan-New York, route-set hash, nonce, and expiry", async () => {
+  const adapter = await readFile(new URL("../src/action-providers/base-signer.ts", import.meta.url), "utf8");
+  assert.match(adapter, /prepare_corridor_authorization/);
+  assert.match(adapter, /Taiwan/);
+  assert.match(adapter, /New York/);
+  assert.match(adapter, /routeSetHash/);
+  assert.match(adapter, /nonce/);
+  assert.match(adapter, /expiresAt/);
+  assert.match(adapter, /verified_routes_only/);
+  assert.doesNotMatch(adapter, /fail_open|eth_sendRawTransaction|sendTransaction\s*\(/);
 });

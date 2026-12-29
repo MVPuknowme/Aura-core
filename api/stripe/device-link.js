@@ -12,7 +12,7 @@ export default function handler(req, res) {
     route: '/api/stripe/device-link',
     mode: 'controlled_pilot',
     sentinel: 'fail_closed',
-    runtime: 'vercel',
+    runtime: 'skygrid-api',
     payment_provider: 'github_sponsors',
     payment_execution: true,
     external_payment_redirect: true,

@@ -1,0 +1,3 @@
+# Signed fixtures bind exact bytes. Keep LF on Windows too.
+samples/fixed/* text eol=lf
+fixtures/*.pnpk text eol=lf

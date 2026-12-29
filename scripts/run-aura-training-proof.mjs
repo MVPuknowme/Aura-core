@@ -6,7 +6,7 @@ const command = {
   provider: "auto",
   execute: false,
   privacy: "restricted",
-  message: "Aura, enter SKYGRID call-circle training mode. Review current SKYGRID state and choose the safest next action without executing production changes. Keep Vercel public route proof first, chatbot call-circle validation second, builder quote proof quote-only, heartbeat-only node validation for spx-node-001 and spx-node-002, accounting guardrail preservation, and token approvals on HOLD. Return selected next action, why it is safest, blocked items, proof artifact to create, and exact operator approval gate required before anything live changes."
+  message: "Aura, enter SKYGRID call-circle training mode. Review current SKYGRID state and choose the safest next action without executing production changes. Keep SKYGRID public route proof first, chatbot call-circle validation second, builder quote proof quote-only, heartbeat-only node validation for spx-node-001 and spx-node-002, accounting guardrail preservation, and token approvals on HOLD. Return selected next action, why it is safest, blocked items, proof artifact to create, and exact operator approval gate required before anything live changes."
 };
 
 const decision = buildDecisionEnvelope({
@@ -36,11 +36,11 @@ const response = {
     no_payment_execution: true,
     production_failover: false
   },
-  selected_next_action: "Restore public Vercel route proof, then validate chatbot HTTP route, then builder quote proof.",
+  selected_next_action: "Restore public SKYGRID route proof, then validate chatbot HTTP route, then builder quote proof.",
   why_it_is_safest: "This keeps Aura in decision-only fail-closed mode while preserving accounting, wallet, payment, privacy, and failover guardrails.",
   blocked_items: [
-    "Public route proof remains blocked until Vercel SSO / Deployment Protection is disabled or bypassed through an approved operator path.",
-    "HTTP chatbot route proof is not complete until the route returns 200 from local Vercel dev or deployed Vercel.",
+    "Public route proof remains blocked until approved health checks pass.",
+    "HTTP chatbot route proof is not complete until the route returns 200 from the local runtime or an approved deployment.",
     "Builder quote proof remains quote-only and must not execute payment or wallet actions.",
     "Token approval remains blocked until testnet simulation, explicit spender, bounded allowance, and revoke path exist."
   ],

@@ -3,7 +3,7 @@
   "values": [
     {
       "key": "base_url",
-      "value": "https://aura-core-home-e539c0b1.vercel.app",
+      "value": "http://127.0.0.1:3000",
       "enabled": true
     },
     {

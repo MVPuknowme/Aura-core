@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'apps/speak/**'
+      - 'tests/speak-review-lock.test.mjs'
       - '.github/workflows/speak-calibration-ci.yml'
   workflow_dispatch:
 
@@ -15,14 +16,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
 
-      - name: Run calibration scoring tests
-        run: node --test apps/speak/calibration.test.mjs
+      - name: Run Speak policy and calibration tests
+        run: node --test apps/speak/default-off.test.mjs apps/speak/calibration.test.mjs tests/speak-review-lock.test.mjs
 
       - name: Check dev server health
         run: |

@@ -121,12 +121,12 @@ function translateAuraPrompt(userText) {
 
 function getApprovedRoutes() {
   const fallbackRoutes = [
-    "https://aura-core-t2t5.vercel.app/api/health",
-    "https://aura-core-t2t5.vercel.app/api/panels/summary",
-    "https://aura-core-t2t5.vercel.app/api/failover/status",
-    "https://aura-core-t2t5.vercel.app/api/highway/status",
-    "https://aura-core-t2t5.vercel.app/api/highway/postman",
-    "https://aura-core-t2t5.vercel.app/api/compat/ios"
+    "http://127.0.0.1:3000/api/health",
+    "http://127.0.0.1:3000/api/panels/summary",
+    "http://127.0.0.1:3000/api/failover/status",
+    "http://127.0.0.1:3000/api/highway/status",
+    "http://127.0.0.1:3000/api/highway/postman",
+    "http://127.0.0.1:3000/api/compat/ios"
   ];
 
   const policyPath = path.join(__dirname, "aura-route-policy.json");
@@ -152,7 +152,7 @@ async function probeApprovedRoutes() {
   const results = [];
 
   for (const url of routes) {
-    if (!String(url).startsWith("https://aura-core-t2t5.vercel.app/")) {
+    if (!String(url).startsWith("http://127.0.0.1:3000/")) {
       results.push(`${url} -> BLOCKED_BY_ALLOWLIST`);
       continue;
     }
@@ -164,6 +164,7 @@ async function probeApprovedRoutes() {
 
       const response = await fetch(url, {
         method: "GET",
+        redirect: "error",
         signal: controller.signal,
         headers: { "User-Agent": "Aura-GPT-Desktop-Route-Probe" }
       });
@@ -200,6 +201,7 @@ function buildPostmanItem(url) {
         raw: url,
         protocol: parsed.protocol.replace(":", ""),
         host: parsed.hostname.split("."),
+        ...(parsed.port ? { port: parsed.port } : {}),
         path: pathParts,
         ...(query.length ? { query } : {})
       },
@@ -233,7 +235,7 @@ function wantsPostmanApiGen(prompt) {
 
 function generatePostmanCollection() {
   const safeRoutes = getApprovedRoutes().filter((url) =>
-    String(url).startsWith("https://aura-core-t2t5.vercel.app/")
+    String(url).startsWith("http://127.0.0.1:3000/")
   );
 
   const collection = {
@@ -247,7 +249,7 @@ function generatePostmanCollection() {
       schema: "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     item: safeRoutes.map(buildPostmanItem),
-    variable: [{ key: "base_url", value: "https://aura-core-t2t5.vercel.app" }]
+    variable: [{ key: "base_url", value: "http://127.0.0.1:3000" }]
   };
 
   const postmanDir = path.join(__dirname, "..", "postman");
@@ -307,7 +309,7 @@ function offlineReply(prompt) {
       "- wonder bread",
       "- operating profile",
       "- check vitals",
-      "- vercel readiness",
+      "- runtime readiness",
       "- postman api gen",
       "- route probe",
       "- github status",
@@ -325,8 +327,7 @@ function offlineReply(prompt) {
       "Operator: Michael Vincent Patrick / MVPuknowme.",
       "Project: SKYGRID Emergency Data On-Ramp.",
       "Repo paths: E:\\Aura-core, E:\\Aura-core\\desktop-gpt, E:\\aura_wallet_core.",
-      "Vercel: aura-core-t2t5 under scope home-e539c0b1.",
-      "Public URL: https://aura-core-t2t5.vercel.app.",
+      "Desktop probes use the local Node runtime at http://127.0.0.1:3000.",
       "Safe failover rule: failover remains blocked unless MVP explicitly approves and health quorum is verified.",
       "Command mode: local offline command recognition enabled."
     ].join("\n");
@@ -339,7 +340,7 @@ function offlineReply(prompt) {
       "Run from E:\\Aura-core:",
       "",
       "cd E:\\Aura-core",
-      "$BASE=\"https://aura-core-t2t5.vercel.app\"",
+      "$BASE=\"http://127.0.0.1:3000\"",
       "$routes=@(\"/api/health\",\"/api/panels/summary\",\"/api/failover/status\",\"/api/highway/status\",\"/api/highway/postman\",\"/api/compat/ios\")",
       "foreach ($route in $routes) {",
       "  curl.exe -sS -o NUL -w \"$route -> %{http_code} %{time_total} %{content_type}`n\" \"$BASE$route\"",
@@ -349,30 +350,22 @@ function offlineReply(prompt) {
     ].join("\n");
   }
 
-  if (text.includes("vercel readiness")) {
+  if (text.includes("runtime readiness")) {
     return [
-      "Status: Vercel readiness check recognized.",
+      "Status: Runtime readiness check recognized.",
       "",
       "Run from E:\\Aura-core:",
       "",
       "cd E:\\Aura-core",
-      "$DEPLOYMENT=\"https://aura-core-t2t5.vercel.app\"",
-      "$response = npx vercel curl /api/panels/summary --deployment $DEPLOYMENT",
-      "$panel = $response | ConvertFrom-Json",
+      "$DEPLOYMENT=\"http://127.0.0.1:3000\"",
+      "$panel = Invoke-RestMethod -MaximumRedirection 0 -Uri ($DEPLOYMENT + \"/api/panels/summary\")",
       "[pscustomobject]@{",
-      "  awsStatusUrl          = $panel.configured.awsStatusUrl",
-      "  awsIntakeUrl          = $panel.configured.awsIntakeUrl",
-      "  emergencyCallId       = $panel.configured.emergencyCallId",
-      "  partnershipCode       = $panel.configured.partnershipCode",
-      "  lambdaRouterUrl       = $panel.configured.lambdaRouterUrl",
-      "  s3Bucket              = $panel.configured.s3Bucket",
-      "  awsPersistenceReady   = $panel.status.aws_persistence.ready",
-      "  failoverAwsReady      = $panel.failover.readiness.aws_persistence_ready",
-      "  failoverState         = $panel.failover.failover_state",
-      "  productionPolicyReady = $panel.failover.readiness.production_policy_ready",
+      "  mode          = $panel.mode",
+      "  sentinel      = $panel.sentinel",
+      "  failoverState = $panel.status.failover.state",
       "}",
       "",
-      "Expected: failoverState blocked. Production policy remains false until certified."
+      "Expected local state is controlled_pilot, fail_closed and blocked. Verify production independently."
     ].join("\n");
   }
 
@@ -395,7 +388,7 @@ function offlineReply(prompt) {
       "Allowed now:",
       "- Read-only route checks.",
       "- Public health checks.",
-      "- Vercel readiness checks.",
+      "- Runtime readiness checks.",
       "- iOS compatibility checks.",
       "- Local Postman API generation.",
       "",
@@ -489,12 +482,12 @@ function offlineReply(prompt) {
 
   if (text.includes("deploy verification")) {
     return [
-      "Status: production verification recognized.",
+      "Status: local compatibility verification only. This does not certify production.",
       "",
       "Run from E:\\Aura-core:",
       "",
       "cd E:\\Aura-core",
-      "$BASE=\"https://aura-core-t2t5.vercel.app\"",
+      "$BASE=\"http://127.0.0.1:3000\"",
       "curl.exe -i \"$BASE/api/health\"",
       "curl.exe -i \"$BASE/api/compat/ios\"",
       "curl.exe -i \"$BASE/api/panels/summary\"",
@@ -539,7 +532,7 @@ function offlineReply(prompt) {
       "Status: blocker report recognized.",
       "",
       "Remaining blockers:",
-      "- s3Bucket: false in Vercel runtime config unless recently fixed.",
+      "- s3Bucket: false in runtime config unless recently fixed.",
       "- lambdaRouterUrl: false until an actual Lambda router URL is provided.",
       "- health_quorum_ready: false.",
       "- rollback_ready: false.",
@@ -561,7 +554,7 @@ function offlineReply(prompt) {
       "",
       "Run from E:\\Aura-core:",
       "",
-      "$BASE=\"https://aura-core-t2t5.vercel.app\"",
+      "$BASE=\"http://127.0.0.1:3000\"",
       "curl.exe -i \"$BASE/api/compat/ios\""
     ].join("\n");
   }
@@ -649,7 +642,7 @@ ipcMain.handle("ask-gpt", async (_event, userText) => {
         "",
         "Next action: check OpenAI Platform usage, billing, project limits, and monthly budget.",
         "",
-        "Local offline commands still work for: hey aura, wonder bread, operating profile, vitals, Vercel readiness, Postman API gen, route probe, GitHub status, GitHub sync, GitHub proof, failover, and iOS blocker."
+        "Local offline commands still work for: hey aura, wonder bread, operating profile, vitals, Runtime readiness, Postman API gen, route probe, GitHub status, GitHub sync, GitHub proof, failover, and iOS blocker."
       ].join("\n");
     }
 

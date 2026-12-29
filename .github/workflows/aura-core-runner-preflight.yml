@@ -12,6 +12,9 @@ on:
       - "tests/skygrid-operator-*.test.mjs"
       - "config/skygrid-operator.mjs"
       - "Dockerfile.operator"
+      - "lib/social-url-policy.mjs"
+      - "lib/pnpk-production-relight-preflight.mjs"
+      - "lib/pnpk-production-relight-executor.mjs"
       - ".dockerignore"
       - "requirements-mcp.txt"
       - "package.json"
@@ -27,6 +30,9 @@ on:
       - "tests/skygrid-operator-*.test.mjs"
       - "config/skygrid-operator.mjs"
       - "Dockerfile.operator"
+      - "lib/social-url-policy.mjs"
+      - "lib/pnpk-production-relight-preflight.mjs"
+      - "lib/pnpk-production-relight-executor.mjs"
       - ".dockerignore"
       - "requirements-mcp.txt"
       - "package.json"
@@ -37,13 +43,15 @@ jobs:
     runs-on: windows-latest
 
     env:
-      SKYGRID_BASE_URL: https://aura-core-home-e539c0b1.vercel.app
+      # Trace deprecations in JavaScript actions, including post-job cleanup.
+      NODE_OPTIONS: "--trace-deprecation"
+      SKYGRID_BASE_URL: https://aura-sky.skygrid-protocol.net
       SKYGRID_ALLOW_PENDING_DOMAIN: "true"
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Add pre-installed MSYS2 to PATH
         shell: pwsh
@@ -59,12 +67,12 @@ jobs:
           pacman --version
 
       - name: Setup Node 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "24"
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -103,10 +111,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "24"
 

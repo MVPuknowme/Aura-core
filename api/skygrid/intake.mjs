@@ -1,5 +1,7 @@
+import { findBlockedExternalUrl } from "../../lib/social-url-policy.mjs";
+
 // Dedicated SKYGRID intake route
-// Ensures /api/skygrid/intake resolves without depending on vercel.json rewrites.
+// Ensures /api/skygrid/intake resolves without depending on provider rewrites.
 
 const PRODUCT = "SKYGRID Emergency Data On-Ramp";
 const VERSION = "2026-06-10-dedicated-intake";
@@ -64,7 +66,7 @@ async function forwardToAws(url, payload) {
       "Content-Type": "application/json",
       "X-Emergency-Call-ID": process.env.SKYGRID_EMERGENCY_CALL_ID || "",
       "X-Partnership-Code": process.env.SKYGRID_PARTNERSHIP_CODE || "",
-      "X-SKYGRID-Bridge": "vercel-aura-core-dedicated-intake"
+      "X-SKYGRID-Bridge": "skygrid-api-dedicated-intake"
     },
     body: JSON.stringify(payload)
   });
@@ -82,7 +84,7 @@ export default async function handler(req, res) {
       skygrid: PRODUCT,
       aura_core: "AI control layer for Allbridge routing",
       allbridge: "cross-network bridge and failover fabric",
-      runtime: "vercel-aura-core",
+      runtime: "skygrid-api",
       version: VERSION,
       route: "/api/skygrid/intake",
       accepts: ["POST"],
@@ -100,6 +102,20 @@ export default async function handler(req, res) {
   }
 
   const body = await readBody(req);
+  const blockedUrl = findBlockedExternalUrl(body);
+  if (blockedUrl) {
+    return json(res, 403, {
+      accepted: false,
+      status: "quarantined",
+      reason: blockedUrl.reason,
+      classification: blockedUrl.classification,
+      parameter: blockedUrl.parameter,
+      malware_confirmed: false,
+      source_path: blockedUrl.trail,
+      timestamp: now()
+    });
+  }
+
   const decision = auraCoreDecision(body);
   const event = {
     eventId: `skygrid_${Date.now()}_${Math.random().toString(16).slice(2)}`,
@@ -107,7 +123,7 @@ export default async function handler(req, res) {
     skygrid: PRODUCT,
     aura_core: "AI control layer for Allbridge routing",
     allbridge: "cross-network bridge and failover fabric",
-    runtime: "vercel-aura-core",
+    runtime: "skygrid-api",
     advisoryOnly: true,
     source: body?.source || "postman-autodrill",
     type: body?.type || body?.event_type || body?.need || "system-health",

@@ -14,20 +14,18 @@
   ],
   "targets": {
     "vercel-public-runtime-edge": {
-      "description": "Remove Vercel public-route rewrites that should not own local/devcontainer route proof.",
+      "description": "Verify Git deployments remain disabled and public rewrites are absent.",
       "safe_default": true,
       "operations": [
         {
-          "type": "prune_json_array_items",
+          "type": "assert_text",
           "path": "vercel.json",
-          "array_path": "rewrites",
-          "match_any": [
-            { "source": "/" },
-            { "source": "/health.json" },
-            { "source": "/api/highway/status" },
-            { "source": "/api/highway/postman" },
-            { "source": "/api/pay/quote" }
-          ]
+          "patterns": ["\"deploymentEnabled\": false"]
+        },
+        {
+          "type": "assert_absent_text",
+          "path": "vercel.json",
+          "patterns": ["\"rewrites\"", "\"buildCommand\""]
         }
       ]
     },
@@ -54,9 +52,7 @@
           "type": "assert_text",
           "path": ".github/workflows/skygrid-ramp-smoke.yml",
           "patterns": [
-            "SKYGRID_CHECK_REMOTE_PUBLIC: \"false\"",
-            "SKYGRID_CHECK_VERCEL: \"false\"",
-            "SKYGRID_CHECK_LEGACY_ALIAS: \"false\""
+            "SKYGRID_CHECK_REMOTE_PUBLIC: \"false\""
           ]
         },
         {
@@ -64,19 +60,24 @@
           "path": "scripts/check-skygrid-public-routes.mjs",
           "patterns": [
             "SKYGRID public route checker running in local/devcontainer-first mode.",
-            "Vercel aliases are skipped unless SKYGRID_CHECK_VERCEL=true."
+            "Remote public domains are skipped unless SKYGRID_CHECK_REMOTE_PUBLIC=true."
           ]
         }
       ]
     },
     "app-vercel-config-edge": {
-      "description": "Guarded deletion of app-local Vercel config. Skipped by default; requires --target=app-vercel-config-edge --include-guarded-deletes --apply --approved.",
-      "safe_default": false,
+      "description": "Verify the work agent has no deployment schedule.",
+      "safe_default": true,
       "operations": [
         {
-          "type": "delete_file",
+          "type": "assert_text",
           "path": "apps/aura-work-agent/vercel.json",
-          "guarded": true
+          "patterns": ["\"deploymentEnabled\": false"]
+        },
+        {
+          "type": "assert_absent_text",
+          "path": "apps/aura-work-agent/vercel.json",
+          "patterns": ["\"crons\""]
         }
       ]
     }

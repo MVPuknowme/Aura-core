@@ -9,12 +9,13 @@ import { lookup } from 'node:dns/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { createCapacityOffer } from '../cloudflare/skygrid-edge-worker/src/capacity-lease.js';
+import { unslothPreflight } from '../lib/unsloth-backend.mjs';
 
 const SERVICE_NAME = 'SKYGRID Emergency Data On-Ramp';
 const WORKER_NAME = 'skygrid-local-worker';
 const VERSION = '0.1.0-owner-equipment-proof';
 const DEFAULT_BASE_URL = process.env.SKYGRID_BASE_URL || 'https://aurcore.skygrid-protocol.net';
-const FALLBACK_BASE_URL = process.env.SKYGRID_FALLBACK_PROOF_URL || 'https://aura-core.vercel.app';
+const FALLBACK_BASE_URL = process.env.SKYGRID_FALLBACK_PROOF_URL || '';
 const PROOF_DIR = process.env.SKYGRID_LOCAL_PROOF_DIR || path.join(process.cwd(), '.skygrid', 'proofs');
 const LOOP_COUNT = Number.parseInt(process.env.SKYGRID_LOCAL_PROOF_LOOPS || '3', 10);
 const LOOP_DELAY_MS = Number.parseInt(process.env.SKYGRID_LOCAL_PROOF_DELAY_MS || '1500', 10);
@@ -23,6 +24,7 @@ const execFile = promisify(execFileCallback);
 const args = new Set(process.argv.slice(2));
 const approved = args.has('--approve-owner-test') || process.env.SKYGRID_OWNER_APPROVED === 'true';
 const useFallback = args.has('--fallback');
+if (useFallback && !FALLBACK_BASE_URL) throw new Error('SKYGRID_FALLBACK_PROOF_URL is required for --fallback');
 const baseUrl = useFallback ? FALLBACK_BASE_URL : DEFAULT_BASE_URL;
 
 function nowIso() {
@@ -262,6 +264,7 @@ async function main() {
   const deviceProfile = getDeviceProfile();
   const diskProof = await readDiskProof();
   const gpuProof = await readGpuProof();
+  const unsloth = await unslothPreflight({ nvidiaDetected: gpuProof.detected });
   const networkProofs = [];
 
   for (let index = 0; index < Math.max(1, LOOP_COUNT); index += 1) {
@@ -269,7 +272,7 @@ async function main() {
     if (index < LOOP_COUNT - 1) await sleep(LOOP_DELAY_MS);
   }
 
-  if (!networkProofs.some((probe) => probe.ok) && !useFallback) {
+  if (!networkProofs.some((probe) => probe.ok) && !useFallback && FALLBACK_BASE_URL) {
     networkProofs.push(await networkProbe(FALLBACK_BASE_URL));
   }
 
@@ -296,7 +299,6 @@ async function main() {
       owner_control_confirmed: approved
     },
     requested_lease_hours: Number(process.env.SKYGRID_REQUESTED_LEASE_HOURS || 24),
-    requested_rate_usd_per_hour: Number(process.env.SKYGRID_REQUESTED_RATE_USD_PER_HOUR || 0),
     region: process.env.SKYGRID_CAPACITY_REGION || 'unspecified'
   });
 
@@ -326,6 +328,7 @@ async function main() {
     device_profile: deviceProfile,
     disk_proof: diskProof,
     gpu_proof: gpuProof,
+    unsloth_preflight: unsloth,
     network_proofs: networkProofs,
     lease_readiness: eligibility,
     capacity_offer: capacityOffer.offer
@@ -344,6 +347,7 @@ async function main() {
     mode: report.mode,
     report_path: reportPath,
     capacity_pnpk_path: pnpkPath,
+    unsloth_backend: unsloth.backend,
     capacity_options: capacityOffer.offer.options.map((option) => option.option_id),
     operator_approved_local_test: approved,
     eligible_for_lease_draft: eligibility.eligible_for_lease_draft,

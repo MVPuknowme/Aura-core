@@ -97,9 +97,9 @@ Discord must reach a public HTTPS webhook. For deployed testing, configure the D
 https://YOUR-DEPLOYMENT/api/webhooks/discord
 ```
 
-## 5. Deploy on Vercel
+## 5. Host the work agent
 
-Create a separate Vercel project from the Aura-Core repository and set its **Root Directory** to:
+Use a Node.js 24 host with this working directory:
 
 ```text
 apps/aura-work-agent
@@ -109,7 +109,7 @@ Add all production environment variables from `.env.example`. Reuse the existing
 
 Set `REDIS_URL` for durable production state. Without Redis, the app intentionally falls back to in-memory state suitable only for local testing and one-shot interactions.
 
-The included nine-minute Gateway cron supports mentions and regular messages on serverless infrastructure. The long-running cron route requires a Vercel plan that supports the configured function duration. Slash commands continue to work through HTTP Interactions even when the Gateway cron is disabled.
+No Gateway cron is provisioned. For mentions and regular messages, use an approved scheduler and protect the Gateway endpoint with the configured cron secret. Slash commands continue to work through HTTP Interactions even when the Gateway cron is disabled.
 
 After deployment:
 

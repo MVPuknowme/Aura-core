@@ -5,7 +5,7 @@
   "status": "online",
   "mode": "controlled_pilot",
   "sentinel": "fail_closed",
-  "runtime": "vercel-static",
+  "runtime": "skygrid-static",
   "payment_execution": false,
   "device_activation": false,
   "production_failover": false,

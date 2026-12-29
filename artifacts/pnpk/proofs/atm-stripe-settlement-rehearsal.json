@@ -1,0 +1,81 @@
+{
+  "schema": "skygrid.atm.settlement.offline-test.v1",
+  "created_at": "2026-12-28T09:11:26+00:00",
+  "base_revision": "86d5f3a84e011fc63634d40138f8edf466f2b29e",
+  "node": "v24.24.0",
+  "command": "node --test --test-reporter=tap tests/skygrid-atm.test.mjs tests/atm-approvals.test.mjs tests/atm-settlement.test.mjs",
+  "tests": 24,
+  "passed": 24,
+  "failed": 0,
+  "skipped": 0,
+  "checks": [
+    "ok 1 - u=2 alone cannot satisfy Gate 9, even when all approvals occur in one second",
+    "ok 2 - reordered, omitted, repeated or modified attestations fail closed",
+    "ok 3 - receiver and owner each bind the exact signed history, even among valid approvals",
+    "ok 4 - time bounds reject expiry, future, out-of-order, backdated and fractional approvals",
+    "ok 5 - registry rejects aliased identities, duplicate keys, non-Ed25519 keys and private keys",
+    "ok 6 - malformed, noncanonical and self-keyed records never authorize",
+    "ok 7 - both exact bank routes build only after u=2 and the separate owner signature",
+    "ok 8 - no available card USD, disabled payouts, automatic schedule, live mode or wrong bank block the draft",
+    "ok 9 - pinned limits, origin, consent and terms remain bound to the exchange",
+    "ok 10 - one atomic claim survives restart and rejects duplicate nonce, invoice or receipt, and journal errors",
+    "ok 11 - a test payout needs the independently matched posting and stays reversible",
+    "ok 12 - CLI takes no keys from stdin, redacts errors, and returns HOLD even on a complete fixture",
+    "ok 13 - read-only observations cannot create attestations or produce a payout request",
+    "ok 14 - offline defaults hold all providers without sending or exposing secrets",
+    "ok 15 - default and live-read gates prevent transport invocation",
+    "ok 16 - Stripe balance read pins destination, rejects redirects and uses restricted credential",
+    "ok 17 - Stripe invalid schema, response mode, redirect and exception hold without logging raw error",
+    "ok 18 - Plaid read checks exact institution and account; sandbox balances explicitly synthetic",
+    "ok 19 - Plaid missing consent, wrong institution, wrong account, non-depository, bad currency all hold",
+    "ok 20 - Plaid unknown balances stay null; negative and malformed values are not promoted to funds",
+    "ok 21 - Allbridge catalog lookup matches network and exact token only; no execution or quote",
+    "ok 22 - fiat operations prepare bound, zero-charge HOLD intents only, with exact cents",
+    "ok 23 - crypto intent binds exact configured token pair and atomic units, never implies fiat conversion",
+    "ok 24 - crypto intent output preserves all hash-bound route fields for independently reviewing the receipt"
+  ],
+  "policy_validation": "node scripts/validate-pnpk.mjs passed at base revision",
+  "synthetic": true,
+  "fixture_only": {
+    "banks": [
+      "chime",
+      "sofi"
+    ],
+    "u": 2,
+    "gate9_test_key": true,
+    "payout_request": "serialized_offline",
+    "posting": "synthetic_match",
+    "replay": "held"
+  },
+  "production": {
+    "u": 0,
+    "gate9": false,
+    "payment_execution_allowed": false,
+    "transaction_broadcast_allowed": false,
+    "wallet_signing_allowed": false,
+    "funds_moved": false,
+    "fee_charged": false,
+    "status": "HOLD"
+  },
+  "network_requests_from_tests": 0,
+  "files_sha256": {
+    "docs/integrations/atm-settlement.md": "5c0df63fbd6c8d7c6adc87252becc19be0978646c407e935882916bfd5d90f10",
+    "lib/atm-approvals.mjs": "6776f190dce539875b2a73aa98b0856481a07c0fd03d5ba204eb0b0d1674d568",
+    "lib/atm-settlement.mjs": "11ff0f1c1ee39dc1312bb6f1f3d1e07bc28bf9827bc190b6f240a36d22d0f62c",
+    "package.json": "6bc98ea5cb4d2e87c9090b95af0200d6d72c9217a6a320a5fbd593f5a42c80c8",
+    "scripts/atm-settlement.mjs": "cd91fb0cdbd64007899d5dfca3a4c7742e46c5df6c3cd220626352f65b277daa",
+    "tests/atm-approvals.test.mjs": "ea57c9d500065c8425dfd5fee59b7a6937396299401125e2b3410e263df978a0",
+    "tests/atm-settlement.test.mjs": "9592be4cef12f2293056211b343042652ee88d7d66ad50460f3581f54eeefcf4",
+    "bridge/skygrid-emergency-onramp.pnpk": "b133684a507be56caa4008f123e23cde455a4f83362c82b16cba0ee628f96329",
+    "tests/skygrid-atm.test.mjs": "9f45cda33c1b66d7cc76bcedabe5d8039da0923988a1c995b553032863cd1320",
+    "lib/skygrid-atm.mjs": "79cc6a1cee792bee37c33695a76e997da021d79b285becfbc3652ed3d6891745",
+    "scripts/skygrid-atm.mjs": "32945fec22ea94be3b32a0fa2ebf48459896ed4357267a0cf73a8f62595ec460"
+  },
+  "gaps": [
+    "no live provider transport",
+    "no production grant or approvals",
+    "no real signer enrollment or identity verification",
+    "no bank posting verified",
+    "full monorepo build not run locally"
+  ]
+}

@@ -1,12 +1,12 @@
 {
   "mode": "safe_allowlist",
   "allowed_routes": [
-    "https://aura-core-t2t5.vercel.app/api/health",
-    "https://aura-core-t2t5.vercel.app/api/panels/summary",
-    "https://aura-core-t2t5.vercel.app/api/failover/status",
-    "https://aura-core-t2t5.vercel.app/api/highway/status",
-    "https://aura-core-t2t5.vercel.app/api/highway/postman",
-    "https://aura-core-t2t5.vercel.app/api/compat/ios"
+    "http://127.0.0.1:3000/api/health",
+    "http://127.0.0.1:3000/api/panels/summary",
+    "http://127.0.0.1:3000/api/failover/status",
+    "http://127.0.0.1:3000/api/highway/status",
+    "http://127.0.0.1:3000/api/highway/postman",
+    "http://127.0.0.1:3000/api/compat/ios"
   ],
   "blocked_actions": [
     "raw_powershell_remote",

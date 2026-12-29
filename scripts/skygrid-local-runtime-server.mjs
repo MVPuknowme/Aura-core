@@ -32,9 +32,6 @@ app.use((req, res) => {
 
   res.setHeader("X-SKYGRID-Operator", operatorConfig.operator);
   res.setHeader("X-SKYGRID-Runtime-Mode", operatorConfig.runtimeMode);
-  if (operatorConfig.vercelBypass) {
-    res.setHeader("X-SKYGRID-Vercel-Fallback", "local-container");
-  }
 
   handler(req, res).catch((error) => {
     res.statusCode = 500;

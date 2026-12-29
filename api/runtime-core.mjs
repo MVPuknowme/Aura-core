@@ -1,10 +1,14 @@
+import { iosCompatibility } from "./compat/ios.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { findBlockedExternalUrl } from "../lib/social-url-policy.mjs";
 import {
   createCapacityAgreementPacket,
   createCapacityOffer
 } from "../cloudflare/skygrid-edge-worker/src/capacity-lease.js";
 import { capacityLeasePage } from "../cloudflare/skygrid-edge-worker/src/lease-page.js";
+import { evaluateProductionRelightPreflight } from "../lib/pnpk-production-relight-preflight.mjs";
+import { RELIGHT_EXECUTION_UNAVAILABLE_REASON } from "../lib/pnpk-production-relight-executor.mjs";
 const PRODUCT = "SKYGRID Emergency Data On-Ramp";
 const VERSION = "2026-07-04-aura-sky-front-door";
 const CANONICAL_HOST = "aura-sky.skygrid-protocol.net";
@@ -53,7 +57,7 @@ function routeMap() {
     "/dashboard/command-center", "/dashboard/validation-panel", "/dashboard/deployment-review", "/dashboard/receipts",
     "/api/skygrid/status", "/api/skygrid/intake", "/api/skygrid/opensea-preflight", "/api/skygrid/etherscan-read", "/api/aura-core/decide", "/api/agent/signals", "/api/highway/status",
     "/api/highway/flasks", "/api/highway/postman", "/api/pay/quote?amount=25", "/api/autodrill/latest",
-    "/api/build-pad/quote", "/api/node-lease/intake", "/api/node-lease/preflight", "/api/node-lease/agreements", "/api/failover/status", "/api/panels/summary", "/api/stripe/device-link"
+    "/api/build-pad/quote", "/api/node-lease/intake", "/api/node-lease/preflight", "/api/node-lease/agreements", "/api/skygrid/network-relight/preflight", "/api/skygrid/network-relight/execute", "/api/failover/status", "/api/panels/summary", "/api/stripe/device-link"
   ];
 }
 
@@ -117,7 +121,7 @@ function healthPayload(path) {
     product: PRODUCT,
     skygrid: PRODUCT,
     canonical_front_page: CANONICAL_URL,
-    runtime: "vercel-aura-core",
+    runtime: "skygrid-api",
     version: VERSION,
     mode: "controlled-pilot",
     sentinel: "fail_closed",
@@ -148,7 +152,7 @@ async function callEdgeLeaseApi(pathname, body) {
       headers: {
         accept: "application/json",
         "content-type": "application/json",
-        "user-agent": "SKYGRID-Vercel-Lease-Proxy/1.0"
+        "user-agent": "SKYGRID-Lease-Proxy/1.0"
       },
       body: JSON.stringify(body)
     });
@@ -214,6 +218,26 @@ function normalizeRoutingInput(body = {}) {
     interface_reconfiguration_requested:
       value("interface_reconfiguration_requested") === true
   };
+}
+
+function loadRelightTrustedSigners() {
+  const raw = String(process.env.PNPK_RELIGHT_TRUSTED_SIGNERS_JSON || "").trim();
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function relightExecutorConfigured() {
+  return (
+    String(process.env.SKYGRID_RELIGHT_EXECUTOR_ENABLED || "").toLowerCase() === "true" &&
+    Boolean(String(process.env.SKYGRID_RELIGHT_EXECUTOR_URL || "").trim()) &&
+    Boolean(String(process.env.SKYGRID_RELIGHT_HEALTH_URL || "").trim())
+  );
 }
 
 function loadPnpkPolicy() {
@@ -323,7 +347,33 @@ function decision(body = {}) {
 }
 
 function failoverStatus() {
-  return { ok: true, product: PRODUCT, canonical_front_page: CANONICAL_URL, mode: "controlled_pilot", sentinel: "fail_closed", failover_state: "blocked", manual_failover: "operator_gate_required", readiness: { github_manifest: true, postman_proof_lane: true, dashboard_routes: true, public_front_page: true, aws_persistence_ready: false }, timestamp: now() };
+  return {
+    ok: true,
+    product: PRODUCT,
+    canonical_front_page: CANONICAL_URL,
+    mode: "controlled_pilot",
+    sentinel: "fail_closed",
+    failover_state: "blocked",
+    manual_failover: "operator_gate_required",
+    network_relight: {
+      preflight_route_live: true,
+      execute_route_live: true,
+      trusted_signers_configured: Boolean(loadRelightTrustedSigners()),
+      executor_configured: relightExecutorConfigured(),
+      execution_available: false,
+      execution_unavailable_reason: RELIGHT_EXECUTION_UNAVAILABLE_REASON,
+      global_failover_enabled: false,
+      execution_scope: "previously_authorized_owned_routes_only"
+    },
+    readiness: {
+      github_manifest: true,
+      postman_proof_lane: true,
+      dashboard_routes: true,
+      public_front_page: true,
+      aws_persistence_ready: false
+    },
+    timestamp: now()
+  };
 }
 
 function panelSummary(path) {
@@ -334,7 +384,7 @@ function dashboard(res, path) {
   const titles = {
     "/dashboard/command-center": ["SKYGRID Command Center", "Public front-door, proof lane, dashboard, and operator review."],
     "/dashboard/validation-panel": ["SKYGRID Validation Panel", "Manifest, Postman, runtime, and domain checks."],
-    "/dashboard/deployment-review": ["SKYGRID Deployment Review", "Vercel, route, and domain readiness review."],
+    "/dashboard/deployment-review": ["SKYGRID Deployment Review", "Runtime, route, and domain readiness review."],
     "/dashboard/receipts": ["SKYGRID Receipts", "Proof receipts for route checks and deployment review."]
   };
   const [title, intro] = titles[path];
@@ -356,11 +406,68 @@ export default async function handler(req, res) {
   if (req.method === "GET" && ["/health.json", "/api/health", "/api/status", "/api/skygrid/status", "/api/highway/status"].includes(path)) {
     return json(res, 200, healthPayload(path));
   }
+  if (req.method === "GET" && path === "/api/compat/ios") return json(res, 200, iosCompatibility(req));
   if (req.method === "GET" && path === "/api/failover/status") return json(res, 200, failoverStatus());
   if (req.method === "GET" && path === "/api/panels/summary") return json(res, 200, panelSummary(path));
   if (req.method === "GET" && path === "/api/autodrill/latest") return json(res, 200, { ok: true, product: PRODUCT, route: path, proof_owner: "postman", result: "pass_with_warnings", checks: ["front_page", "health", "status", "dashboard", "failover"], timestamp: now() });
   if (req.method === "GET" && path === "/api/highway/postman") return json(res, 200, { ok: true, product: PRODUCT, collection: "skygrid-autodrill.collection.json", checks: ["front-page", "status", "health", "intake", "dashboard", "failover-status"], timestamp: now() });
-  if (req.method === "GET" && path === "/api/highway/flasks") return json(res, 200, { ok: true, product: PRODUCT, flasks: [{ id: "aws", status: "protected" }, { id: "vercel", status: "public-bridge" }, { id: "postman", status: "proof-runner" }], timestamp: now() });
+  if (req.method === "GET" && path === "/api/highway/flasks") return json(res, 200, { ok: true, product: PRODUCT, flasks: [{ id: "aws", status: "protected" }, { id: "postman", status: "proof-runner" }], timestamp: now() });
+
+  if (req.method === "POST" && path === "/api/skygrid/network-relight/preflight") {
+    const body = await readBody(req);
+    const trustedSigners = loadRelightTrustedSigners();
+    if (!trustedSigners) {
+      return json(res, 503, {
+        ok: false,
+        decision: "FAIL_CLOSED",
+        sentinel: "fail_closed",
+        reason: "relight_trusted_signers_not_configured",
+        timestamp: now()
+      });
+    }
+
+    try {
+      const receipt = evaluateProductionRelightPreflight(
+        body,
+        new Date(),
+        trustedSigners
+      );
+      return json(
+        res,
+        receipt.decision === "RELIGHT_APPROVED" ? 202 : 403,
+        receipt
+      );
+    } catch (error) {
+      return json(res, 403, {
+        ok: false,
+        decision: "FAIL_CLOSED",
+        sentinel: "fail_closed",
+        reason: error.message,
+        timestamp: now()
+      });
+    }
+  }
+
+  if (req.method === "POST" && path === "/api/skygrid/network-relight/execute") {
+    if (!relightExecutorConfigured()) {
+      return json(res, 503, {
+        ok: false,
+        decision: "FAIL_CLOSED",
+        sentinel: "fail_closed",
+        reason: "relight_executor_not_configured",
+        timestamp: now()
+      });
+    }
+
+    return json(res, 503, {
+      ok: false,
+      decision: "FAIL_CLOSED",
+      sentinel: "fail_closed",
+      execution_available: false,
+      reason: RELIGHT_EXECUTION_UNAVAILABLE_REASON,
+      timestamp: now()
+    });
+  }
 
   if (req.method === "POST" && path === "/api/build-pad/quote") {
     const body = await readBody(req);
@@ -380,7 +487,7 @@ export default async function handler(req, res) {
       product: PRODUCT,
       route: path,
       mode: "controlled_pilot",
-      persistence: "stateless_vercel_fallback",
+      persistence: "stateless_fallback",
       offer: result.offer,
       agreement_token: result.agreementToken,
       warning: "Set SKYGRID_EDGE_LEASE_URL to persist offers and agreements in Cloudflare D1.",
@@ -398,7 +505,7 @@ export default async function handler(req, res) {
     return json(res, 202, {
       ok: true,
       product: PRODUCT,
-      persistence: "stateless_vercel_receipt",
+      persistence: "stateless_receipt",
       agreement: packet.agreement,
       receipt: {
         offer_id: packet.agreement.offer_id,
@@ -450,6 +557,23 @@ export default async function handler(req, res) {
 
   if (req.method === "POST" && ["/api/skygrid/intake", "/intake", "/api/aura-core/decide", "/api/agent/signals"].includes(path)) {
     const body = await readBody(req);
+    const blockedUrl = findBlockedExternalUrl(body);
+    if (blockedUrl) {
+      return json(res, 403, {
+        accepted: false,
+        advisoryOnly: true,
+        product: PRODUCT,
+        route: path,
+        status: "quarantined",
+        reason: blockedUrl.reason,
+        classification: blockedUrl.classification,
+        parameter: blockedUrl.parameter,
+        malware_confirmed: false,
+        source_path: blockedUrl.trail,
+        timestamp: now()
+      });
+    }
+
     const routeDecision = decision(body);
     const status = routeDecision.http_status || (routeDecision.ok ? 202 : 403);
 

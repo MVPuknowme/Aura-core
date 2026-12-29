@@ -15,7 +15,7 @@ export async function runXmcpBuild() {
     service: 'SKYGRID Emergency Data On-Ramp',
     mode: 'controlled_pilot',
     sentinel: 'fail_closed',
-    runtime: 'vercel-static',
+    runtime: 'skygrid-static',
     generated_at: new Date().toISOString()
   }, null, 2));
 

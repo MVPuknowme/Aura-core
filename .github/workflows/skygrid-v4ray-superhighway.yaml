@@ -1,0 +1,61 @@
+name: SKYGRID V2Ray Read-Only Ingest
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+  push:
+    branches:
+      - MVPuknowme
+    paths:
+      - "scripts/skygrid-v2ray-ingest.mjs"
+      - "tests/skygrid-v2ray-ingest.test.mjs"
+      - "docs/ops/v2ray-production-ingest.md"
+      - ".github/workflows/skygrid-v4ray-superhighway.yaml"
+  pull_request:
+    paths:
+      - "scripts/skygrid-v2ray-ingest.mjs"
+      - "tests/skygrid-v2ray-ingest.test.mjs"
+      - "docs/ops/v2ray-production-ingest.md"
+      - ".github/workflows/skygrid-v4ray-superhighway.yaml"
+
+permissions:
+  contents: read
+
+concurrency:
+  # PR tests cannot displace scheduled upstream checks in the concurrency queue.
+  group: skygrid-v2ray-${{ github.event_name == 'pull_request' && github.ref || 'upstream' }}
+  cancel-in-progress: false
+
+jobs:
+  validate-and-receipt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: .pnpk select
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Syntax check
+        run: node --check scripts/skygrid-v2ray-ingest.mjs
+
+      - name: Contract tests
+        run: node --test tests/skygrid-v2ray-ingest.test.mjs
+
+      - name: Fetch, validate, and receipt upstream feed
+        if: github.event_name != 'pull_request'
+        timeout-minutes: 3
+        run: node scripts/skygrid-v2ray-ingest.mjs --min-configs=1
+
+      - name: Upload PNPK receipt
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v6
+        with:
+          name: skygrid-v2ray-ingest-receipt
+          path: artifacts/pnpk/v2ray/skygrid-v2ray-ingest-receipt.json
+          if-no-files-found: error
+          retention-days: 30

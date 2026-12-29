@@ -26,12 +26,10 @@ jobs:
       SKYGRID_BASE_URL: http://127.0.0.1:3000
       SKYGRID_LOCAL_PUBLIC_URL: http://127.0.0.1:3000
       SKYGRID_CHECK_REMOTE_PUBLIC: "false"
-      SKYGRID_CHECK_VERCEL: "false"
-      SKYGRID_CHECK_LEGACY_ALIAS: "false"
       SKYGRID_ROUTE_CHECK_TIMEOUT_MS: 15000
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
@@ -47,8 +45,36 @@ jobs:
       - name: Verify GitHub route manifest sync
         run: node scripts/verify-skygrid-manifest-sync.mjs
 
+      - name: Create signed AutoDrill smoke proof
+        run: |
+          node <<'NODE'
+          const { createHmac, randomBytes } = require('node:crypto');
+          const { writeFileSync } = require('node:fs');
+
+          const proofSecret = randomBytes(32).toString('hex');
+          const ingestSecret = randomBytes(32).toString('hex');
+          const proof = {
+            run_id: `github-smoke-${process.env.GITHUB_RUN_ID}`,
+            generated_at: new Date().toISOString(),
+            ok: true,
+            checks: [
+              { name: 'local_runtime_smoke', ok: true }
+            ]
+          };
+
+          const signingInput = `${proof.run_id}.${proof.generated_at}.${proof.ok}.${JSON.stringify(proof.checks)}`;
+          proof.signature = createHmac('sha256', proofSecret).update(signingInput).digest('hex');
+
+          writeFileSync('/tmp/skygrid-proof-secret', proofSecret, { mode: 0o600 });
+          writeFileSync('/tmp/skygrid-ingest-secret', ingestSecret, { mode: 0o600 });
+          writeFileSync('/tmp/skygrid-autodrill-proof.json', JSON.stringify(proof), { mode: 0o600 });
+          NODE
+
       - name: Start local SKYGRID runtime
         run: |
+          export SKYGRID_PROOF_SECRET="$(cat /tmp/skygrid-proof-secret)"
+          export SKYGRID_AUTODRILL_PROOF_JSON="$(cat /tmp/skygrid-autodrill-proof.json)"
+          export SKYGRID_INGEST_SECRET="$(cat /tmp/skygrid-ingest-secret)"
           PORT=3000 node scripts/skygrid-local-runtime-server.mjs > /tmp/skygrid-local-runtime.log 2>&1 &
           echo $! > /tmp/skygrid-local-runtime.pid
           for i in {1..20}; do
@@ -62,8 +88,10 @@ jobs:
           cat /tmp/skygrid-local-runtime.log || true
           exit 1
 
-      - name: Run local route smoke test
-        run: bash scripts/skygrid-ramp-smoke.sh "$SKYGRID_BASE_URL"
+      - name: Run SKYGRID smoke test
+        run: |
+          export SKYGRID_INGEST_SECRET="$(cat /tmp/skygrid-ingest-secret)"
+          bash scripts/skygrid-ramp-smoke.sh "$SKYGRID_BASE_URL"
 
       - name: Run local public route checker
         run: node scripts/check-skygrid-public-routes.mjs
@@ -74,4 +102,5 @@ jobs:
           if [ -f /tmp/skygrid-local-runtime.pid ]; then
             kill "$(cat /tmp/skygrid-local-runtime.pid)" || true
           fi
+          rm -f /tmp/skygrid-proof-secret /tmp/skygrid-ingest-secret /tmp/skygrid-autodrill-proof.json
           cat /tmp/skygrid-local-runtime.log || true

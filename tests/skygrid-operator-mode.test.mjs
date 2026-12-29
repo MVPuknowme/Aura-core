@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   applyOperatorMode,
+  DEFAULT_SKYGRID_EXTENSION_CLIENT_ID,
   DEFAULT_SKYGRID_OPERATOR,
+  resolveExtensionClientConfig,
   resolveOperatorConfig,
   resolveRuntimeHost,
   sanitizeDirectListenerHeaders,
@@ -16,34 +18,49 @@ test("defaults operator identity to MVPuknowme without making it an auth primiti
   assert.equal(config.authorization, "independent_fail_closed_controls");
 });
 
-test("allows Vercel hosting fallback only in local-container mode", () => {
-  const config = resolveOperatorConfig({
-    SKYGRID_OPERATOR: "MVPuknowme",
-    SKYGRID_RUNTIME_MODE: "local-container",
-    SKYGRID_VERCEL_BYPASS: "local-container"
+test("registers the approved Chromium extension as non-authorizing SKYGRID identity metadata", () => {
+  assert.equal(DEFAULT_SKYGRID_EXTENSION_CLIENT_ID, "okfgecocjjeegpcaenbohgdhfhimieik");
+  const config = resolveExtensionClientConfig({});
+  assert.deepEqual(config, {
+    clientId: DEFAULT_SKYGRID_EXTENSION_CLIENT_ID,
+    clientType: "chromium_extension",
+    authorization: "none",
+    capabilities: {
+      payment_execution: false,
+      device_activation: false,
+      production_failover: false,
+      private_data_movement: false
+    }
   });
-  assert.equal(config.vercelBypass, true);
 });
 
-test("rejects Vercel bypass inside Vercel", () => {
+test("rejects malformed SKYGRID extension client IDs", () => {
   assert.throws(
-    () => resolveOperatorConfig({
-      VERCEL: "1",
-      SKYGRID_RUNTIME_MODE: "local-container",
-      SKYGRID_VERCEL_BYPASS: "local-container"
-    }),
-    /vercel_bypass_must_run_outside_vercel/
+    () => resolveExtensionClientConfig({ SKYGRID_EXTENSION_CLIENT_ID: "not-a-chromium-extension-id" }),
+    /invalid_skygrid_extension_client_id/
   );
 });
 
-test("rejects bypass mode when runtime is not a local container", () => {
+test("rejects valid-format but unregistered SKYGRID extension client IDs", () => {
   assert.throws(
-    () => resolveOperatorConfig({
-      SKYGRID_RUNTIME_MODE: "vercel",
-      SKYGRID_VERCEL_BYPASS: "local-container"
-    }),
-    /vercel_bypass_requires_local_container_mode/
+    () => resolveExtensionClientConfig({ SKYGRID_EXTENSION_CLIENT_ID: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }),
+    /unregistered_skygrid_extension_client_id/
   );
+});
+
+test("removed hosting modes fail closed, including explicit local overrides on Vercel", () => {
+  for (const mode of ["vercel", "vercel-build"]) {
+    assert.throws(() => resolveOperatorConfig({ SKYGRID_RUNTIME_MODE: mode }), /invalid_skygrid_runtime_mode/);
+  }
+  assert.throws(() => resolveOperatorConfig({ VERCEL: "1", SKYGRID_RUNTIME_MODE: "local-container" }), /vercel_runtime_removed/);
+});
+
+test("local containers work independently and reject retired bypass options", () => {
+  assert.equal(resolveOperatorConfig({ SKYGRID_RUNTIME_MODE: "local-container" }).runtimeMode, "local-container");
+  assert.throws(() => resolveOperatorConfig({
+    SKYGRID_RUNTIME_MODE: "local-container", SKYGRID_VERCEL_BYPASS: "local-container"
+  }), /invalid_vercel_bypass_mode/);
+  assert.throws(() => applyOperatorMode({ vercelBypass: true }), /invalid_vercel_bypass_mode/);
 });
 
 test("rejects malformed operator values", () => {

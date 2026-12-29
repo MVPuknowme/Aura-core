@@ -27,6 +27,18 @@ extension but are not interchangeable:
 Code must detect the profile before validation. A file valid for one profile must not be
 treated as valid for another.
 
+## PNPKP daily review
+
+**ADA at Pro status** is our daily improvement principle. The goal is to get closer to an accurate result each day, even when we still have questions.
+
+1. **Compare.** Pick one result. Record the date, the earlier value or claim, and today’s evidence. If this is the first check, establish a baseline.
+2. **Correct.** Keep the original receipt intact. In a new review note, reference it and explain what changed. Leave the cause open until evidence supports it.
+3. **Verify.** Repeat the same check. Record the outcome, including regressions or no change. If you cannot verify the correction, say why and name the next check.
+
+For example, an operator corrects a funding figure to **$1.00**. Record that as the operator’s stated amount. The cause of the discrepancy and receipt of funds remain unverified. The next check is to recalculate from the original inputs.
+
+This review adds no required packet fields and grants no authority to act. Existing validation and approval rules still apply.
+
 ## Post-build adapter
 
 The runtime-policy profile declares a fixed post-build sequence for Solana Playground
