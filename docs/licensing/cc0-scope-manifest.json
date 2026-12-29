@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "status": "incomplete_pending_provenance_review",
+  "policy": "Public protocol, specification and interoperability materials already validly dedicated under CC0 remain CC0; this inventory is not a new dedication.",
+  "cc0_legal_code": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.en",
+  "verified_file_version_entries": [],
+  "unresolved": [
+    "Identify exact paths, release or commit IDs and original dedication evidence for public protocol specifications, schemas, examples and interoperability materials. No category or directory is automatically dedicated by this inventory."
+  ],
+  "evidence": [
+    {
+      "path": "LICENSE",
+      "note": "Preserves existing CC0 and MIT grants"
+    },
+    {
+      "path": "docs/licensing/exclusive-rights.md",
+      "note": "Acknowledges historical CC0 split without enumerating files"
+    },
+    {
+      "path": "docs/licensing/legacy-mit-inventory.json",
+      "note": "Separate MIT archive inventory; not CC0 evidence"
+    }
+  ],
+  "review_requirements": [
+    "Record path, immutable commit or release, content hash, dedication source and rights-holder authority for each entry.",
+    "Preserve previous grants and third-party notices; absence from this inventory does not negate an existing grant.",
+    "Do not label unresolved material proprietary solely because evidence is incomplete."
+  ]
+}
