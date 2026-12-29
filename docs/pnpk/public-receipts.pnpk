@@ -1,0 +1,174 @@
+{
+  "format": "aura.pnpk",
+  "version": "0.1.0",
+  "name": "PNPK public evidence portfolio | December 2026",
+  "purpose": "Redacted derivative evidence index for product evaluation; not operational authority.",
+  "created_at": "2026-12-18",
+  "created_by": "SKYGRID / Aura-Core (editorial compilation)",
+  "mode": "local",
+  "openai_required": false,
+  "raw_shell_execution": false,
+  "wallet_mode": "read-only",
+  "permitted_actions": [
+    "inspect_public_summary",
+    "verify_embedded_evidence_checksum"
+  ],
+  "blocked_actions": [
+    "raw_shell",
+    "push",
+    "deploy",
+    "wallet_sign",
+    "wallet_send",
+    "secret_print",
+    "provision",
+    "execute_payment",
+    "intercept_communications",
+    "activate_device"
+  ],
+  "inputs": [
+    "Reviewed receipt summaries and one reviewed pilot configuration; original artifacts withheld for privacy."
+  ],
+  "expected_outputs": [
+    "Public sanitized summaries",
+    "Clear limits and evidence provenance categories"
+  ],
+  "proof_files": [],
+  "checkpoint_recommendation": "Review scope and source evidence with authorized owners before a decision. Do not treat this public index as signed proof or operational authorization.",
+  "embedded_evidence": {
+    "scope": "17 reviewed records (including one configuration); 13 distinct case families, consolidated where overlapping. Historical recorded checks, one observed access response, user-reported details and configuration are kept distinct. Originals are not released. This is not an exhaustive archive.",
+    "publication_date": "2026-12-18",
+    "cases": [
+      {
+        "id": "PNPK-PUBLIC-01",
+        "title": "Telecom account access and recovery",
+        "decision": "OBSERVED_DENIAL / HOLD",
+        "observation": "A browser received HTTP 403 at a telecom sign-in redirect; the response used an edge-network diagnostic format. The separate invalid credential code and unavailable SMS/ID recovery were user-provided. A support assistant response did not present a workable recovery path.",
+        "limitations": "The refusal is observed; the underlying policy, account status, identity of the decision-maker, and any monitoring were not established. No private provider logs were available. A complaint submission or restoration is not verified.",
+        "value": "Show an accessible recovery workflow, independent escalation, and status evidence without exposing account information.",
+        "public_references": []
+      },
+      {
+        "id": "PNPK-PUBLIC-02",
+        "title": "Cloud failover and savings reconciliation",
+        "decision": "HOLD",
+        "observation": "The historical review could not access required cloud logs; the inspected static handler was disconnected, and the ledger could not be tied to a comparable failover baseline.",
+        "limitations": "No verified failover, first-24-hour cost, savings, production use, or attribution.",
+        "value": "Require timestamped run, deployment, incident and cost evidence before crediting savings.",
+        "public_references": []
+      },
+      {
+        "id": "PNPK-PUBLIC-03",
+        "title": "Exchange quote preflight",
+        "decision": "QUOTE CHECK ONLY / HOLD FULL PREFLIGHT",
+        "observation": "The stored receipt reports that a historical Scroll Sushi V2 read-only quote at a pinned block agreed across two RPC observations and reserve arithmetic. Full simulation was unavailable.",
+        "limitations": "Historic quote only; recipient, allowance, gas, execution and approved contract policy were not established. No signing, broadcasting, or fee collection.",
+        "value": "Require simulation and policy checks; preserve the difference between a quote and authorization.",
+        "public_references": [
+          "https://scrollscan.com/block/36561681"
+        ]
+      },
+      {
+        "id": "PNPK-PUBLIC-04",
+        "title": "Unreviewed link hold (synthetic)",
+        "decision": "HELD",
+        "observation": "A synthetic reserved .invalid lookalike returned HTTP 422, with zero upstream calls, no raw-link echo and no wallet-data transmission, as recorded by the test.",
+        "limitations": "Not a live malware finding or URL safety certification. No destination was opened.",
+        "value": "Screen unknown links before opening; hold and explain the limited evidence.",
+        "public_references": []
+      },
+      {
+        "id": "PNPK-PUBLIC-05",
+        "title": "Modeled financial workflow",
+        "decision": "HOLD LIVE ACTION",
+        "observation": "Receipts distinguish hypothetical basket results and modeled fees from confirmed funding, actual fills and settlement. The live trade and sweep were held.",
+        "limitations": "No private financial figures included. No trade, transfer, profit, or authorization is asserted.",
+        "value": "Require actual reconciled settlement and separately authorized release.",
+        "public_references": []
+      },
+      {
+        "id": "PNPK-PUBLIC-06",
+        "title": "Application checks versus cloud readiness",
+        "decision": "PASS SCOPED APPLICATION CHECKS / HOLD AWS",
+        "observation": "The historical PR 33 receipt reports application checks and removal from the review branch, with AWS readiness held and merge pending at that observation.",
+        "limitations": "Cloud identity, approved endpoints, remote health, failover and production deployment were not established.",
+        "value": "Keep source checks separate from remote operational readiness.",
+        "public_references": [
+          "https://github.com/MVPuknowme/agents.md/pull/33"
+        ]
+      },
+      {
+        "id": "PNPK-PUBLIC-07",
+        "title": "Privacy patch, Docker checks and release gate",
+        "decision": "SCOPED PASS / HOLD PRODUCTION",
+        "observation": "Three sequential PR 269 receipts record matching patch blobs and 35/35 scoped local privacy tests, a scoped historical container boundary rerun, then merge after the earlier hold. The later receipt reports 37 successful and one skipped premerge checks, and a subsequent security-review failure.",
+        "limitations": "The container test was limited; no full egress, peer, IPv6 or restart validation is asserted. Merge is not deployment, and the unresolved postmerge finding means production remains held at the recorded checkpoint.",
+        "value": "Keep test context, failed/skipped checks, revisions, and release decisions distinct.",
+        "public_references": [
+          "https://github.com/MVPuknowme/Aura-core/pull/269",
+          "https://github.com/MVPuknowme/Aura-core/commit/f09cf5d72b875093b5b39d3ea0efb3a2cfee3548"
+        ]
+      },
+      {
+        "id": "PNPK-PUBLIC-08",
+        "title": "Regional receipt validation",
+        "decision": "LOCAL SYNTHETIC PASS",
+        "observation": "The stored patch test receipt records 79 distinct local tests passed, 0 failed or skipped, including 19 regional lease tests (previously 4/19 passed). Synthetic data and ephemeral keys were used.",
+        "limitations": "Scoped local snapshot only; no real lease, capacity provision, payout or production deployment.",
+        "value": "Verify receipt and approved policy before selecting a region or acting.",
+        "public_references": [
+          "https://github.com/MVPuknowme/Aura-core/commit/98ffb19e531dab10134c3894a23a1ff5fdfd8399"
+        ]
+      },
+      {
+        "id": "PNPK-PUBLIC-09",
+        "title": "Build evidence freshness",
+        "decision": "HOLD FRESH BUILD",
+        "observation": "A historical Solana SBF build/test run was recorded as passing; a requested rerun was refused by GitHub due to age and the local toolchain was unavailable.",
+        "limitations": "Fresh build/test not run. Historical success is not new verification.",
+        "value": "Record refusal and freshness; never substitute old results for today's acceptance.",
+        "public_references": [
+          "https://github.com/MVPuknowme/phoenix-v1/actions/runs/32607936621"
+        ]
+      },
+      {
+        "id": "PNPK-PUBLIC-10",
+        "title": "Controlled communications drill configuration",
+        "decision": "CONFIGURATION / NOT RUN",
+        "observation": "A reviewed Discord pilot configuration describes read-only health, synthetic drill receipts, operator confirmation, and disabled production failover authority.",
+        "limitations": "Configuration only; does not demonstrate a live Discord event, monitoring detection or network activation.",
+        "value": "Use approved test adapters and explicit consent for event metadata.",
+        "public_references": []
+      },
+      {
+        "id": "PNPK-PUBLIC-11",
+        "title": "Read-only wallet and event review",
+        "decision": "HOLD ATTRIBUTION",
+        "observation": "Two receipt families illustrate the limits of public-chain account state, transfer events, and allowance history; an inbound transfer alone does not establish recipient authorization.",
+        "limitations": "Private addresses, transaction details and allegations excluded. No owner identification, compromise, off-chain safety or authorization is inferred.",
+        "value": "Require the correct scope, signer evidence, permissions history and explicit authorization.",
+        "public_references": []
+      },
+      {
+        "id": "PNPK-PUBLIC-12",
+        "title": "Evidence reconciliation and duplicate handling",
+        "decision": "SCOPED TRIAL / HOLD MISSING EVIDENCE",
+        "observation": "A private reconciliation trial recorded source-row consistency, identical replay preservation, a changed duplicate rejection, and a hold on missing basis.",
+        "limitations": "No private taxpayer or financial data; no filing or payment; not independent authentication of source records.",
+        "value": "Prevent replay and duplicates and route incomplete records for review.",
+        "public_references": []
+      },
+      {
+        "id": "PNPK-PUBLIC-13",
+        "title": "Expected versus posted funds",
+        "decision": "HOLD UNCONFIRMED",
+        "observation": "The recorded reserve review separated posted transactions from unconfirmed expected deposits and explicitly identified incomplete connector coverage.",
+        "limitations": "No private balances, institution records, benefits, amounts or identity disclosed. No reserve distribution or future payment is asserted.",
+        "value": "Record connector scope and distinguish a forecast or missing response from a confirmed payment.",
+        "public_references": []
+      }
+    ]
+  },
+  "integrity_scope": "SHA-256 of embedded_evidence only; canonical UTF-8 JSON, lexically sorted keys, compact separators, non-ASCII preserved. Unsigned; detects changes against an independently retained digest, does not authenticate source, prove monitoring, reproduce original hashes, or authorize action.",
+  "decision": "PUBLIC_REDACTED_SUMMARY_ONLY",
+  "embedded_evidence_sha256": "e271ef1a607f4a8253100c48f8f432f3eaa545f6bf972251f7c3526747629f11"
+}
