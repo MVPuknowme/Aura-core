@@ -1,0 +1,369 @@
+{
+  "schema": "skygrid.l2-status.v1",
+  "service": "SKYGRID Emergency Data On-Ramp",
+  "observed_at": "2026-11-30T23:10:36.785Z",
+  "status": "observed",
+  "counts": {
+    "observed": 3,
+    "degraded": 0,
+    "unavailable": 0,
+    "blocked": 0
+  },
+  "observations": [
+    {
+      "schema": "skygrid.l2-observation.v1",
+      "service": "SKYGRID Emergency Data On-Ramp",
+      "mode": "controlled_pilot",
+      "started_at": "2026-11-30T23:10:27.939Z",
+      "observed_at": "2026-11-30T23:10:32.900Z",
+      "expires_at": "2026-11-30T23:12:32.900Z",
+      "collector": {
+        "source_hash": "sha256:e1316b1c9fd2f9aff593ed689643c08ec546ceeb7e5a88ff56cbf94c5d70b621"
+      },
+      "chain": {
+        "key": "arbitrum",
+        "name": "Arbitrum One",
+        "expected_id": "42161",
+        "caip2": "eip155:42161"
+      },
+      "source": {
+        "reference": "official-arbitrum-rpc",
+        "kind": "rpc_endpoint",
+        "role": "rpc_observer",
+        "ownership": "not_verified"
+      },
+      "preflight": {
+        "status": "passed",
+        "policy_hash": "sha256:a255711e0f5447bfbe3ca6823e5b07406bcc2654137b0d75d491e101cae0e9ed",
+        "scope": "read_only_rpc_observation",
+        "execution_grant_issued": false
+      },
+      "identity": {
+        "status": "matched",
+        "reported_id": "42161",
+        "rechecked": true
+      },
+      "status": "observed",
+      "head": {
+        "status": "observed",
+        "observed_at": "2026-11-30T23:10:32.638Z",
+        "value": {
+          "number": "528979178",
+          "number_hex": "0x1f8794ea",
+          "hash": "0x44eade36e29851ca43002badceda66265db5418a984b085f5c8619a665ed5efe",
+          "parent_hash": "0xdf11f06669c2161accc2e118596f5cc1d677ab8871666716af49792f165f7a16",
+          "timestamp": "2026-11-30T23:10:31.000Z"
+        },
+        "reason": null
+      },
+      "head_age_seconds": 1,
+      "head_freshness": "fresh",
+      "head_consistency": "unchanged",
+      "sync": {
+        "status": "unsupported",
+        "observed_at": null,
+        "value": null,
+        "reason": "rpc_unsupported"
+      },
+      "finality": {
+        "model": "arbitrum_batch_data_finality",
+        "safe": {
+          "status": "observed",
+          "observed_at": "2026-11-30T23:10:32.541Z",
+          "value": {
+            "number": "528976300",
+            "number_hex": "0x1f8789ac",
+            "hash": "0x474833fe0b18faff8e618cc7a8b6c24c565e52345cc8a9c3e5ffae44da090c8b",
+            "parent_hash": "0xf678ca1a7ba9ddb8f0cbb3f95c967d599538aabcf8c82880b136ca8a5a88af8d",
+            "timestamp": "2026-11-30T22:56:43.000Z"
+          },
+          "reason": null
+        },
+        "finalized": {
+          "status": "observed",
+          "observed_at": "2026-11-30T23:10:32.448Z",
+          "value": {
+            "number": "528975430",
+            "number_hex": "0x1f878646",
+            "hash": "0x54783f270df64bea2adc07cc67a3afa36d7052bd4e43ef7aeb0a8c9dbf2042af",
+            "parent_hash": "0x929b14ff3e5821090a3ac274b90023cd3273fc11a7c465edf0045bbee419c231",
+            "timestamp": "2026-11-30T22:52:23.000Z"
+          },
+          "reason": null
+        },
+        "consistency": "consistent",
+        "consistency_scope": "reported_block_fields_only",
+        "assurance": "provider_reported_only"
+      },
+      "settlement": {
+        "status": "not_verified",
+        "l1_transaction": null,
+        "proof": null
+      },
+      "consensus_participation": {
+        "status": "not_verified"
+      },
+      "rewards": {
+        "status": "not_observed",
+        "amount": null,
+        "asset": null,
+        "provenance": null
+      },
+      "authority": {
+        "wallet_signing": false,
+        "transaction_broadcast": false,
+        "asset_movement": false,
+        "payment_execution": false,
+        "provisioning": false,
+        "production_switching": false
+      },
+      "failures": [],
+      "limitations": [
+        "A response is a single endpoint observation, not independent network verification or continuous uptime.",
+        "The receipt hash is an integrity checksum, not a signature, PNPK execution grant, or proof of provider truth.",
+        "Node ownership, validator participation, settlement, rewards, and service revenue require separate evidence.",
+        "RPC batch-data finality does not establish rollup assertion confirmation or withdrawal eligibility."
+      ],
+      "receipt_hash": "sha256:61e802dd33c49358b957acefb88e9067f43932e1d05734736b87aec952252327"
+    },
+    {
+      "schema": "skygrid.l2-observation.v1",
+      "service": "SKYGRID Emergency Data On-Ramp",
+      "mode": "controlled_pilot",
+      "started_at": "2026-11-30T23:10:27.949Z",
+      "observed_at": "2026-11-30T23:10:33.611Z",
+      "expires_at": "2026-11-30T23:12:33.611Z",
+      "collector": {
+        "source_hash": "sha256:e1316b1c9fd2f9aff593ed689643c08ec546ceeb7e5a88ff56cbf94c5d70b621"
+      },
+      "chain": {
+        "key": "scroll",
+        "name": "Scroll",
+        "expected_id": "534352",
+        "caip2": "eip155:534352"
+      },
+      "source": {
+        "reference": "official-scroll-rpc",
+        "kind": "rpc_endpoint",
+        "role": "rpc_observer",
+        "ownership": "not_verified"
+      },
+      "preflight": {
+        "status": "passed",
+        "policy_hash": "sha256:a255711e0f5447bfbe3ca6823e5b07406bcc2654137b0d75d491e101cae0e9ed",
+        "scope": "read_only_rpc_observation",
+        "execution_grant_issued": false
+      },
+      "identity": {
+        "status": "matched",
+        "reported_id": "534352",
+        "rechecked": true
+      },
+      "status": "observed",
+      "head": {
+        "status": "observed",
+        "observed_at": "2026-11-30T23:10:33.123Z",
+        "value": {
+          "number": "36127061",
+          "number_hex": "0x2274155",
+          "hash": "0x6fe16257949c7cdd38e0cce47c0fc8fcabedf7928acd7ffeaebd543d73863363",
+          "parent_hash": "0x918be2511552f0c0b7939331172181f2ce67e761e502e5c49208467019c93a8d",
+          "timestamp": "2026-11-30T23:10:32.000Z"
+        },
+        "reason": null
+      },
+      "head_age_seconds": 1,
+      "head_freshness": "fresh",
+      "head_consistency": "unchanged",
+      "sync": {
+        "status": "observed",
+        "observed_at": "2026-11-30T23:10:33.274Z",
+        "value": {
+          "syncing": false,
+          "starting_block": null,
+          "current_block": null,
+          "highest_block": null,
+          "lag_blocks": null
+        },
+        "reason": null
+      },
+      "finality": {
+        "model": "scroll_validity_proof_settlement",
+        "safe": {
+          "status": "unavailable",
+          "observed_at": "2026-11-30T23:10:32.973Z",
+          "value": null,
+          "reason": "rpc_result_null"
+        },
+        "finalized": {
+          "status": "observed",
+          "observed_at": "2026-11-30T23:10:32.759Z",
+          "value": {
+            "number": "36125479",
+            "number_hex": "0x2273b27",
+            "hash": "0xce7d6d162ca4a828e92ecdb04b67f3bb0bdc8290b9c8572afbe1d2c0f828e461",
+            "parent_hash": "0x94c37a8368a7b11fb2a40ba50b4ad315b4d50f6b17a40c59cc985988be70f0a6",
+            "timestamp": "2026-11-30T22:17:48.000Z"
+          },
+          "reason": null
+        },
+        "consistency": "consistent",
+        "consistency_scope": "reported_block_fields_only",
+        "assurance": "provider_reported_only"
+      },
+      "settlement": {
+        "status": "not_verified",
+        "l1_transaction": null,
+        "proof": null
+      },
+      "consensus_participation": {
+        "status": "not_verified"
+      },
+      "rewards": {
+        "status": "not_observed",
+        "amount": null,
+        "asset": null,
+        "provenance": null
+      },
+      "authority": {
+        "wallet_signing": false,
+        "transaction_broadcast": false,
+        "asset_movement": false,
+        "payment_execution": false,
+        "provisioning": false,
+        "production_switching": false
+      },
+      "failures": [],
+      "limitations": [
+        "A response is a single endpoint observation, not independent network verification or continuous uptime.",
+        "The receipt hash is an integrity checksum, not a signature, PNPK execution grant, or proof of provider truth.",
+        "Node ownership, validator participation, settlement, rewards, and service revenue require separate evidence.",
+        "RPC tag observations alone do not independently establish L1 batch commitment or validity-proof verification."
+      ],
+      "receipt_hash": "sha256:8e68fb92d351dce05a03f904588b3bdb41271c7fd2c06d0499c8157a14ea295f"
+    },
+    {
+      "schema": "skygrid.l2-observation.v1",
+      "service": "SKYGRID Emergency Data On-Ramp",
+      "mode": "controlled_pilot",
+      "started_at": "2026-11-30T23:10:27.950Z",
+      "observed_at": "2026-11-30T23:10:36.785Z",
+      "expires_at": "2026-11-30T23:12:36.785Z",
+      "collector": {
+        "source_hash": "sha256:e1316b1c9fd2f9aff593ed689643c08ec546ceeb7e5a88ff56cbf94c5d70b621"
+      },
+      "chain": {
+        "key": "megaeth",
+        "name": "MegaETH",
+        "expected_id": "4326",
+        "caip2": "eip155:4326"
+      },
+      "source": {
+        "reference": "official-megaeth-rpc",
+        "kind": "rpc_endpoint",
+        "role": "rpc_observer",
+        "ownership": "not_verified"
+      },
+      "preflight": {
+        "status": "passed",
+        "policy_hash": "sha256:a255711e0f5447bfbe3ca6823e5b07406bcc2654137b0d75d491e101cae0e9ed",
+        "scope": "read_only_rpc_observation",
+        "execution_grant_issued": false
+      },
+      "identity": {
+        "status": "matched",
+        "reported_id": "4326",
+        "rechecked": true
+      },
+      "status": "observed",
+      "head": {
+        "status": "observed",
+        "observed_at": "2026-11-30T23:10:36.583Z",
+        "value": {
+          "number": "33283225",
+          "number_hex": "0x1fbdc99",
+          "hash": "0xe3c6f12d451e13c0338858465b9b6604bb0a08c9b3ca703f63cbaa6d66654a53",
+          "parent_hash": "0x75ee2927b76a47648fbbfe76a6dd442e3746fa6012db6f2d6533e116e5d7d63a",
+          "timestamp": "2026-11-30T23:10:36.000Z"
+        },
+        "reason": null
+      },
+      "head_age_seconds": 0,
+      "head_freshness": "fresh",
+      "head_consistency": "unchanged",
+      "sync": {
+        "status": "observed",
+        "observed_at": "2026-11-30T23:10:36.680Z",
+        "value": {
+          "syncing": false,
+          "starting_block": null,
+          "current_block": null,
+          "highest_block": null,
+          "lag_blocks": null
+        },
+        "reason": null
+      },
+      "finality": {
+        "model": "megaeth_evm_block_tags",
+        "safe": {
+          "status": "observed",
+          "observed_at": "2026-11-30T23:10:36.469Z",
+          "value": {
+            "number": "33282774",
+            "number_hex": "0x1fbdad6",
+            "hash": "0x462424a5d3df7043a051a4a629f77cf33b9e382233a9f9c398c9031e808e5e67",
+            "parent_hash": "0x672e1da6d0af821bd07d29ab2510f61bb8c14b77a4152db2d225096c60c4826d",
+            "timestamp": "2026-11-30T23:03:05.000Z"
+          },
+          "reason": null
+        },
+        "finalized": {
+          "status": "observed",
+          "observed_at": "2026-11-30T23:10:36.354Z",
+          "value": {
+            "number": "33281201",
+            "number_hex": "0x1fbd4b1",
+            "hash": "0xce77205064c2e82af31b523a6db41c4702345d6d04162b641e8e4c7fde0e9ba1",
+            "parent_hash": "0x52f366a5b29d64d4d2dd6fd2bfee8afdf3d1fb2c955974de1ff95b705df94652",
+            "timestamp": "2026-11-30T22:36:52.000Z"
+          },
+          "reason": null
+        },
+        "consistency": "consistent",
+        "consistency_scope": "reported_block_fields_only",
+        "assurance": "provider_reported_only"
+      },
+      "settlement": {
+        "status": "not_verified",
+        "l1_transaction": null,
+        "proof": null
+      },
+      "consensus_participation": {
+        "status": "not_verified"
+      },
+      "rewards": {
+        "status": "not_observed",
+        "amount": null,
+        "asset": null,
+        "provenance": null
+      },
+      "authority": {
+        "wallet_signing": false,
+        "transaction_broadcast": false,
+        "asset_movement": false,
+        "payment_execution": false,
+        "provisioning": false,
+        "production_switching": false
+      },
+      "failures": [],
+      "limitations": [
+        "A response is a single endpoint observation, not independent network verification or continuous uptime.",
+        "The receipt hash is an integrity checksum, not a signature, PNPK execution grant, or proof of provider truth.",
+        "Node ownership, validator participation, settlement, rewards, and service revenue require separate evidence.",
+        "EVM block observations are distinct from mini-block preconfirmations and independently verified L1 settlement."
+      ],
+      "receipt_hash": "sha256:bfa8b692f7763e41548005786e4ce7c88d8920cb7b7a3163eb497efa9991ff19"
+    }
+  ],
+  "report_hash": "sha256:8107e34a487d8311e3622f18c886c9ba75a23c19b81d3712b441327e2565399a"
+}
