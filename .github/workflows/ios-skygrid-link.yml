@@ -1,0 +1,41 @@
+name: SKYGRID Link for iPhone
+
+on:
+  pull_request:
+    paths:
+      - "ios/SKYGRIDLink/**"
+      - "api/runtime.mjs"
+      - "lib/network-integrity.mjs"
+      - "bridge/skygrid-emergency-onramp.pnpk"
+      - "network-integrity/ios-ble.test.mjs"
+      - ".github/workflows/ios-skygrid-link.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ios-link:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Select Xcode and install pinned XcodeGen
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+          curl --fail --location --silent --show-error \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip \
+            --output /tmp/xcodegen.zip
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  /tmp/xcodegen.zip" \
+            | shasum -a 256 --check
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen
+          echo "/tmp/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Test the advisory receiver
+        run: node --test network-integrity/ios-ble.test.mjs
+      - name: Test Swift and build for the simulator
+        run: bash ios/SKYGRIDLink/verify.sh

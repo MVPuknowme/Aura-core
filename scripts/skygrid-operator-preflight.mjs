@@ -1,12 +1,18 @@
 import { spawnSync } from "node:child_process";
 
+if (!/^24\.\d+\.\d+$/.test(process.versions.node)) {
+  console.error("SKYGRID operator preflight requires Node 24.x.");
+  process.exit(1);
+}
+
 const gates = [
   {
     name: "operator_policy_and_artifact",
     args: [
       "--test",
       "tests/skygrid-operator-mode.test.mjs",
-      "tests/skygrid-operator-artifact.test.mjs"
+      "tests/skygrid-operator-artifact.test.mjs",
+      "tests/skygrid-operator-preflight.test.mjs"
     ]
   },
   { name: "runtime_security", args: ["scripts/test-runtime-security.mjs"] },

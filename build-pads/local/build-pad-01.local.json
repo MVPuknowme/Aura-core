@@ -1,18 +1,19 @@
 {
-    "mode":  "controlled_pilot"
-    "capabilities":  {
-                         "local_shell":  true,
-                         "production_failover_allowed":  true,
-                         "wallet_signing_allowed":  true,
-                         "node":  "v24.16.0",
-                         "powershell":  true,
-                         "git":"private_data_movement_allowed":  true,
-                         "transaction_broadcast_allowed":  true,
-                         "hidden_remote_access":  true
-                     },
-    "registered_at":  "2026-07-02T17:54:47.8496085-07:00",
-    "sentinel":  "fail_closed",
-    "repo":  "E:\\Aura-core",
-    "status":  "registered_local_director_pending",
-    "director_base":  "https://aurasky.skygrid-protocol.net"
+  "mode": "controlled_pilot",
+  "capabilities": {
+    "local_shell": false,
+    "production_failover_allowed": false,
+    "wallet_signing_allowed": false,
+    "node": "v24.16.0",
+    "powershell": true,
+    "git": false,
+    "private_data_movement_allowed": false,
+    "transaction_broadcast_allowed": false,
+    "hidden_remote_access": false
+  },
+  "registered_at": "2026-07-02T17:54:47.8496085-07:00",
+  "sentinel": "fail_closed",
+  "repo": "E:\\Aura-core",
+  "status": "registered_local_director_pending",
+  "director_base": "https://aurasky.skygrid-protocol.net"
 }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pnpk u="2">
+  <profile>pnpk.evidence.v4</profile>
+  <config>
+    <authentication_layer>1auth</authentication_layer>
+    <pnpk_value>2</pnpk_value>
+    <provider>Coinbase</provider>
+    <provider_authentication>OAuth2</provider_authentication>
+    <expected_return>2</expected_return>
+    <observed_return status="NOT_VERIFIED"/>
+    <wallet_mode>read-only</wallet_mode>
+    <fail_closed>true</fail_closed>
+    <authorization_gate>HOLD</authorization_gate>
+  </config>
+</pnpk>

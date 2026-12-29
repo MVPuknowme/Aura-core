@@ -8,7 +8,7 @@ import {
 } from "../cloudflare/skygrid-edge-worker/src/capacity-lease.js";
 import { capacityLeasePage } from "../cloudflare/skygrid-edge-worker/src/lease-page.js";
 import { evaluateProductionRelightPreflight } from "../lib/pnpk-production-relight-preflight.mjs";
-import { executeProductionRelight } from "../lib/pnpk-production-relight-executor.mjs";
+import { RELIGHT_EXECUTION_UNAVAILABLE_REASON } from "../lib/pnpk-production-relight-executor.mjs";
 const PRODUCT = "SKYGRID Emergency Data On-Ramp";
 const VERSION = "2026-07-04-aura-sky-front-door";
 const CANONICAL_HOST = "aura-sky.skygrid-protocol.net";
@@ -360,6 +360,8 @@ function failoverStatus() {
       execute_route_live: true,
       trusted_signers_configured: Boolean(loadRelightTrustedSigners()),
       executor_configured: relightExecutorConfigured(),
+      execution_available: false,
+      execution_unavailable_reason: RELIGHT_EXECUTION_UNAVAILABLE_REASON,
       global_failover_enabled: false,
       execution_scope: "previously_authorized_owned_routes_only"
     },
@@ -457,35 +459,14 @@ export default async function handler(req, res) {
       });
     }
 
-    const body = await readBody(req);
-    try {
-      const result = await executeProductionRelight({
-        routeId: body.routeId,
-        preflight: body.preflight,
-        executorUrl: process.env.SKYGRID_RELIGHT_EXECUTOR_URL,
-        healthUrl: process.env.SKYGRID_RELIGHT_HEALTH_URL,
-        executorToken: process.env.SKYGRID_RELIGHT_EXECUTOR_TOKEN || "",
-        now: new Date()
-      });
-
-      return json(
-        res,
-        result.decision === "RELIGHT_COMPLETED" ? 200 : 409,
-        {
-          ok: result.decision === "RELIGHT_COMPLETED",
-          sentinel: "fail_closed",
-          ...result
-        }
-      );
-    } catch (error) {
-      return json(res, 403, {
-        ok: false,
-        decision: "FAIL_CLOSED",
-        sentinel: "fail_closed",
-        reason: error.message,
-        timestamp: now()
-      });
-    }
+    return json(res, 503, {
+      ok: false,
+      decision: "FAIL_CLOSED",
+      sentinel: "fail_closed",
+      execution_available: false,
+      reason: RELIGHT_EXECUTION_UNAVAILABLE_REASON,
+      timestamp: now()
+    });
   }
 
   if (req.method === "POST" && path === "/api/build-pad/quote") {

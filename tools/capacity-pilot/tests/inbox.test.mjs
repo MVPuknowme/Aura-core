@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { marketInput } from '../lib/market.mjs';
+import { verify } from '../lib/evidence.mjs';
+test('a local intake folder creates a redacted review once and never books a sale', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'capacity-review-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const src = join(root, 'in'),
+    dest = join(root, 'out');
+  mkdirSync(src);
+  mkdirSync(dest);
+  const { report, bids } = marketInput('mock-weather', 'normal', Date.now());
+  const file = join(src, 'input.json');
+  writeFileSync(file, JSON.stringify({ report, bids }));
+  const cmd = fileURLToPath(new URL('../scripts/inbox.mjs', import.meta.url));
+  const run = () => spawnSync(process.execPath, [cmd, src, dest], { encoding: 'utf8' });
+  const first = run();
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(JSON.parse(first.stdout).saved, 1);
+  assert.equal(JSON.parse(run().stdout).duplicates, 1);
+  const data = readFileSync(join(dest, readdirSync(dest)[0]), 'utf8');
+  assert.ok(!data.includes('mock-buyer'));
+  const receipt = JSON.parse(data);
+  assert.ok(verify(receipt));
+  assert.equal(receipt.proof.settlement, 'HOLD');
+  assert.equal(receipt.proof.credits, 0);
+  assert.equal(receipt.proof.marketStatus, 'QUOTED');
+  assert.equal(receipt.proof.estimatedWei, null);
+  writeFileSync(file, JSON.stringify({ report, bids, raw: 'not permitted' }));
+  assert.equal(run().status, 1);
+  assert.equal(readdirSync(dest).length, 1);
+});
