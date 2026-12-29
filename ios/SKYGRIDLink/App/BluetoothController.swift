@@ -15,8 +15,17 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
     private var deadline: Task<Void, Never>?
     private var delivery: Task<Void, Never>?
 
+    private var sceneActive = false
+
+    func updateActivity(_ active: Bool) {
+        sceneActive = active
+        if !active, link.selected != nil {
+            stop("Session ended. Scan again to reconnect.")
+        }
+    }
+
     func scan() {
-        guard link.selected == nil else { return }
+        guard sceneActive, link.selected == nil else { return }
         stop()
         link.start()
         note = "Waiting for Bluetooth permission…"
@@ -47,18 +56,18 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
     }
 
     func connect(_ device: NearbyDevice, scan: UUID) {
-        guard let manager, manager.state == .poweredOn, let target = found[device.id],
+        guard sceneActive, let manager, manager.state == .poweredOn, let target = found[device.id],
               link.authorize(device, scan: scan) else { return }
         manager.stopScan()
         active = target
         found.removeAll()
-        note = "Connecting to this iPhone…"
+        note = "Connecting to this device…"
         schedule(15, phase: .connecting) { $0.stop("Connection timed out. Scan again to retry.") }
         manager.connect(target, options: nil)
     }
 
     func sendOnce(secret: String, scan: UUID) {
-        guard manager?.state == .poweredOn, active?.state == .connected,
+        guard sceneActive, manager?.state == .poweredOn, active?.state == .connected,
               active?.identifier == link.selected?.id,
               let report = LinkReport(host: SKYGRIDClient.host, secret: secret),
               link.beginSharing(scan: scan) else { return }
@@ -102,7 +111,7 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
         case .unauthorized:
             stop("Allow Bluetooth in Settings → Privacy & Security → Bluetooth, then scan again.")
         case .unsupported:
-            stop("Bluetooth is unavailable. Try a physical iPhone.")
+            stop("Bluetooth is unavailable. Try a physical iPhone or iPad.")
         case .unknown where link.phase == .preparing:
             break
         default:
@@ -128,7 +137,7 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
         guard manager === central, active === peripheral, central.state == .poweredOn,
               link.connected(peripheral.identifier) else { return }
         deadline?.cancel()
-        note = "Connected to this iPhone."
+        note = "Connected to this device."
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral,
@@ -140,6 +149,17 @@ final class BluetoothController: NSObject, ObservableObject, @preconcurrency CBC
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral,
                         error: Error?) {
         guard manager === central, active === peripheral else { return }
-        stop("The accessory disconnected. Scan again to reconnect.")
+        guard sceneActive, central.state == .poweredOn,
+              link.beginReconnect(peripheral.identifier) else {
+            stop("Connection lost. Scan again to reconnect.")
+            return
+        }
+        // A send already delivered cannot be recalled. Cancel local work and
+        // invalidate its generation before trying this selected accessory once.
+        delivery?.cancel()
+        delivery = nil
+        note = "Connection lost. Trying once to reconnect…"
+        schedule(15, phase: .connecting) { $0.stop("Reconnect timed out. Scan again to retry.") }
+        central.connect(peripheral, options: nil)
     }
 }
