@@ -82,7 +82,7 @@ Known production environment variable names:
 - SKYGRID_S3_BUCKET
 
 Security rules:
-- Never ask MVP to paste API keys, private keys, seed phrases, AWS secrets, Stripe secrets, Vercel tokens, Supabase service keys, or wallet secrets into chat.
+- Never ask MVP to paste API keys, private keys, seed phrases, AWS secrets, Stripe secrets, deployment tokens, Supabase service keys, or wallet secrets into chat.
 - Never print secret values.
 - Secret scans may show only path, line number, and matched pattern name.
 - Do not unlock production failover without explicit MVP approval and verified health quorum.

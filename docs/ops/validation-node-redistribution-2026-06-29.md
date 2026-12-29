@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Redistribute validation responsibility while the public route stack is stable enough to continue controlled testing.
+Keep local validation available while the public route sentinel waits for an approved origin.
 
 This is not a payout event and not a paid-revenue verification event.
 
@@ -13,7 +13,7 @@ This is not a payout event and not a paid-revenue verification event.
 | `klamath-falls-core` | `rec454piNH86zxcy2` | Klamath Falls / Klamath County | Needs Review | west resilience anchor |
 | `spx-node-001` | `recHgmSsTngwQ7XQF` | Lincoln City, Oregon | Pilot Active | primary Oregon edge probe |
 | `spx-node-002` | `recI8B8jr5v6e6rVx` | Silverton Zone | Pending Threshold | secondary Oregon edge probe |
-| `vercel-public-runtime` | n/a | Vercel production | route-sync redeploy ready | public route sentinel |
+| Unassigned | n/a | Unassigned | Blocked pending origin authorization | public route sentinel |
 
 ## Proposed validation weights
 
@@ -22,7 +22,7 @@ This is not a payout event and not a paid-revenue verification event.
 | West resilience anchor | 50 | Klamath telemetry, region proof, west-side continuity lane |
 | Primary Oregon edge probe | 25 | Lincoln City heartbeat, edge route checks, pilot proof |
 | Secondary Oregon edge probe | 15 | Silverton route scoring and threshold modeling |
-| Public route sentinel | 10 | Vercel/public route exposure check |
+| Public route sentinel | 10 | Public route exposure check after authorization |
 
 ## Guardrails
 

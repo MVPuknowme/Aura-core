@@ -13,13 +13,9 @@ Sentinel: `fail_closed`
 - Hardened `/api/highway/status` with `ready_state: ramp_proof_ready`, proof routes, disabled production/private/payment/device policies, and an explicit operator review gate.
 - Expanded `/api/highway/postman` with the active proof collection path, checks list, and expanded endpoint list.
 
-## Verified live on latest Vercel deployment
+## Historical route checks
 
-Latest verified deployment after the route-contract fixes:
-
-`https://aura-core-kelupy6zx-home-e539c0b1.vercel.app`
-
-Verified routes:
+On July 8, 2026, the branch deployment returned the following results. The original [deployment and alias evidence](https://github.com/MVPuknowme/Aura-core/blob/532402aa8905113cd267f9c69e3388dea870b7f8/docs/skygrid-ramp-completion-2026-07-08.md) is retained in Git history.
 
 - `GET /health.json` → `200 OK`, includes `product: SKYGRID Emergency Data On-Ramp`.
 - `GET /api/health` → `200 OK`, controlled-pilot health contract.
@@ -27,32 +23,7 @@ Verified routes:
 - `GET /api/highway/postman` → `200 OK`, `status: postman_ready`.
 - `GET /api/pay/quote?amount=25` → `200 OK`, quote-only guard active.
 
-The branch alias also serves the updated health contract:
-
-`https://aura-core-git-mvpuknowme-home-e539c0b1.vercel.app`
-
-## Remaining external binding item
-
-The custom/stable aliases are still serving an older cached/static health object from the July 4 deployment:
-
-- `https://aurcore.skygrid-protocol.net/health.json`
-- `https://aura-core-home-e539c0b1.vercel.app/health.json`
-- `https://aura-core-mvpuknowme-home-e539c0b1.vercel.app/health.json`
-
-This is not a route-contract bug in the latest deployment. The latest branch deployment is correct; the remaining task is Vercel domain/alias promotion or DNS/project-domain rebinding so `aurcore.skygrid-protocol.net` resolves to the current `MVPuknowme` branch deployment.
-
-## Proof commands
-
-```powershell
-cd E:\Aura-core
-
-$env:SKYGRID_PRIMARY_PUBLIC_URL="https://aura-core-git-mvpuknowme-home-e539c0b1.vercel.app"
-$env:SKYGRID_VERCEL_PUBLIC_URL="https://aura-core-git-mvpuknowme-home-e539c0b1.vercel.app"
-
-npm run manifest:sync
-node scripts/check-skygrid-public-routes.mjs
-npx newman run postman/skygrid-autodrill.collection.json --env-var "base_url=https://aura-core-git-mvpuknowme-home-e539c0b1.vercel.app"
-```
+The branch alias also served the updated health contract. The custom domain and stable aliases still served an older July 4 health object. These observations apply only to the deployment tested that day.
 
 ## Safety posture
 

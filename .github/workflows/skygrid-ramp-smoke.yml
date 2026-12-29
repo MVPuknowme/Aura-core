@@ -9,7 +9,6 @@ on:
     paths:
       - "api/runtime.mjs"
       - "api/runtime-core.mjs"
-      - "vercel.json"
       - "postman/**"
       - "config/skygrid-route-manifest.json"
       - "scripts/check-skygrid-public-routes.mjs"

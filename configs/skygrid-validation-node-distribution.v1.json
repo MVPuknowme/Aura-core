@@ -17,7 +17,7 @@
       "tier": 0,
       "name": "canonical_control_plane",
       "role": "source of routing policy, manifest validation, public route checks, and deployment-state proof",
-      "target_regions": ["us-east-1", "vercel-production"],
+      "target_regions": ["us-east-1"],
       "promotion_requirements": ["public route check pass", "manifest sync pass", "deployment marker", "health endpoint proof"]
     },
     {
@@ -75,13 +75,13 @@
     },
     {
       "record_id": null,
-      "node_id": "vercel-public-runtime",
-      "region": "vercel-production",
-      "current_status": "route_sync_redeploy_ready",
+      "node_id": null,
+      "region": null,
+      "current_status": "unassigned",
       "new_distribution_role": "public_route_sentinel",
       "validation_weight": 10,
       "payout_status_change": "not_applicable",
-      "notes": "Public route checker verifies route exposure. Domain aliasing remains separate from node payout logic."
+      "notes": "This weight is reserved. Public route validation requires an authorized origin and a verified node assignment."
     }
   ],
   "health_quorum": {

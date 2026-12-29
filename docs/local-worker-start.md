@@ -77,7 +77,7 @@ Open `/lease` on the SKYGRID website to run a browser preflight, select an
 option, and accept the controlled-pilot agreement. The site returns a
 downloadable agreement `.pnpk` receipt.
 
-For durable agreement storage, configure the Vercel environment variable
+For durable agreement storage, configure the Aura-Core runtime environment variable
 `SKYGRID_EDGE_LEASE_URL` with the public origin of the Cloudflare Worker. The
 Worker persists offers and receipts to the `MY_DB` D1 binding.
 

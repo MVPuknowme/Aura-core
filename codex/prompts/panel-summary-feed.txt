@@ -1,6 +1,6 @@
 ﻿Patch MVPuknowme/Aura-core on branch MVPuknowme.
 
-Smoke now passes on Vercel protected deployment aura-core-t2t5 for:
+Check these routes against the approved local runtime before changing the feed.
 - /api/health
 - /health.json
 - /api/highway/status

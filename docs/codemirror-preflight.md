@@ -63,7 +63,7 @@ of the accepted schema.
 Paths are converted to forward slashes and normalized before comparison. The
 preflight rejects traversal, absolute paths, Windows drive-absolute paths, NUL
 bytes, duplicate normalized paths, environment files, and protected repository
-areas such as `.git/`, `.github/`, `.vercel/`, and `node_modules/`.
+areas such as `.git/`, `.github/`, and `node_modules/`.
 
 Normalized paths must begin with one of these prefixes:
 

@@ -119,12 +119,14 @@ The report will calculate same-run cost per measured event. Cost remains separat
 
 ## Accepted-path drill against a controlled deployment
 
-Use the branch alias until the custom domain is promoted:
+For an approved staging drill, set `SKYGRID_TRAINING_BASE_URL` to the authorized test origin in the current PowerShell session. If no staging origin is approved, use the local drill above.
 
 ```powershell
 Set-Location E:\Aura-core
 
-$env:SKYGRID_TRAINING_BASE_URL = "https://aura-core-git-mvpuknowme-home-e539c0b1.vercel.app"
+if ([string]::IsNullOrWhiteSpace($env:SKYGRID_TRAINING_BASE_URL)) {
+  throw "Set the approved training origin before running this drill."
+}
 pnpm run training:drill
 ```
 

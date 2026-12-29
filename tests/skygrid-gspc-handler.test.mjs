@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 const ROUTE_PATH = new URL("../api/skygrid/gspc.mjs", import.meta.url);
 function mockResponse() { const state = { headers: {}, status: null, body: null }; return { state, setHeader(name, value) { state.headers[name] = value; }, status(code) { state.status = code; return this; }, json(body) { state.body = body; return this; } }; }
-test("exports a deployable Vercel handler", async () => { const route = await import(ROUTE_PATH); assert.equal(typeof route.default, "function"); });
+test("exports a Node.js request handler", async () => { const route = await import(ROUTE_PATH); assert.equal(typeof route.default, "function"); });
 test("serves a live read-only GSPC GET with fail-closed headers", async () => {
   const { default: handler } = await import(ROUTE_PATH); const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: true, status: 200, async json() { return { schema: "csoai.gspc-axes/0.5", issuer: "CSOAI Ltd", axis: [{ axis: "safety" }] }; } });

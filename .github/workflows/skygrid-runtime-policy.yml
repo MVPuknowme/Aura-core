@@ -1,0 +1,26 @@
+name: SKYGRID Provider-Neutral Runtime
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [MVPuknowme]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Verify runtime policy and hosting isolation
+        run: node --test tests/skygrid-runtime-policy.test.mjs tests/hosting-isolation.test.mjs tests/skygrid-operator-mode.test.mjs tests/skygrid-removal-tool.test.mjs
+      - name: Exercise the authenticated intake policy with local fixtures
+        run: node --test tests/skygrid-intake-policy.test.mjs
+      - name: Verify Seaport is fail-closed on Arbitrum One
+        run: node --test tests/skygrid-seaport-config.test.mjs

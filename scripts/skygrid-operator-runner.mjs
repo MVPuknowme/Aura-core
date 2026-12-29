@@ -14,6 +14,10 @@ function argumentValue(name) {
   return index >= 0 ? args[index + 1] : undefined;
 }
 
+if (args.some(arg => /^--vercel-bypass(?:=|$)/i.test(arg))) {
+  throw new Error("invalid_vercel_bypass_mode");
+}
+
 const operator = argumentValue("--operator");
 
 if (command === "status") {
@@ -27,7 +31,6 @@ if (command === "status") {
   console.log(`SKYGRID operator ${config.operator} starting local runtime`);
   await import("./skygrid-local-runtime-server.mjs");
 } else if (command === "local-container") {
-  if (args.includes("--vercel-bypass")) throw new Error("invalid_vercel_bypass_mode");
   const config = applyOperatorMode({ operator, runtimeMode: "local-container" });
   process.env.HOST ||= "0.0.0.0";
   console.log(

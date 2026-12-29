@@ -64,7 +64,7 @@ function printDiagnostic(matches) {
   }
 
   console.warn(
-    "Remove these variables from the shell, CI runner, Vercel project, or other parent environment."
+    "Remove these variables from the shell, CI runner, or other parent environment."
   );
   console.warn("PowerShell cleanup:");
 

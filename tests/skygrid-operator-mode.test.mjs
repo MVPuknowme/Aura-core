@@ -1,4 +1,6 @@
 import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import {
   applyOperatorMode,
@@ -61,6 +63,21 @@ test("local containers work independently and reject retired bypass options", ()
     SKYGRID_RUNTIME_MODE: "local-container", SKYGRID_VERCEL_BYPASS: "local-container"
   }), /invalid_vercel_bypass_mode/);
   assert.throws(() => applyOperatorMode({ vercelBypass: true }), /invalid_vercel_bypass_mode/);
+});
+
+test("the operator CLI rejects retired bypass flags before starting any runtime", () => {
+  const runner = fileURLToPath(new URL("../scripts/skygrid-operator-runner.mjs", import.meta.url));
+  for (const mode of ["status", "local", "local-container"]) {
+    for (const flag of ["--vercel-bypass", "--vercel-bypass=true"]) {
+      const result = spawnSync(process.execPath, [runner, mode, flag], {
+        // Even a regression must not bind a listener during this test.
+        env: { ...process.env, PORT: "0" }, encoding: "utf8", timeout: 5000
+      });
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /invalid_vercel_bypass_mode/);
+      assert.equal(result.stdout, "");
+    }
+  }
 });
 
 test("rejects malformed operator values", () => {

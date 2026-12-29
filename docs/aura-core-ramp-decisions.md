@@ -21,8 +21,8 @@ Aura-Core AI attaches to ramp decisions as:
 ```yaml
 control_layer: Aura-Core AI
 decision_scope: advisory_ramp_decisioning
-runtime: vercel-aura-core
-production_base_url: https://skygrid-protocol.net
+runtime: skygrid-api
+production_base_url: https://api.skygrid-protocol.net
 primary_intake_route: POST /api/skygrid/intake
 status_routes:
   - GET /health.json
@@ -110,7 +110,7 @@ Recommended normalized shape:
 ```json
 {
   "ramp_id": "skygrid-production-intake",
-  "base_url": "https://skygrid-protocol.net",
+  "base_url": "https://api.skygrid-protocol.net",
   "route": "/api/skygrid/intake",
   "bridge_fabric": "Allbridge",
   "direction": "source_to_target",
@@ -136,9 +136,9 @@ Every ramp decision should be audit-ready.
   "event_type": "aura_core_ramp_decision",
   "system": "SKYGRID Emergency Data On-Ramp",
   "control_layer": "Aura-Core AI",
-  "base_url": "https://skygrid-protocol.net",
+  "base_url": "https://api.skygrid-protocol.net",
   "route": "/api/skygrid/intake",
-  "runtime": "vercel-aura-core",
+  "runtime": "skygrid-api",
   "decision_id": "uuid",
   "request_id": "uuid",
   "ramp_id": "string",
@@ -170,7 +170,7 @@ When testing or modifying SKYGRID routes, treat Aura-Core AI as the advisory dec
 Use this base URL:
 
 ```text
-https://skygrid-protocol.net
+https://api.skygrid-protocol.net
 ```
 
 Use this primary intake route:

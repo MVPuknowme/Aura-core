@@ -6,7 +6,7 @@
 
 **Architecture:** Add a pure policy/evaluator module with no side effects, then expose a read-only API wrapper that returns normalized route rows and summary counts. Keep payment execution as an eligibility signal only: no processor call, signing, broadcast, transfer, private-data movement, device activation, or production failover is introduced.
 
-**Tech Stack:** Node.js 24.x, ES modules, built-in `node:test`, Vercel-style API handlers.
+**Tech Stack:** Node.js 24.x, ES modules, built-in `node:test`, Node.js API handlers.
 
 **Spec:** `docs/superpowers/specs/2026-09-03-global-route-validation-matrix.md`
 
@@ -152,7 +152,7 @@ git commit -m "feat: add global route validation matrix evaluator"
 
 **Interfaces:**
 - Consumes: `evaluateGlobalRouteObservation`, `summarizeGlobalRouteMatrix`
-- Produces: Vercel handler accepting `POST` with `{ observations: [...] }`
+- Produces: API handler accepting `POST` with `{ observations: [...] }`
 
 - [ ] **Step 1: Write failing API tests**
 

@@ -9,7 +9,6 @@ on:
       - "config/skygrid-route-manifest.json"
       - "api/health.js"
       - "api/runtime-core.mjs"
-      - "vercel.json"
       - "package.json"
       - ".github/workflows/etherscan-readonly-ci.yml"
   push:
@@ -22,7 +21,6 @@ on:
       - "config/skygrid-route-manifest.json"
       - "api/health.js"
       - "api/runtime-core.mjs"
-      - "vercel.json"
       - "package.json"
       - ".github/workflows/etherscan-readonly-ci.yml"
   workflow_dispatch:

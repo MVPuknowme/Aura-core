@@ -1,13 +1,33 @@
-import test from "node:test";
+import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
+import { createHmac, randomBytes } from "node:crypto";
 import handler from "../api/runtime.mjs";
+
+const testSecret = randomBytes(32).toString("hex");
+const originalSecret = process.env.SKYGRID_INGEST_SECRET;
+before(() => { process.env.SKYGRID_INGEST_SECRET = testSecret; });
+after(() => {
+  if (originalSecret === undefined) delete process.env.SKYGRID_INGEST_SECRET;
+  else process.env.SKYGRID_INGEST_SECRET = originalSecret;
+});
 
 function createRequest({ method = "POST", path = "/api/skygrid/intake", body = {} } = {}) {
   const payload = typeof body === "string" ? body : JSON.stringify(body);
+  const timestamp = String(Date.now());
+  const nonce = randomBytes(18).toString("base64url");
+  const signature = createHmac("sha256", testSecret)
+    .update(`${timestamp}.${nonce}.${payload}`)
+    .digest("hex");
   return {
     method,
     url: path,
-    headers: { host: "127.0.0.1:3000" },
+    headers: {
+      host: "127.0.0.1:3000",
+      "content-type": "application/json",
+      "x-skygrid-timestamp": timestamp,
+      "x-skygrid-nonce": nonce,
+      "x-skygrid-signature": signature
+    },
     async *[Symbol.asyncIterator]() {
       if (payload.length > 0) {
         yield Buffer.from(payload);
@@ -23,7 +43,10 @@ function createResponse() {
   return {
     statusCode: 200,
     setHeader(name, value) {
-      headers[name] = value;
+      headers[name.toLowerCase()] = value;
+    },
+    getHeader(name) {
+      return headers[name.toLowerCase()];
     },
     end(chunk) {
       body += String(chunk ?? "");
@@ -57,6 +80,8 @@ test("accepts PNPK-approved diagnostic and emergency routing requests", async ()
   });
 
   assert.equal(diagnostic.statusCode, 202);
+  assert.equal(diagnostic.body.event.payload, undefined);
+  assert.equal(diagnostic.body.event.payload_receipt.redacted_from_response, true);
   assert.equal(diagnostic.body.event.decision.ok, true);
   assert.equal(diagnostic.body.event.decision.reason, "partition_route_approved");
   assert.equal(diagnostic.body.event.decision.selected_partition, "diagnostic");
@@ -201,7 +226,16 @@ test("fails closed for missing approvals and unsafe policy triggers", async () =
 });
 
 test("rejects missing routing fields and supports nested event and payload wrappers", async () => {
+  const missingType = await invokeHandler({
+    requested_ramp: "postman",
+    requested_node: "home"
+  });
+  assert.equal(missingType.statusCode, 422);
+  assert.equal(missingType.body.error, "event_type_required");
+
+  // Pass gateway validation without supplying the missing route_type to the policy.
   const missingFields = await invokeHandler({
+    type: "system-health",
     requested_ramp: "postman",
     requested_node: "home"
   });
@@ -213,6 +247,7 @@ test("rejects missing routing fields and supports nested event and payload wrapp
   assert.equal(missingFields.body.event.decision.sentinel, "fail_closed");
 
   const nestedEvent = await invokeHandler({
+    type: "system-health",
     event: {
       route_type: "diagnostic",
       requested_ramp: "postman",
@@ -227,6 +262,7 @@ test("rejects missing routing fields and supports nested event and payload wrapp
   assert.equal(nestedEvent.body.event.decision.selected_node_group, "home");
 
   const nestedPayload = await invokeHandler({
+    type: "system-health",
     payload: {
       route_type: "diagnostic",
       requested_ramp: "postman",

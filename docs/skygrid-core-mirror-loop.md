@@ -6,13 +6,12 @@
 
 ## Purpose
 
-The Core Mirror Loop is the control ledger pattern for SKYGRID. It keeps Vercel intake, Airtable records, AWS proof/execution, and operator review aligned.
+The Core Mirror Loop is the control ledger pattern for SKYGRID. It keeps HTTPS intake, Airtable records, AWS proof/execution, and operator review aligned.
 
 ## System roles
 
 - **B12**: public customer/provider front door.
-- **Vercel**: HTTPS intake and Aura-Core decision edge.
-- **Aura-Core**: AI-assisted option selector and ramp-state resolver.
+- **Aura-Core** receives HTTPS intake, evaluates advisory options, and resolves the ramp state.
 - **Airtable**: control ledger for intake, customers, providers, decisions, and proof state.
 - **AWS**: Lambda/S3/SNS execution and durable emergency proof infrastructure.
 
@@ -174,7 +173,7 @@ If AWS env vars are missing:
 }
 ```
 
-## Vercel environment variables
+## Aura-Core environment variables
 
 ```text
 AIRTABLE_TOKEN
@@ -193,11 +192,10 @@ SKYGRID_EMERGENCY_CALL_ID
 SKYGRID_PARTNERSHIP_CODE
 ```
 
-## Local PowerShell flow
+## Local intake validation
+
+From the repository root, check the intake policy with local fixtures.
 
 ```powershell
-cd E:\SKYGRID\AutoDrill
-git pull
-npx vercel@latest deploy --prod --force
-./scripts/test-skygrid-intake.ps1 -Base "https://YOUR-PRODUCTION-DOMAIN"
+node --run intake:policy-test
 ```
