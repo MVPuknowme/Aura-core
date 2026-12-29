@@ -43,9 +43,6 @@ test("Base signer policy exists and fails closed when recipient allowlist is emp
 test("Base signer policy requires explicit human approval", async () => {
   const { resolveBaseSignerPolicy } = await loadSignerPolicy();
   assert.throws(
-    () => resolveBaseSignerPolicy(env(), { chainId: 8453, recipient: allowlistedRecipient, amountUsd: 5, humanApproval: false }),
-
-  assert.throws(
     () => resolveBaseSignerPolicy(env(), {
       chainId: 8453,
       recipient: allowlistedRecipient,
