@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3f2eb" />
+  <meta name="description" content="A calm, local workspace for exploring wording, possible meanings, and questions that bring clarity." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <title>Jaxon's Aura · A little more clarity</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#wording">Skip to the wording</a>
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Jaxon's Aura home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>Jaxon’s Aura<small>SPACE TO UNDERSTAND</small></span>
+      </a>
+      <nav aria-label="Workspace navigation">
+        <a class="suite-link" href="../"><span aria-hidden="true">←</span> Speak workspaces</a>
+        <button id="clear-button" class="clear-button" type="button">Clear everything <span aria-hidden="true">↺</span></button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE MORE CLARITY</p>
+          <h1 id="page-heading">Understand the words.<br /><em>Leave room for meaning.</em></h1>
+          <p class="hero-description">A wording guide for neurodivergent communication. See the original words alongside possible meanings and choose how you want to ask for clarification.</p>
+        </div>
+        <aside class="principles" aria-label="How this space helps">
+          <p><span>01</span> Keep the original words.</p>
+          <p><span>02</span> Make room for uncertainty.</p>
+          <p><span>03</span> Ask for the clarity you need.</p>
+        </aside>
+      </section>
+
+      <div class="workspace-bar">
+        <p><span class="local-dot" aria-hidden="true"></span> Local wording &amp; context guide</p>
+        <span id="guide-status">Guide off · ready when you are</span>
+      </div>
+
+      <div class="workspace">
+        <section class="input-panel" aria-labelledby="input-heading">
+          <div class="panel-heading">
+            <span class="section-marker">YOUR SIDE OF THE CONVERSATION</span>
+            <h2 id="input-heading">What was said?</h2>
+            <p>Start with the exact words. You choose what to share.</p>
+          </div>
+          <form id="wording-form" novalidate autocomplete="off">
+            <label class="field-label" for="wording">Original wording</label>
+            <textarea id="wording" rows="5" placeholder="For example: “Maybe later.”" aria-describedby="wording-help character-count input-error" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
+            <div class="field-meta">
+              <span id="wording-help">Your wording stays unchanged.</span>
+              <span id="character-count">0 / 2,000</span>
+            </div>
+            <p id="input-error" class="input-error" role="alert" hidden></p>
+
+            <div class="examples" aria-label="Examples to try">
+              <span>Try a phrase</span>
+              <button type="button" data-example="Fine.">Fine.</button>
+              <button type="button" data-example="Maybe later.">Maybe later.</button>
+              <button type="button" data-example="Could you open the window?">Could you…?</button>
+            </div>
+
+            <div class="preference-field">
+              <label class="field-label" for="profile">How would you like it explained?</label>
+              <select id="profile">
+                <option value="literal">Plain &amp; literal</option>
+                <option value="concise">Short &amp; clear</option>
+                <option value="detailed">More detail</option>
+              </select>
+              <p class="field-hint">A communication preference, chosen by you.</p>
+            </div>
+
+            <fieldset class="cues-fieldset" aria-describedby="cues-help">
+              <legend>What did you notice? <span>Optional</span></legend>
+              <p id="cues-help">Choose only what you observed. A cue can have many explanations.</p>
+              <div id="cue-options" class="cue-options"></div>
+            </fieldset>
+
+            <div class="action-row">
+              <button id="interpret-button" class="primary-button" type="submit">Explore wording <span aria-hidden="true">↗</span></button>
+              <button id="direct-button" class="secondary-button" type="button">Original only</button>
+            </div>
+            <p class="keyboard-hint"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> to explore</p>
+          </form>
+        </section>
+
+        <section id="result" class="result-panel" aria-labelledby="result-heading" tabindex="-1">
+          <div class="result-topline"><span class="section-marker">ROOM FOR PERSPECTIVE</span><span id="result-badge" class="result-badge">Yours to explore</span></div>
+          <div id="empty-state" class="empty-state">
+            <div class="conversation-symbol" aria-hidden="true"><span></span><span></span></div>
+            <h2 id="result-heading">A little space<br />to make sense of it.</h2>
+            <p id="empty-description">Your exact words and a few possible readings will appear here when you’re ready.</p>
+            <div class="empty-note"><span aria-hidden="true">↗</span> You can always ask what someone means.</div>
+          </div>
+          <div id="result-content" hidden>
+            <h2 id="active-result-heading">A few ways to read this</h2>
+            <section class="original-section" aria-labelledby="original-label">
+              <h3 id="original-label">ORIGINAL · UNCHANGED</h3>
+              <blockquote id="original" dir="auto"></blockquote>
+            </section>
+            <p id="direct-note" class="direct-note" hidden>Your original wording only. No explanation has been added.</p>
+            <div id="guide-result">
+              <section class="literal-section" aria-labelledby="literal-heading">
+                <h3 id="literal-heading">Start with the words</h3>
+                <p id="literal"></p>
+              </section>
+              <section class="possibilities-section" aria-labelledby="possibilities-heading">
+                <div class="small-heading"><h3 id="possibilities-heading">Possible readings</h3><span>No ranking</span></div>
+                <ul id="possibilities" class="possibilities"></ul>
+                <p id="uncertainty" class="uncertainty"></p>
+              </section>
+              <section id="reported-cues" class="reported-cues" aria-labelledby="reported-cues-heading" hidden>
+                <h3 id="reported-cues-heading">The context you reported</h3>
+                <ul id="cue-result"></ul>
+              </section>
+              <section class="clarification-section" aria-labelledby="clarification-heading">
+                <div class="small-heading"><h3 id="clarification-heading">A question you could ask</h3><span aria-hidden="true">↗</span></div>
+                <p id="clarification"></p>
+                <button id="copy-button" class="copy-button" type="button">Copy question</button>
+              </section>
+              <details class="limits-details">
+                <summary>How this guide reached these suggestions</summary>
+                <p id="basis"></p>
+                <ul id="limits"></ul>
+              </details>
+            </div>
+            <div class="result-footer">
+              <span>Local processing · nothing recorded</span>
+              <button id="export-button" type="button">Export metadata <span aria-hidden="true">↓</span></button>
+            </div>
+            <p class="export-hint">Export includes app version, preference, and character count. It excludes wording, suggestions, and cues.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="boundary-note" aria-labelledby="boundary-heading">
+        <span class="boundary-symbol" aria-hidden="true">i</span>
+        <div><h2 id="boundary-heading">A guide to wording. Space for your judgment.</h2><p>This page uses a small set of English wording patterns. It cannot hear tone, know someone’s feelings, or determine intent. Your observations stay labeled as yours. Nothing is sent to a service or saved by this app.</p></div>
+      </section>
+      <noscript><p class="noscript-note">This workspace needs JavaScript for its local wording guide. No wording is processed while JavaScript is unavailable.</p></noscript>
+      <p id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+    </main>
+
+    <footer class="site-footer"><span>Jaxon’s Aura</span><p>A Speak-derived communication workspace. Built around your preferences.</p><span>WORDS. CONTEXT. CLARITY.</span></footer>
+  </div>
+</body>
+</html>
