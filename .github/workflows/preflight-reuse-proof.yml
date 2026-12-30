@@ -1,0 +1,18 @@
+name: Reusable preflight invocation proof
+
+# Exercise the real workflow_call path once when this proof is introduced on
+# the repair branch. All preflight implementation stays in the called file.
+on:
+  push:
+    branches:
+      - fix/node24-preflight-evidence-20261227
+    paths:
+      - .github/workflows/preflight-reuse-proof.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reusable-preflight:
+    uses: ./.github/workflows/aura-core-runner-preflight.yml

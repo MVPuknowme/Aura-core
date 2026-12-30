@@ -1,10 +1,15 @@
 name: Aura-Core Runner Preflight
 
 on:
+  workflow_call:
   workflow_dispatch:
   pull_request:
     paths:
       - ".github/workflows/aura-core-runner-preflight.yml"
+      - "lib/preflight-artifact-log.mjs"
+      - "scripts/write-preflight-artifact-log.mjs"
+      - "scripts/verify-preflight-failure-artifact.mjs"
+      - "tests/preflight-artifact-log.test.mjs"
       - "scripts/setup-msys2-path.ps1"
       - "scripts/verify-skygrid-routes.mjs"
       - "scripts/test-skygrid-routing-success.mjs"
@@ -23,6 +28,10 @@ on:
       - MVPuknowme
     paths:
       - ".github/workflows/aura-core-runner-preflight.yml"
+      - "lib/preflight-artifact-log.mjs"
+      - "scripts/write-preflight-artifact-log.mjs"
+      - "scripts/verify-preflight-failure-artifact.mjs"
+      - "tests/preflight-artifact-log.test.mjs"
       - "scripts/setup-msys2-path.ps1"
       - "scripts/verify-skygrid-routes.mjs"
       - "scripts/test-skygrid-routing-success.mjs"
@@ -36,6 +45,9 @@ on:
       - ".dockerignore"
       - "requirements-mcp.txt"
       - "package.json"
+
+permissions:
+  contents: read
 
 jobs:
   windows-msys2-preflight:
@@ -51,88 +63,150 @@ jobs:
 
     steps:
       - name: Checkout
+        id: checkout
         uses: actions/checkout@v6
 
+      - name: Initialize incomplete preflight evidence
+        id: artifact_start
+        shell: pwsh
+        env:
+          SKYGRID_PREFLIGHT_EXPECTED_STEPS_JSON: '["checkout","msys2_path","msys2_tools","node","python","pnpm","node_dependencies","python_dependencies","mcp_node","mcp_python","routes","routing","artifact_tests"]'
+        run: node scripts/write-preflight-artifact-log.mjs --initialize --output "${{ runner.temp }}/deploy-logs/${{ github.run_id }}/${{ github.run_attempt }}/windows-msys2-preflight/preflight-log.json"
+
       - name: Add pre-installed MSYS2 to PATH
+        id: msys2_path
         shell: pwsh
         run: .\scripts\setup-msys2-path.ps1
 
       - name: Verify MSYS2 tools
+        id: msys2_tools
         shell: pwsh
         run: |
           Write-Host "PATH=$env:PATH"
           Get-Command bash -ErrorAction Stop
           bash --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-Command pacman -ErrorAction Stop
           pacman --version
 
       - name: Setup Node 24
+        id: node
         uses: actions/setup-node@v6
         with:
           node-version: "24"
 
       - name: Setup Python
+        id: python
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Enable pnpm
+        id: pnpm
         shell: pwsh
         run: |
           corepack enable
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           corepack prepare pnpm@10.23.0 --activate
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           pnpm --version
 
       - name: Install Node dependencies
+        id: node_dependencies
         shell: pwsh
         run: pnpm install --frozen-lockfile=false
 
       - name: Install Python MCP dependency
+        id: python_dependencies
         shell: pwsh
         run: python -m pip install -r requirements-mcp.txt
 
-      - name: Verify MCP SDKs
+      - name: Verify Node MCP SDK
+        id: mcp_node
         shell: pwsh
-        run: |
-          pnpm run mcp:check
-          python -c "import mcp; print('Python MCP available')"
+        run: pnpm run mcp:check
+
+      - name: Verify Python MCP SDK
+        id: mcp_python
+        shell: pwsh
+        run: python -c "import mcp; print('Python MCP available')"
 
       - name: Verify SKYGRID production routes
+        id: routes
         shell: pwsh
         run: pnpm run skygrid:verify
 
       - name: Test SKYGRID routing success classification
+        id: routing
         shell: pwsh
         run: pnpm run skygrid:test:routing
 
+
+      - name: Test preflight evidence generation
+        id: artifact_tests
+        run: node --test tests/preflight-artifact-log.test.mjs
+
+      - name: Retain allowlisted preflight outcome log
+        id: artifact_report
+        if: ${{ always() }}
+        shell: pwsh
+        env:
+          SKYGRID_PREFLIGHT_EXPECTED_STEPS_JSON: '["checkout","msys2_path","msys2_tools","node","python","pnpm","node_dependencies","python_dependencies","mcp_node","mcp_python","routes","routing","artifact_tests"]'
+          SKYGRID_PREFLIGHT_STEPS_JSON: >-
+            {"checkout":{"outcome":"${{ steps.checkout.outcome }}","conclusion":"${{ steps.checkout.conclusion }}"},"msys2_path":{"outcome":"${{ steps.msys2_path.outcome }}","conclusion":"${{ steps.msys2_path.conclusion }}"},"msys2_tools":{"outcome":"${{ steps.msys2_tools.outcome }}","conclusion":"${{ steps.msys2_tools.conclusion }}"},"node":{"outcome":"${{ steps.node.outcome }}","conclusion":"${{ steps.node.conclusion }}"},"python":{"outcome":"${{ steps.python.outcome }}","conclusion":"${{ steps.python.conclusion }}"},"pnpm":{"outcome":"${{ steps.pnpm.outcome }}","conclusion":"${{ steps.pnpm.conclusion }}"},"node_dependencies":{"outcome":"${{ steps.node_dependencies.outcome }}","conclusion":"${{ steps.node_dependencies.conclusion }}"},"python_dependencies":{"outcome":"${{ steps.python_dependencies.outcome }}","conclusion":"${{ steps.python_dependencies.conclusion }}"},"mcp_node":{"outcome":"${{ steps.mcp_node.outcome }}","conclusion":"${{ steps.mcp_node.conclusion }}"},"mcp_python":{"outcome":"${{ steps.mcp_python.outcome }}","conclusion":"${{ steps.mcp_python.conclusion }}"},"routes":{"outcome":"${{ steps.routes.outcome }}","conclusion":"${{ steps.routes.conclusion }}"},"routing":{"outcome":"${{ steps.routing.outcome }}","conclusion":"${{ steps.routing.conclusion }}"},"artifact_tests":{"outcome":"${{ steps.artifact_tests.outcome }}","conclusion":"${{ steps.artifact_tests.conclusion }}"}}
+          SKYGRID_PREFLIGHT_JOB_STATUS: '${{ job.status }}'
+        run: node scripts/write-preflight-artifact-log.mjs --output "${{ runner.temp }}/deploy-logs/${{ github.run_id }}/${{ github.run_attempt }}/windows-msys2-preflight/preflight-log.json"
+
+      - name: Upload preflight outcome log
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: preflight-log-${{ github.run_id }}-${{ github.run_attempt }}-windows-msys2-preflight
+          path: ${{ runner.temp }}/deploy-logs/${{ github.run_id }}/${{ github.run_attempt }}/windows-msys2-preflight/preflight-log.json
+          if-no-files-found: error
+          retention-days: 14
   operator-container-preflight:
     name: Operator container fail-closed smoke
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
+        id: checkout
         uses: actions/checkout@v6
 
+      - name: Initialize incomplete preflight evidence
+        id: artifact_start
+        shell: bash
+        env:
+          SKYGRID_PREFLIGHT_EXPECTED_STEPS_JSON: '["checkout","node","pnpm","dependencies","operator_preflight","build_image","container_smoke","artifact_tests"]'
+        run: node scripts/write-preflight-artifact-log.mjs --initialize --output "${{ runner.temp }}/deploy-logs/${{ github.run_id }}/${{ github.run_attempt }}/operator-container-preflight/preflight-log.json"
+
       - name: Setup Node 24
+        id: node
         uses: actions/setup-node@v6
         with:
           node-version: "24"
 
       - name: Enable pnpm
+        id: pnpm
         run: |
           corepack enable
           corepack prepare pnpm@10.23.0 --activate
 
       - name: Install dependencies
+        id: dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Run operator preflight
+        id: operator_preflight
         run: node scripts/skygrid-operator-preflight.mjs
 
       - name: Build allowlisted operator image
+        id: build_image
         run: docker build -f Dockerfile.operator -t aura-core-operator:ci .
 
       - name: Probe container runtime and fail-closed auth
+        id: container_smoke
         shell: bash
         run: |
           set -euo pipefail
@@ -166,3 +240,84 @@ jobs:
             http://127.0.0.1:3000/api/agent/signals)
           test "$auth_status" = "503"
           node -e 'const value=JSON.parse(require("fs").readFileSync("/tmp/skygrid-auth.json","utf8")); if (value.error !== "ingest_auth_not_configured") process.exit(1)'
+
+      - name: Test preflight evidence generation
+        id: artifact_tests
+        run: node --test tests/preflight-artifact-log.test.mjs
+
+      - name: Retain allowlisted preflight outcome log
+        id: artifact_report
+        if: ${{ always() }}
+        shell: bash
+        env:
+          SKYGRID_PREFLIGHT_EXPECTED_STEPS_JSON: '["checkout","node","pnpm","dependencies","operator_preflight","build_image","container_smoke","artifact_tests"]'
+          SKYGRID_PREFLIGHT_STEPS_JSON: >-
+            {"checkout":{"outcome":"${{ steps.checkout.outcome }}","conclusion":"${{ steps.checkout.conclusion }}"},"node":{"outcome":"${{ steps.node.outcome }}","conclusion":"${{ steps.node.conclusion }}"},"pnpm":{"outcome":"${{ steps.pnpm.outcome }}","conclusion":"${{ steps.pnpm.conclusion }}"},"dependencies":{"outcome":"${{ steps.dependencies.outcome }}","conclusion":"${{ steps.dependencies.conclusion }}"},"operator_preflight":{"outcome":"${{ steps.operator_preflight.outcome }}","conclusion":"${{ steps.operator_preflight.conclusion }}"},"build_image":{"outcome":"${{ steps.build_image.outcome }}","conclusion":"${{ steps.build_image.conclusion }}"},"container_smoke":{"outcome":"${{ steps.container_smoke.outcome }}","conclusion":"${{ steps.container_smoke.conclusion }}"},"artifact_tests":{"outcome":"${{ steps.artifact_tests.outcome }}","conclusion":"${{ steps.artifact_tests.conclusion }}"}}
+          SKYGRID_PREFLIGHT_JOB_STATUS: '${{ job.status }}'
+        run: node scripts/write-preflight-artifact-log.mjs --output "${{ runner.temp }}/deploy-logs/${{ github.run_id }}/${{ github.run_attempt }}/operator-container-preflight/preflight-log.json"
+
+      - name: Upload preflight outcome log
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: preflight-log-${{ github.run_id }}-${{ github.run_attempt }}-operator-container-preflight
+          path: ${{ runner.temp }}/deploy-logs/${{ github.run_id }}/${{ github.run_attempt }}/operator-container-preflight/preflight-log.json
+          if-no-files-found: error
+          retention-days: 14
+
+  artifact-failure-retention:
+    name: Synthetic artifact failure-retention drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v6
+
+      - name: Initialize incomplete preflight evidence
+        id: artifact_start
+        shell: bash
+        env:
+          SKYGRID_PREFLIGHT_EXPECTED_STEPS_JSON: '["checkout","node","simulated_gate"]'
+          SKYGRID_PREFLIGHT_REPORT_KIND: synthetic_failure_fixture
+        run: node scripts/write-preflight-artifact-log.mjs --initialize --output "${{ runner.temp }}/deploy-logs/${{ github.run_id }}/${{ github.run_attempt }}/artifact-failure-retention/preflight-log.json"
+
+      - name: Setup Node 24
+        id: node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Simulate a failed preflight gate
+        id: simulated_gate
+        continue-on-error: true
+        run: node -e "process.exit(7)"
+
+      - name: Retain allowlisted preflight outcome log
+        id: artifact_report
+        if: ${{ always() }}
+        continue-on-error: true
+        shell: bash
+        env:
+          SKYGRID_PREFLIGHT_EXPECTED_STEPS_JSON: '["checkout","node","simulated_gate"]'
+          SKYGRID_PREFLIGHT_STEPS_JSON: >-
+            {"checkout":{"outcome":"${{ steps.checkout.outcome }}","conclusion":"${{ steps.checkout.conclusion }}"},"node":{"outcome":"${{ steps.node.outcome }}","conclusion":"${{ steps.node.conclusion }}"},"simulated_gate":{"outcome":"${{ steps.simulated_gate.outcome }}","conclusion":"${{ steps.simulated_gate.conclusion }}"}}
+          SKYGRID_PREFLIGHT_JOB_STATUS: '${{ job.status }}'
+          SKYGRID_PREFLIGHT_REPORT_KIND: synthetic_failure_fixture
+        run: node scripts/write-preflight-artifact-log.mjs --output "${{ runner.temp }}/deploy-logs/${{ github.run_id }}/${{ github.run_attempt }}/artifact-failure-retention/preflight-log.json"
+
+      - name: Upload preflight outcome log
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: preflight-log-${{ github.run_id }}-${{ github.run_attempt }}-artifact-failure-retention
+          path: ${{ runner.temp }}/deploy-logs/${{ github.run_id }}/${{ github.run_attempt }}/artifact-failure-retention/preflight-log.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Verify expected failure was retained
+        env:
+          GATE_OUTCOME: ${{ steps.simulated_gate.outcome }}
+          REPORT_OUTCOME: ${{ steps.artifact_report.outcome }}
+          REPORT_PATH: ${{ runner.temp }}/deploy-logs/${{ github.run_id }}/${{ github.run_attempt }}/artifact-failure-retention/preflight-log.json
+        run: node scripts/verify-preflight-failure-artifact.mjs
