@@ -14,7 +14,7 @@ export function createTransactionPreflightHandler({env=process.env,fetchImpl=fet
     let body;try{body=typeof req.body==='string'?JSON.parse(req.body):req.body;}catch{return blocked(400,'input_invalid');}
     if(!body||Array.isArray(body)||typeof body!=='object'||Object.keys(body).length!==1||!Object.hasOwn(body,'transaction'))return blocked(400,'transaction_only_required');
     if(JSON.stringify(body).length>4096)return blocked(413,'input_too_large');
-    let policy,rpc;
+    let policy,;
     try{policy=JSON.parse(env.PNPK_TRANSACTION_POLICY_JSON);rpc=createReadOnlyRpc({url:env.PNPK_SIMULATION_RPC_URL,fetchImpl});}catch{return blocked(503,'simulation_not_configured');}
     const receipt=await preflightTransaction({transaction:body.transaction,policy,rpc});
     return res.status(receipt.decision==='PREFLIGHT_PASSED'?200:422).json(receipt);
