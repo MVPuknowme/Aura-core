@@ -7,7 +7,7 @@ on:
       - MVPuknowme
       - master
     paths:
-      - "src/worker.js"
+      - "src/worker.jt"
       - "lib/social-url-policy.mjs"
       - "wrangler.toml"
       - ".github/workflows/cloudflare-worker.yml"
