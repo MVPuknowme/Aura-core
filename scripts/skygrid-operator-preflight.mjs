@@ -5,6 +5,15 @@ if (!/^24\.\d+\.\d+$/.test(process.versions.node)) {
   process.exit(1);
 }
 
+const production = process.argv.includes("--production");
+// The eight operator checks have no need for release evidence.
+let childEnv = process.env;
+if (process.env.SKYGRID_RELEASE_EVIDENCE !== undefined || process.env.SKYGRID_RELEASE_TRUST !== undefined) {
+  childEnv = { ...process.env };
+  delete childEnv.SKYGRID_RELEASE_EVIDENCE;
+  delete childEnv.SKYGRID_RELEASE_TRUST;
+}
+
 const gates = [
   {
     name: "operator_policy_and_artifact",
@@ -28,7 +37,7 @@ for (const gate of gates) {
   console.log(`SKYGRID operator preflight: ${gate.name}`);
   const result = spawnSync(process.execPath, gate.args, {
     cwd: process.cwd(),
-    env: process.env,
+    env: childEnv,
     encoding: "utf8"
   });
 
@@ -38,6 +47,14 @@ for (const gate of gates) {
   if (result.status !== 0) {
     throw new Error(`operator_preflight_failed:${gate.name}`);
   }
+}
+
+if (production) {
+  const { runnerGate9 } = await import("../lib/skygrid-production-gate.mjs");
+  const approval = runnerGate9(process.env);
+  console.log(JSON.stringify(approval));
+  if (approval.decision !== "PASS") process.exit(1);
+  gates.push({ name: "production_signature" });
 }
 
 console.log(JSON.stringify({
