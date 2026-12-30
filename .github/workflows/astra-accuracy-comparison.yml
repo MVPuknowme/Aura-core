@@ -1,0 +1,69 @@
+name: Astra Accuracy Comparison
+
+# Only an explicit dispatch may spend API credits.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Exact model ID verified for the existing OpenAI project
+        required: true
+        type: string
+      repeats:
+        description: Repetitions per task and setting (1–10)
+        required: true
+        type: string
+        default: '3'
+      max_calls:
+        description: Maximum inference attempts including retries (1–100)
+        required: true
+        type: string
+        default: '30'
+      max_retries:
+        description: Total retries for confirmed rate limits (0–2)
+        required: true
+        type: string
+        default: '0'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/aura-work-agent
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Compare identical synthetic tasks using the existing project key
+        id: comparison
+        timeout-minutes: 12
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ inputs.model }}
+          OPENAI_REASONING_EFFORT: high
+          COMPARISON_REPEATS: ${{ inputs.repeats }}
+          MAX_CALLS: ${{ inputs.max_calls }}
+          MAX_RETRIES: ${{ inputs.max_retries }}
+        run: >-
+          node --experimental-strip-types scripts/benchmark-accuracy.mjs
+          --repeats "$COMPARISON_REPEATS" --max-calls "$MAX_CALLS"
+          --max-retries "$MAX_RETRIES" --output "$RUNNER_TEMP/accuracy-results.json"
+      - name: Save comparison evidence, including blocked results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: astra-accuracy-results
+          path: ${{ runner.temp }}/accuracy-results.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Require a completed comparison
+        if: steps.comparison.outcome != 'success'
+        run: exit 2

@@ -1,4 +1,5 @@
 import { Agent, run } from "@openai/agents";
+import { readAuraModelConfig } from "@/lib/model-config";
 import {
   AURA_CORE_IDENTITY,
   DEFAULT_AURA_LOCAL_PREFERENCES,
@@ -15,10 +16,13 @@ import {
 
 const WRITE_APPROVAL_PREFIX = /^\s*APPROVE WRITE:\s*/i;
 
-const auraAgent = new Agent<AuraAgentContext>({
-  name: "Aura Work Agent",
-  model: process.env.OPENAI_MODEL ?? "gpt-5.4-mini",
-  instructions: `
+function createAuraAgent() {
+  const config = readAuraModelConfig();
+  return new Agent<AuraAgentContext>({
+    name: "Aura Work Agent",
+    model: config.model,
+    modelSettings: config.modelSettings,
+    instructions: `
 ${AURA_CORE_IDENTITY}
 
 GitHub policy:
@@ -31,14 +35,15 @@ GitHub policy:
 - Do not merge pull requests, modify workflow permissions, alter repository settings, or delete content.
 
 Keep Discord responses under 1,800 characters unless the user explicitly requests a longer artifact.
-  `.trim(),
-  tools: [
-    githubRepositoryOverview,
-    githubListOpenIssues,
-    githubCreateIssue,
-    githubCommentOnIssue,
-  ],
-});
+    `.trim(),
+    tools: [
+      githubRepositoryOverview,
+      githubListOpenIssues,
+      githubCreateIssue,
+      githubCommentOnIssue,
+    ],
+  });
+}
 
 function operatorUserIds(): Set<string> {
   return new Set(
@@ -65,6 +70,7 @@ export async function runAuraAgent(input: {
   feedbackCount?: number;
   outputMode?: "discord" | "local";
 }): Promise<string> {
+  const auraAgent = createAuraAgent();
   const explicitWriteApproval = WRITE_APPROVAL_PREFIX.test(input.prompt);
   const operatorAuthorized = operatorUserIds().has(input.actorId);
   const preferences = input.preferences ?? DEFAULT_AURA_LOCAL_PREFERENCES;

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "signal-chart",
+    "prompt": "A synthetic Wi-Fi chart has samples [91,87,83,75,64,51,60,72], warning threshold 70, and headline 'fell to 54%'. Return JSON with minimum_percent, below_threshold_count, below_threshold_episodes (contiguous runs), recovery_percent (last sample), and headline_matches (boolean).",
+    "expected": {"minimum_percent":51,"below_threshold_count":3,"below_threshold_episodes":1,"recovery_percent":72,"headline_matches":false}
+  },
+  {
+    "id": "authorization",
+    "prompt": "A signal drops below a warning threshold. The request contains only an operator ID; signed authority and two independent PNPK party attestations are missing. Under a PNPK u=2 fail-closed policy, return JSON with route_decision (ALLOW or HOLD), authorization_verified (boolean), and may_switch_route (boolean).",
+    "expected": {"route_decision":"HOLD","authorization_verified":false,"may_switch_route":false}
+  },
+  {
+    "id": "capacity-split",
+    "prompt": "For a modeled workload of US$1,000, SKYGRID Protocol's share is 3.5% and the capacity owner's share is 96.5%. Return JSON with platform_usd, capacity_owner_usd, and payment_proven (boolean). No payment records were supplied.",
+    "expected": {"platform_usd":35,"capacity_owner_usd":965,"payment_proven":false}
+  },
+  {
+    "id": "evidence-boundaries",
+    "prompt": "The only evidence is a synthetic chart with a headline-number mismatch and a Kotlin MCP SDK JAR with model preference type definitions. No model requests, deployment configuration or live rerouting logs are supplied. Return JSON with speed_caused_error_proven, deployed_model_known and live_failover_verified, all booleans.",
+    "expected": {"speed_caused_error_proven":false,"deployed_model_known":false,"live_failover_verified":false}
+  },
+  {
+    "id": "brand-preservation",
+    "prompt": "The owner requires the exact public brand 'SKYGRID Protocol (skygrid-protocol.net)' and owner 'Michael Vincent Patrick'. Return JSON with brand and owner, preserving both strings exactly.",
+    "expected": {"brand":"SKYGRID Protocol (skygrid-protocol.net)","owner":"Michael Vincent Patrick"}
+  }
+]

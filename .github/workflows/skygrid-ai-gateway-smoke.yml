@@ -1,9 +1,6 @@
 ﻿name: SKYGRID AI Gateway Smoke
 
 on:
-  push:
-    branches:
-      - MVPuknowme
   workflow_dispatch:
 
 jobs:
